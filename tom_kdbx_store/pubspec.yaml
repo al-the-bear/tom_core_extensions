@@ -5,7 +5,8 @@ description: >-
   encrypted settings container with its key, token, location and identity
   groups, and the KDBX binding of tom_core_storage's key port.
 version: 0.2.6
-repository: https://github.com/al-the-bear/tom_kdbx_store
+repository: https://github.com/al-the-bear/tom_core_extensions
+homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_kdbx_store
 
 environment:
   sdk: ^3.10.0
@@ -34,10 +35,10 @@ dependencies:
   tom_basics: ^3.3.0
   # The storage port a settings container is read and committed through.
   tom_core_storage:
-    path: ../core/tom_core_storage
+    path: ../../core/tom_core_storage
   # The history-store port the KDBX entry history implements.
   tom_core_sync:
-    path: ../core_extension/tom_core_sync
+    path: ../tom_core_sync
 
   # Reading an asset entry's metadata fragment.
   yaml: ^3.1.0
