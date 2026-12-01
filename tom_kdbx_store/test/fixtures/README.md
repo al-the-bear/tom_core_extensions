@@ -7,5 +7,7 @@ Password `interop`. One entry: title `interop title`, protected password
 holding `attached bytes`; the meta custom data `k` = `v`.
 
 It is the same file as `tom_kpasslib`'s `test/fixtures/interop/tom_kdbx_argon2d_aes.kdbx`,
-made by the generator in the Tom workspace's quest folder
-(`_ai/quests/tom_core/ideas/tom_secrets_manager/kdbx_interop_fixtures/`).
+made by a small generator the maintainers keep with their working notes
+(it imports `tom_kdbx`, GPL-3, which this BSD-3 package keeps out of its
+repository). The file is all a test needs: nothing here depends on the
+generator.

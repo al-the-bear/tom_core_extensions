@@ -10,6 +10,9 @@
 /// underneath can change without the consumer noticing.
 library;
 
+// not-exported: testing.dart — test support (what another KeePass client
+// does to a file), never for shipped code; consumers' tests import it.
+
 export 'src/kdbx_model.dart';
 export 'src/asset_entry.dart';
 export 'src/history_store.dart';

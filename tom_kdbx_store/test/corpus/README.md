@@ -40,23 +40,20 @@ real.
 ## How it is made
 
 The generator imports `tom_kdbx` (GPL-3) and the old `tom_kdbx_store` 0.1.0, so
-it lives outside this repository, in the Tom workspace's quest folder:
-`_ai/quests/tom_core/ideas/tom_secrets_manager/kdbx_corpus/`. It needs
-KeePassXC (`keepassxc-cli`). For the KeePass 2.x files it also needs SSH to a
-Windows host with KeePass 2.x and KPScript (Chocolatey: `keepass`,
-`keepass-plugin-kpscript`). That host is the fleet host legiondary01 by
-default, or `KDBX_CORPUS_KEEPASS2_HOST`. Run it from that folder:
+it is not part of this package, which is BSD-3 and keeps GPL code out of its
+repository. It is a small Dart program the maintainers keep with their
+working notes: it writes each file of the table above with the library or
+tool named there, through `tom_kdbx`, this package and `tom_kpasslib`, and
+with KeePassXC (`keepassxc-cli`). For the KeePass 2.x files it drives KeePass
+2.x and KPScript (Chocolatey: `keepass`, `keepass-plugin-kpscript`) on a
+Windows host over SSH, named by `KDBX_CORPUS_KEEPASS2_HOST`. It writes the
+corpus into this folder; asked for the KeePass 2.x files only, it writes those
+again and leaves every other file as it is.
 
-```sh
-dart run bin/generate.dart <this package>/test/corpus
-```
-
-`--keepass2-only` writes only the KeePass 2.x files again and adds them to the
-corpus there, leaving every other file as it is.
-
-Beside it, `kdbx_migration_check/` reads every file with `tom_kdbx` and with
-this package and compares them. It also has `tom_kdbx` read what this package
-writes back.
+A second program, kept beside it, reads every file with `tom_kdbx` and with
+this package and compares them, and has `tom_kdbx` read what this package
+writes back. Its findings are below. The files and keys in this folder are
+all a test needs: nothing here depends on the generator.
 
 ## What it found
 
