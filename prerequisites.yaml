@@ -1,0 +1,70 @@
+# What the optional services of tom_core_extensions need beyond Dart: the Anthropic credential and Node.js of
+# tom_core_agentic's Agent SDK transport, Python with jsonschema for tom_core_openapi's validator, and the
+# emulators of the message-bus and secrets-provider suites (in Docker). Secrets are named, never stored here.
+# Format: _agent_guidelines/prerequisites_yaml.md (root guidelines); schema: the Tom AI extension's
+# prerequisites.schema.json.
+formatVersion: 1
+sections:
+  - id: tom_core_agentic
+    title: tom_core_agentic (the Agent SDK transport)
+    description: >-
+      The standalone transport runs node/agent_sdk_server.js (the Claude Agent SDK) in Node.js, which starts the
+      Claude Code CLI. It hands the CLI the credential it finds: an exported ANTHROPIC_API_KEY, or the machine's
+      Claude Code login (in a CLAUDE_CONFIG_DIR of its own for an isolated credential).
+    secrets:
+      - id: anthropic_credential
+        title: The Anthropic credential
+        type: api_key
+        description: >-
+          Every agent turn needs it; without one the Agent SDK refuses to start a session (the transport reports
+          that no credential was found).
+        obtain: >-
+          An API key from https://console.anthropic.com (Settings › API Keys), or a Claude subscription's login:
+          run `claude` once and sign in.
+        options:
+          - via: env
+            name: ANTHROPIC_API_KEY
+            description: An API key, billed per use.
+          - via: keychain
+            service: Claude Code-credentials
+            description: The Claude Code login on macOS (written by `claude` when you sign in).
+          - via: file
+            path: ~/.claude/.credentials.json
+            description: The Claude Code login on Linux and Windows.
+    tools:
+      - id: node
+        title: Node.js 20 or later
+        command: node
+        description: >-
+          Runs node/agent_sdk_server.js; its dependencies are installed with `npm ci --omit=dev` in node/ (npm
+          comes with Node.js). The transport looks node up by full path, so a GUI app finds it outside the PATH too.
+        obtain: Install nvm, then `nvm install 22`; or https://nodejs.org.
+  - id: tom_core_openapi
+    title: tom_core_openapi's validator
+    description: >-
+      TomOpenApiValidator checks documents against the OpenAPI schemas with Python's jsonschema; the
+      interpreter is TOM_PYTHON when set, else `python3` (`py -3` on Windows).
+    secrets: []
+    tools:
+      - id: python3
+        title: Python 3 with jsonschema
+        command: python3
+        description: Without it (or without the jsonschema module) the validation cannot run.
+        obtain: macOS ships python3 with the Xcode command line tools; then `python3 -m pip install jsonschema`.
+        check: python3 -c 'import jsonschema'
+  - id: emulator_suites
+    title: The message buses' and secrets providers' emulator suites
+    description: >-
+      tom_core_message_bus_{aws,azure,gcp,kafka,nats,rabbitmq} and tom_core_secrets (AWS, Azure Key Vault,
+      HashiCorp Vault) test against emulators; each package's tool/run_*_tests.sh starts its emulator in Docker
+      and points the suite at it (TOM_*_TEST_URL / _ENDPOINT, TOM_AZURE_SB_CONNECTION, AWS_TEST_ENDPOINT,
+      VAULT_TEST_ADDR); without one the suites skip.
+    secrets: []
+    tools:
+      - id: docker
+        title: Docker
+        command: docker
+        required: false
+        description: Every emulator (LocalStack, the Service Bus and Pub/Sub emulators, Kafka, NATS, RabbitMQ, Vault) runs as a container.
+        obtain: Docker Desktop (macOS, Windows) or the distribution's docker engine.
+        check: docker info --format '{{.ID}}'
