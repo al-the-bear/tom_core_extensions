@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_core_message_bus_nats
+
+project_id: MBNATS
+natures: [tom-framework]

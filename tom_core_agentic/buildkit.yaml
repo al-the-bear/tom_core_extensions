@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
 # buildkit configuration of tom_core_agentic
 
-project_id: CA
-name: core-agentic
+project_id: TCAGNT
+natures: [tom-framework]
 description: >-
   Generic agentic building blocks (cancellation, close-guard, dedup-by-id,
   text preview, HTTP-date, YAML config reading)
