@@ -895,7 +895,14 @@ packages:
       path: "../../core/tom_core_kernel"
       relative: true
     source: path
-    version: "1.14.0"
+    version: "1.15.0"
+  tom_core_kernel_base:
+    dependency: transitive
+    description:
+      path: "../../core/tom_core_kernel_base"
+      relative: true
+    source: path
+    version: "1.0.0"
   tom_core_message_bus:
     dependency: transitive
     description:
@@ -940,7 +947,7 @@ packages:
       path: "../../reflection/tom_reflection_generator"
       relative: true
     source: path
-    version: "1.9.2"
+    version: "1.10.0"
   tuple:
     dependency: transitive
     description:
