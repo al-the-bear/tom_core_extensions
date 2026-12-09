@@ -55,7 +55,7 @@ sections:
   - id: emulator_suites
     title: The message buses' and secrets providers' emulator suites
     description: >-
-      tom_core_message_bus_{aws,azure,gcp,kafka,nats,rabbitmq} and tom_core_secrets (AWS, Azure Key Vault,
+      tom_core_message_bus_{aws,azure,gcp,kafka,nats,rabbitmq} and tom_core_secrets_providers (AWS, Azure Key Vault,
       HashiCorp Vault) test against emulators; each package's tool/run_*_tests.sh starts its emulator in Docker
       and points the suite at it (TOM_*_TEST_URL / _ENDPOINT, TOM_AZURE_SB_CONNECTION, AWS_TEST_ENDPOINT,
       VAULT_TEST_ADDR); without one the suites skip.
