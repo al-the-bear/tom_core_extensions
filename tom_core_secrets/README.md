@@ -1,6 +1,6 @@
 # tom_core_secrets
 
-Published on pub.dev as [`tom_core_secrets` 0.4.0](https://pub.dev/packages/tom_core_secrets).
+Published on pub.dev as [`tom_core_secrets` 0.4.1](https://pub.dev/packages/tom_core_secrets).
 
 > **Attribution.** The Tom Framework is developed by Peter Nicolai Alexis Kyaw.
 > These packages are BSD-3-Clause licensed and published on pub.dev.
@@ -31,7 +31,7 @@ Add it from pub.dev:
 ```yaml
 dependencies:
   tom_core_server: ^1.5.0
-  tom_core_secrets: ^0.4.0
+  tom_core_secrets: ^0.4.1
 ```
 
 Dart SDK `^3.10.0`. A server imports the library of the provider it registers.
@@ -60,8 +60,9 @@ key/value secrets. The current version (`AWSCURRENT`) is read, so a rotation
 by Secrets Manager reaches the server at the next refresh.
 
 The provider calls `GetSecretValue` over HTTP and signs it with the
-framework's own Signature Version 4 signer — the one `tom_core_server`'s S3
-blob store uses — so no AWS SDK is involved. Credentials come from a
+framework's own Signature Version 4 signer, `tom_core_cloud_credentials`'
+`TomAwsV4Signer` (the one `tom_core_server`'s S3 blob store uses), so no AWS
+SDK is involved. Credentials come from a
 **credentials source** called for every request: static keys for a developer
 or a CI job, or a function returning a role's temporary credentials on an
 instance or task role.
@@ -71,7 +72,7 @@ instance or task role.
 | Type | What it does |
 | ---- | ------------ |
 | `TomAwsSecretsProvider` | The `TomSecretsProvider` over Secrets Manager: `fetch` calls `GetSecretValue` for a secret id, answers its `SecretString`, or its `SecretBinary` when that is UTF-8 text, with the `VersionId`. `fromConfiguration` builds one from `secrets.aws`, falling back to the standard `AWS_*` variables. `call` is the signed client for any Secrets Manager action. |
-| `TomAwsCredentialsSource` | `tom_core_server`'s `Future<TomAwsCredentials> Function()`, defined beside `TomAwsV4Signer` — where each request's credentials come from. |
+| `TomAwsCredentialsSource` | `tom_core_cloud_credentials`' `Future<TomAwsCredentials> Function()`, defined beside `TomAwsV4Signer` — where each request's credentials come from. |
 | `TomAwsKmsKeyEncryptionKey` | A key-encryption key for field encryption held by AWS KMS, the kind `aws-kms`: wraps a data key with KMS `Encrypt` and unwraps it with `Decrypt`, the data key id bound as the encryption context. |
 
 ### Quick start
@@ -499,15 +500,16 @@ the field-encryption side in
 
 | Dependency | Kind | For |
 | ---------- | ---- | --- |
-| `tom_core_server` | runtime | `TomSecretsProvider`, `TomSecretPayload`, `TomSecretsException`, `TomServerConfigResourceProvider`, `TomKeyEncryptionKey` and `TomFieldEncryption.registerKeyKind` (the key-encryption keys), the SigV4 signer `TomAwsV4Signer` with `TomAwsCredentials` and `TomAwsCredentialsSource` (`aws.dart`), and the kernel's `TomResilientClient` it re-exports — the default client |
-| `tom_core_kernel` | runtime | the framework base the server builds on |
+| `tom_core_server` | runtime | `TomSecretsProvider`, `TomSecretPayload`, `TomSecretsException`, `TomServerConfigResourceProvider`, `TomKeyEncryptionKey` and `TomFieldEncryption.registerKeyKind` (the key-encryption keys) |
+| `tom_core_cloud_credentials` | runtime | the SigV4 signer `TomAwsV4Signer` with `TomAwsCredentials` and `TomAwsCredentialsSource` (`aws.dart`) |
+| `tom_core_kernel` | runtime | the framework base the server builds on, and `TomResilientClient`, the default client |
 | `http` | runtime | the Secrets Manager, KMS, Key Vault and Vault HTTP APIs |
 | `crypto` | runtime | SHA-256 and HMAC for SigV4 (`aws.dart`) |
 | `test`, `lints` | dev | the suites |
 
 ## Status
 
-Version **0.4.0**. `dart test` runs the unit suites, which drive each cloud
+Version **0.4.1**. `dart test` runs the unit suites, which drive each cloud
 provider against `MockClient` stand-ins, and the three examples. The tests tagged
 `emulator` run against each provider's emulator and skip themselves when it does
 not answer; `tool/run_aws_emulator_tests.sh`, `tool/run_azure_emulator_tests.sh`

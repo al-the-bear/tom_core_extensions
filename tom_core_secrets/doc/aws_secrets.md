@@ -142,11 +142,11 @@ refresh after the start runs under the configured policies. A client passed as
 
 ## Credentials
 
-A `TomAwsCredentialsSource` is `tom_core_server`'s
+A `TomAwsCredentialsSource` is `tom_core_cloud_credentials`'
 `Future<TomAwsCredentials> Function()`, defined beside `TomAwsV4Signer`, and
 `TomAwsCredentials` that package's access key id, secret access key and
 optional session token; a provider imports both from
-`package:tom_core_server/tom_core_server.dart`. The source is called for **every request**, so it decides how long a set of
+`package:tom_core_cloud_credentials/tom_core_cloud_credentials.dart`. The source is called for **every request**, so it decides how long a set of
 credentials lives. `fromConfiguration` answers one fixed `TomAwsCredentials`
 built from the settings. A deployment on an instance profile, a container task
 role or an assumed role constructs the provider with a source that returns the
@@ -178,7 +178,7 @@ package does not make.
 
 Each request is a `POST` to the endpoint with `content-type:
 application/x-amz-json-1.1`, `x-amz-target: secretsmanager.<Action>` and the
-JSON request body. It is signed with `tom_core_server`'s `TomAwsV4Signer` for
+JSON request body. It is signed with `tom_core_cloud_credentials`' `TomAwsV4Signer` for
 the service `secretsmanager` and the configured region: the signer adds
 `x-amz-date`, `x-amz-content-sha256` (the SHA-256 of the body),
 `x-amz-security-token` when the credentials carry a session token, and the

@@ -4,7 +4,7 @@ description: >-
   SQS — an SNS topic per topic, an SQS queue per consumer group — through their
   HTTP APIs, signed with Signature Version 4. Passes the bus's conformance
   suite.
-version: 0.1.0
+version: 0.1.1
 
 repository: https://github.com/al-the-bear/tom_core_extensions
 homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_message_bus_aws
@@ -24,9 +24,13 @@ dependencies:
   tom_core_kernel:
     path: ../../core/tom_core_kernel
   # TomAwsV4Signer and TomAwsCredentialsSource.
-  tom_core_server:
-    path: ../../core/tom_core_server
+  tom_core_cloud_credentials:
+    path: ../../core/tom_core_cloud_credentials
 
 dev_dependencies:
+  # TomBusRelay, for the relay test that runs the server's outbox through
+  # this bus; not a dependency of the library.
+  tom_core_server:
+    path: ../../core/tom_core_server
   lints: ^6.0.0
   test: ^1.28.0

@@ -8,8 +8,8 @@ import 'dart:math';
 import 'package:http/http.dart' as http;
 import 'package:tom_core_kernel/tom_core_kernel.dart';
 import 'package:tom_core_message_bus/tom_core_message_bus.dart';
-import 'package:tom_core_server/tom_core_server.dart'
-    show TomFcmServiceAccountCredential;
+import 'package:tom_core_cloud_credentials/tom_core_cloud_credentials.dart'
+    show TomGoogleServiceAccountCredential;
 
 /// Supplies the OAuth access token a Pub/Sub request carries — called for
 /// every request; a source caches its token and mints a fresh one before it
@@ -109,18 +109,13 @@ class TomPubSubMessageBus implements TomMessageBus {
   /// A Google service-account credential for the key file [keyJson], asking
   /// for [pubsubScope]: the OAuth JWT-bearer grant, its token cached until
   /// five minutes before it expires.
-  static TomFcmServiceAccountCredential serviceAccountCredential(
+  ///
+  /// A key file that is not JSON with `client_email` and `private_key`, or
+  /// whose key is not an RSA private key, is refused with a
+  /// `TomCloudCredentialException`.
+  static TomGoogleServiceAccountCredential serviceAccountCredential(
     String keyJson,
-  ) {
-    final parsed = TomFcmServiceAccountCredential.fromJson(keyJson);
-    return TomFcmServiceAccountCredential(
-      clientEmail: parsed.clientEmail,
-      privateKeyPem: (jsonDecode(keyJson) as Map)['private_key']! as String,
-      tokenUri: parsed.tokenUri,
-      scope: pubsubScope,
-      projectId: parsed.projectId,
-    );
-  }
+  ) => TomGoogleServiceAccountCredential.fromJson(keyJson, scope: pubsubScope);
 
   /// A token source asking the metadata server of the Compute Engine, GKE or
   /// Cloud Run host for the default service account's token, cached until a

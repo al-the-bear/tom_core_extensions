@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0
+
+- **Breaking:** `TomPubSubMessageBus.serviceAccountCredential` returns a
+  `TomGoogleServiceAccountCredential` from `tom_core_cloud_credentials` (the
+  Google OAuth JWT-bearer grant for any scope) instead of `tom_core_server`'s
+  FCM push credential; `token()`, `invalidate()`, `scope` and `projectId` are
+  unchanged, and a bad key file is refused with a `TomCloudCredentialException`
+  (`cloud_credentials.service_account.bad_json` / `bad_key`).
+- `tom_core_server` is now only a dev dependency (the relay test): a consumer
+  of this package resolves 35 packages instead of 72, and none of the server's
+  database drivers, PDF renderer, OpenTelemetry or shelf.
+
 ## 0.1.0
 
 The first release: the Google Cloud adapter of the Tom message bus, in

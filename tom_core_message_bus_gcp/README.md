@@ -46,7 +46,7 @@ over one at a time, so the bus declares **ordering per key**.
 ```yaml
 dependencies:
   tom_core_message_bus: ^0.1.0
-  tom_core_message_bus_gcp: ^0.1.0
+  tom_core_message_bus_gcp: ^0.2.0
 ```
 
 Dart SDK `^3.10.0`. The bus needs a Google Cloud project with the Pub/Sub API,
@@ -149,12 +149,13 @@ dart run example/gcp_message_bus_example.dart
 | `http` | runtime | The requests to Pub/Sub and the metadata server |
 | `tom_core_message_bus` | runtime | `TomMessageBus`, `TomBusMessage`, `TomBusCodec`, `TomBusTrace`, `tomDispatch`, `tomDeadLetter`, `tomCheckSubscription`, `TomBusException` |
 | `tom_core_kernel` | runtime | `TomResilientClient` and `tomLog` |
-| `tom_core_server` | runtime | `TomFcmServiceAccountCredential`, the Google service-account token flow; `TomBusRelay` for the relay test |
+| `tom_core_cloud_credentials` | runtime | `TomGoogleServiceAccountCredential`, the Google service-account token flow |
+| `tom_core_server` | dev | `TomBusRelay`, for the relay test |
 | `test`, `lints` | dev | The suites and analysis |
 
 ## Status
 
-Version **0.1.0**. `dart test` runs the offline unit suite
+Version **0.2.0**. `dart test` runs the offline unit suite
 (`test/gcp_bus_test.dart`, against a mock client); the tests tagged `gcp` — the
 bus's conformance suite, the relay test and the example — skip themselves
 without an endpoint. `tool/run_gcp_tests.sh` starts the Pub/Sub emulator in

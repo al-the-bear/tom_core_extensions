@@ -5,7 +5,15 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
-import 'package:tom_core_server/tom_core_server.dart';
+import 'package:tom_core_cloud_credentials/tom_core_cloud_credentials.dart';
+import 'package:tom_core_kernel/tom_core_kernel.dart';
+import 'package:tom_core_server/tom_core_server.dart'
+    show
+        TomAesKeyEncryptionKey,
+        TomFieldEncryption,
+        TomKeyEncryptionKey,
+        TomSecretsException,
+        TomServerConfigResourceProvider;
 
 import 'aws_secrets_provider.dart';
 

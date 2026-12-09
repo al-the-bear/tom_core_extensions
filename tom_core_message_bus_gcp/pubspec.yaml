@@ -4,7 +4,7 @@ description: >-
   a topic per topic, a subscription per consumer group — through its REST API,
   authenticated with a service account or the metadata server. Passes the
   bus's conformance suite.
-version: 0.1.0
+version: 0.2.0
 
 repository: https://github.com/al-the-bear/tom_core_extensions
 homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_message_bus_gcp
@@ -21,10 +21,14 @@ dependencies:
   # The exception base, the logging and the resilient HTTP client.
   tom_core_kernel:
     path: ../../core/tom_core_kernel
-  # TomFcmServiceAccountCredential, the Google service-account token flow.
-  tom_core_server:
-    path: ../../core/tom_core_server
+  # TomGoogleServiceAccountCredential, the Google service-account token flow.
+  tom_core_cloud_credentials:
+    path: ../../core/tom_core_cloud_credentials
 
 dev_dependencies:
+  # TomBusRelay, for the relay test that runs the server's outbox through
+  # this bus; not a dependency of the library.
+  tom_core_server:
+    path: ../../core/tom_core_server
   lints: ^6.0.0
   test: ^1.28.0

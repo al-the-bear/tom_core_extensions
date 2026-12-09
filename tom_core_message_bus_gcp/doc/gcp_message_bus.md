@@ -79,17 +79,19 @@ final bus = TomPubSubMessageBus.serviceAccount(
 );
 ```
 
-The token comes from `serviceAccountCredential(keyJson)`: `tom_core_server`'s
-`TomFcmServiceAccountCredential` built from the key's `client_email`,
-`private_key`, `token_uri` and `project_id`, asking for `pubsubScope`
+The token comes from `serviceAccountCredential(keyJson)`:
+`tom_core_cloud_credentials`' `TomGoogleServiceAccountCredential` built from
+the key's `client_email`, `private_key`, `token_uri` and `project_id`, asking
+for `pubsubScope`
 (`https://www.googleapis.com/auth/pubsub`). It makes the OAuth JWT-bearer
 grant — an assertion signed with the account's RSA key, exchanged at the token
 endpoint — and caches the token until five minutes before the expiry the
 endpoint states. The project is `projectId` when given, else the key's
 `project_id`; a key that names none, with no `projectId`, is refused with
 `message_bus.pubsub.no_project`. A key file without `client_email` or
-`private_key` is refused by the credential, with
-`messaging.push.bad_service_account`. `serviceAccount` takes the default
+`private_key` is refused by the credential, with a
+`TomCloudCredentialException` under
+`cloud_credentials.service_account.bad_json`. `serviceAccount` takes the default
 `ackDeadline`, `fetchWait`, `redeliveryDelay` and client.
 
 ### The metadata server

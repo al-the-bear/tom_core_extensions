@@ -9,7 +9,8 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:test/test.dart';
 import 'package:tom_core_secrets/aws.dart';
-import 'package:tom_core_server/tom_core_server.dart';
+import 'package:tom_core_cloud_credentials/tom_core_cloud_credentials.dart';
+import 'package:tom_core_server/tom_core_server.dart' show TomSecretsException;
 
 import '../support/key_encryption_key_contract.dart';
 

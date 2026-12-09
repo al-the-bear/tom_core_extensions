@@ -11,7 +11,9 @@ import 'dart:math';
 import 'package:http/http.dart' as http;
 import 'package:test/test.dart';
 import 'package:tom_core_secrets/aws.dart';
-import 'package:tom_core_server/tom_core_server.dart';
+import 'package:tom_core_cloud_credentials/tom_core_cloud_credentials.dart';
+import 'package:tom_core_server/tom_core_server.dart'
+    show TomSecretReference, TomSecrets, TomSecretsException;
 
 final _endpoint = Uri.parse(
   Platform.environment['AWS_TEST_ENDPOINT'] ?? 'http://127.0.0.1:14566/',

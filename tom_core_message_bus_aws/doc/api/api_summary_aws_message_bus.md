@@ -8,8 +8,8 @@ error keys, see [aws_message_bus.md](../aws_message_bus.md); for the contract's
 types (`TomMessageBus`, `TomBusSubscription`, `TomBusCodec`,
 `TomBusException`), `tom_core_message_bus`'s
 [API summary](../../../../core/tom_core_message_bus/doc/api/api_summary_message_bus.md);
-for `TomAwsCredentials` and `TomAwsCredentialsSource`, `tom_core_server`'s
-[file storage API summary](../../../../core/tom_core_server/doc/api/api_summary_file_storage.md).
+for `TomAwsCredentials` and `TomAwsCredentialsSource`, `tom_core_cloud_credentials`'
+[API summary](../../../../core/tom_core_cloud_credentials/doc/api/api_summary_cloud_credentials.md).
 
 ## Table of Contents
 

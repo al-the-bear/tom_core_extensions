@@ -32,4 +32,4 @@ The contract's own types — `TomMessageBus`, `TomBusMessage`, `TomBusDelivery`,
 `TomBusCodec`, `TomBusException` and the rest — are in
 [`tom_core_message_bus`'s API summary](../../../../core/tom_core_message_bus/doc/api/api_summary_message_bus.md);
 `TomAwsCredentials`, `TomAwsCredentialsSource` and `TomAwsV4Signer` in
-[`tom_core_server`'s file storage API summary](../../../../core/tom_core_server/doc/api/api_summary_file_storage.md).
+[`tom_core_cloud_credentials`' API summary](../../../../core/tom_core_cloud_credentials/doc/api/api_summary_cloud_credentials.md).

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+- The AWS libraries take `TomAwsV4Signer`, `TomAwsCredentials` and
+  `TomAwsCredentialsSource` from `tom_core_cloud_credentials`, a new
+  dependency, and name only the server types they use from
+  `tom_core_server`.
+
 ## 0.4.0
 
 - **Breaking:** the Tom Secrets Manager's provider (`local.dart`,

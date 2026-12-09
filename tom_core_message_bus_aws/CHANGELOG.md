@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- The signer comes from `tom_core_cloud_credentials` instead of
+  `tom_core_server`, which is now only a dev dependency (the relay test): a
+  consumer of this package resolves 35 packages instead of 72, and none of the
+  server's database drivers, PDF renderer, OpenTelemetry or shelf.
+
 ## 0.1.0
 
 The first release: the AWS adapter of the Tom message bus, in

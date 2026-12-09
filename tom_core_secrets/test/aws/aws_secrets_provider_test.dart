@@ -8,7 +8,12 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
 import 'package:tom_core_secrets/aws.dart';
-import 'package:tom_core_server/tom_core_server.dart';
+import 'package:tom_core_cloud_credentials/tom_core_cloud_credentials.dart';
+import 'package:tom_core_server/tom_core_server.dart'
+    show
+        TomSecretReference,
+        TomSecretsException,
+        TomServerConfigResourceProvider;
 
 Matcher _refused(String key) =>
     throwsA(isA<TomSecretsException>().having((e) => e.key, 'key', key));

@@ -31,7 +31,7 @@ Service Bus).
 
 The bus speaks HTTP to both services, with no AWS SDK: the **SQS JSON
 protocol** (`application/x-amz-json-1.0`) and the **SNS query protocol**, every
-request signed with Signature Version 4 by `tom_core_server`'s
+request signed with Signature Version 4 by `tom_core_cloud_credentials`'
 `TomAwsV4Signer`. The credentials come from a `TomAwsCredentialsSource`, asked
 for every request — static keys, or a role's temporary credentials. The
 requests go through `tom_core_kernel`'s `TomResilientClient` unless a client is
@@ -48,7 +48,7 @@ delivered twice.
 ```yaml
 dependencies:
   tom_core_message_bus: ^0.1.0
-  tom_core_message_bus_aws: ^0.1.0
+  tom_core_message_bus_aws: ^0.1.1
 ```
 
 Dart SDK `^3.10.0`. The bus needs SNS and SQS in one region — AWS, a VPC
@@ -149,12 +149,13 @@ dart run example/aws_message_bus_example.dart
 | `crypto` | runtime | The SHA-256 of a request body, for its signature |
 | `tom_core_message_bus` | runtime | `TomMessageBus`, `TomBusMessage`, `TomBusCodec`, `TomBusTrace`, `tomDispatch`, `tomDeadLetter`, `tomCheckSubscription`, `TomBusException` |
 | `tom_core_kernel` | runtime | `TomResilientClient` and `tomLog` |
-| `tom_core_server` | runtime | `TomAwsV4Signer`, `TomAwsCredentials` and `TomAwsCredentialsSource`; `TomBusRelay` for the relay test |
+| `tom_core_cloud_credentials` | runtime | `TomAwsV4Signer`, `TomAwsCredentials` and `TomAwsCredentialsSource` |
+| `tom_core_server` | dev | `TomBusRelay`, for the relay test |
 | `test`, `lints` | dev | The suites and analysis |
 
 ## Status
 
-Version **0.1.0**. `dart test` runs the offline unit suite
+Version **0.1.1**. `dart test` runs the offline unit suite
 (`test/aws_bus_test.dart`, against a mock client); the tests tagged `aws` — the
 bus's conformance suite, the relay test and the example — skip themselves
 without an endpoint. `tool/run_aws_tests.sh` starts LocalStack in Docker, runs

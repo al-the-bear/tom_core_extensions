@@ -16,7 +16,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:tom_core_secrets/aws.dart';
-import 'package:tom_core_server/tom_core_server.dart';
+import 'package:tom_core_cloud_credentials/tom_core_cloud_credentials.dart';
+import 'package:tom_core_server/tom_core_server.dart' show TomSecrets;
 
 void _check(bool ok, String expectation) {
   if (!ok) throw StateError('example check failed: $expectation');

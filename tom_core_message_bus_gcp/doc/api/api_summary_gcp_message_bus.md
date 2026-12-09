@@ -86,13 +86,13 @@ factory TomPubSubMessageBus.serviceAccount(
 
 | Factory | Description |
 | ------- | ----------- |
-| `serviceAccount` | A bus authenticated with the service-account key file `keyJson` (the JSON Google issues), its token from `serviceAccountCredential(keyJson)`. The project is `projectId`, else the key's `project_id`. Throws `message_bus.pubsub.no_project` when neither names one; a key file without `client_email` or `private_key` is refused by the credential with `messaging.push.bad_service_account`. The other settings take their defaults. |
+| `serviceAccount` | A bus authenticated with the service-account key file `keyJson` (the JSON Google issues), its token from `serviceAccountCredential(keyJson)`. The project is `projectId`, else the key's `project_id`. Throws `message_bus.pubsub.no_project` when neither names one; a key file without `client_email` or `private_key` is refused by the credential with `cloud_credentials.service_account.bad_json` (a `TomCloudCredentialException`). The other settings take their defaults. |
 
 #### Static Methods
 
 | Method | Signature | Description |
 | ------ | --------- | ----------- |
-| `serviceAccountCredential` | `static TomFcmServiceAccountCredential serviceAccountCredential(String keyJson)` | `tom_core_server`'s Google service-account credential for the key file `keyJson`, asking for `pubsubScope`: the OAuth JWT-bearer grant, its token cached until five minutes before it expires. |
+| `serviceAccountCredential` | `static TomGoogleServiceAccountCredential serviceAccountCredential(String keyJson)` | `tom_core_cloud_credentials`' Google service-account credential for the key file `keyJson`, asking for `pubsubScope`: the OAuth JWT-bearer grant, its token cached until five minutes before it expires. |
 | `metadataServer` | `static TomGcpTokenSource metadataServer({http.Client? httpClient, DateTime Function()? clock})` | A token source asking the metadata server of the Compute Engine, GKE or Cloud Run host for the default service account's token, cached until a minute before the `expires_in` it states (300 seconds when none). Its call throws `message_bus.pubsub.no_token` for an answer other than 200. |
 | `topicIdOf` | `static String topicIdOf(String prefix, String topic)` | The topic id of `topic` under `prefix`: `<prefix>-<topic>-<hash>`, the topic's characters other than letters, digits, `_`, `-`, `.` and `~` replaced by `_` and cut to 160, the hash an eight-digit FNV-1a of the topic as given. It starts with a letter when the prefix does, as Pub/Sub requires. |
 | `subscriptionIdOf` | `static String subscriptionIdOf(String prefix, String topic, String group, {String? suffix})` | The subscription id of `group` on `topic` under `prefix`: `<prefix>-<topic>-<group>-<hash>[-<suffix>]`, topic and group replaced the same way and cut to 100 each, the hash over the pair. `suffix` names an ephemeral group's own subscription. |

@@ -70,7 +70,7 @@ final bus = TomAwsMessageBus.withKeys(
 
 ## Credentials and Signing
 
-A `TomAwsCredentialsSource` is `tom_core_server`'s
+A `TomAwsCredentialsSource` is `tom_core_cloud_credentials`'
 `Future<TomAwsCredentials> Function()`. The bus calls it for **every request**,
 so the source decides how long a set of credentials lives: `withKeys` answers
 one fixed `TomAwsCredentials`, and a deployment on an instance profile, a
@@ -78,8 +78,8 @@ container task role or an assumed role passes a source that returns the role's
 current temporary credentials, cached by the source until shortly before they
 expire. The bus calls no credential endpoint of its own.
 
-Each request is a `POST` signed with Signature Version 4 by `tom_core_server`'s
-`TomAwsV4Signer`, for the service `sqs` or `sns`, over the SHA-256 of its body.
+Each request is a `POST` signed with Signature Version 4 by
+`tom_core_cloud_credentials`' `TomAwsV4Signer`, for the service `sqs` or `sns`, over the SHA-256 of its body.
 The `host` header is signed and left to the HTTP client to send, which sets it
 from the URL.
 

@@ -9,7 +9,7 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:tom_core_kernel/tom_core_kernel.dart';
 import 'package:tom_core_message_bus/tom_core_message_bus.dart';
-import 'package:tom_core_server/tom_core_server.dart'
+import 'package:tom_core_cloud_credentials/tom_core_cloud_credentials.dart'
     show TomAwsCredentials, TomAwsCredentialsSource, TomAwsV4Signer;
 
 /// A [TomMessageBus] over Amazon SNS and SQS, through their HTTP APIs (the SQS

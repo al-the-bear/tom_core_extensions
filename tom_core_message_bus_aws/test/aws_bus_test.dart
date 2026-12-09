@@ -10,7 +10,8 @@ import 'package:http/testing.dart';
 import 'package:test/test.dart';
 import 'package:tom_core_message_bus/tom_core_message_bus.dart';
 import 'package:tom_core_message_bus_aws/tom_core_message_bus_aws.dart';
-import 'package:tom_core_server/tom_core_server.dart' show TomAwsCredentials;
+import 'package:tom_core_cloud_credentials/tom_core_cloud_credentials.dart'
+    show TomAwsCredentials;
 
 Matcher _keyed(String key) =>
     throwsA(isA<TomBusException>().having((e) => e.key, 'key', key));
