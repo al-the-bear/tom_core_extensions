@@ -11,7 +11,7 @@ analyzer:
     invalid_dependency: ignore
   exclude:
     # The test suite's generated reflection seed — machine-written, rewritten
-    # by reflection_generation.sh and never edited by hand.
+    # by buildkit :reflectiongenerator and never edited by hand.
     - "test/fixtures/*.reflection.dart"
 
 linter:

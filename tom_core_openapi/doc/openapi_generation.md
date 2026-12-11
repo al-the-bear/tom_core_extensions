@@ -527,7 +527,9 @@ dart test
 | `test/openapi_tool_test.dart` | the three commands and `--check` both ways |
 | `test/examples_test.dart` | `example/tom_core_openapi_example.dart` runs all four steps |
 
-The fixture's reflection seed is regenerated with `./reflection_generation.sh`.
+The fixture's reflection seed is regenerated with `buildkit :reflectiongenerator`
+(configured in the `tom_reflection_generator:` section of `buildkit.yaml`);
+`buildkit :reflectiongenerator --check` fails when the committed seed is stale.
 The validator suites need `python3` with `jsonschema`.
 
 The end-to-end chain is pinned in `tom_core_samples`: each sample server's

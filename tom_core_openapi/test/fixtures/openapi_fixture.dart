@@ -1,7 +1,7 @@
 /// The reflection root of the test suite: a service, a registry API and the
 /// DTOs they carry, one of each shape the generator has a rule for.
 ///
-/// `reflection_generation.sh` follows this file's import graph and writes
+/// `buildkit :reflectiongenerator` follows this file's import graph and writes
 /// `openapi_fixture.reflection.dart` beside it; the tests call its
 /// `initializeReflection()`. The framework's own services come along through
 /// the `tom_core_server` barrel, so every generated document also lists them —

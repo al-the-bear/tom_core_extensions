@@ -3,3 +3,10 @@
 
 project_id: TCOPNAPI
 natures: [tom-framework]
+
+# The test reflection root: the generator follows its import graph and writes
+# test/fixtures/openapi_fixture.reflection.dart, whose initializeReflection()
+# the suite calls in setUpAll.
+tom_reflection_generator:
+  generate_for:
+    - test/fixtures/openapi_fixture.dart
