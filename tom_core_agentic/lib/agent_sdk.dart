@@ -9,7 +9,10 @@
 library;
 
 export 'src/agent_sdk/resume.dart';
-export 'src/agent_sdk/server_payload.dart';
+// The server's payload and its installer are the install package's.
+export 'package:tom_tool_installer/agent_sdk.dart';
+
+export 'src/agent_sdk/install_outcome.dart';
 export 'src/agent_sdk/session_provider.dart';
 export 'src/agent_sdk/sessions/session_manager.dart';
 export 'src/agent_sdk/stall_bound.dart';

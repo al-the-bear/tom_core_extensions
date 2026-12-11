@@ -24,6 +24,10 @@ dependencies:
   # The workspace file system the agent sidecar stores read and write through.
   tom_file_system:
     path: ../../basics/tom_file_system
+  # The Agent SDK server's payload and installer (AgentSdkServerInstaller,
+  # verifyAgentSdkPayloadFor): the one install package for external tools.
+  tom_tool_installer:
+    path: ../../basics/tom_tool_installer
   # The CLI-server wire, its 19900–19909 discovery scan, and the Agent SDK
   # message mirror. ^6.0.0: 6.0 takes tom_todo_model ^4.1.0 (the item model),
   # as tom_file_session does; an older major would hold every app with both

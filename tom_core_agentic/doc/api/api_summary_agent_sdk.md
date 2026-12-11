@@ -37,10 +37,11 @@ Sources:
 | `lib/src/agent_sdk/transport/transport.dart` | `AgentSdkCompletionRequest`, `AgentSdkAgentLoop`, `AgentSdkToolDeclaration`, `AgentSdkToolSet`, `AgentSdkCompletionEvent`, `AgentSdkTrailed`, `AgentSdkConversation`, `AgentSdkLiveness`, `AgentSdkServerTransport`, `AgentSdkUnavailableKind`, `AgentSdkInstallOutcome`, `AgentSdkInstallableTransport` |
 | `lib/src/agent_sdk/transport/cli_server_channel.dart` | `agentRunMaxTurns`, `agentSdkMcpToolName`, `CliServerAiChannel` |
 | `lib/src/agent_sdk/transport/hosted_transport.dart` | `AgentSdkWorkspaceCandidate`, `discoverHostedAiWorkspaces`, `HostedServerResolution`, `HostedCliServerAiTransport` |
-| `lib/src/agent_sdk/transport/standalone_transport.dart` | `standaloneReadyPrefix`, `standaloneScriptEnvVar`, `agentSdkServerScriptName`, `agentSdkServerPayloadDir`, `requiredNodeMajorVersion`, `StandaloneNodeAiTransport`, `agentSdkNodeProblemFor`, `agentSdkNodeProblem`, `agentSdkNodeMissingReason`, `agentSdkNodeNotRunnableReason`, `agentSdkNodeTooOldReason`, `resolveDefaultServerScript`, `resolveServerScriptFor`, `agentSdkServerScriptCandidates`, `agentSdkServerSourceCandidates`, `resolveAgentSdkServerSourceFor`, `agentSdkChildEnvironment` |
+| `lib/src/agent_sdk/transport/standalone_transport.dart` | `standaloneReadyPrefix`, `standaloneScriptEnvVar`, `StandaloneNodeAiTransport`, `agentSdkNodeProblemFor`, `agentSdkNodeProblem`, `resolveDefaultServerScript`, `resolveServerScriptFor`, `agentSdkServerScriptCandidates`, `agentSdkServerSourceCandidates`, `resolveAgentSdkServerSourceFor`, `agentSdkChildEnvironment` |
 | `lib/src/agent_sdk/transport_selector.dart` | `AgentSdkNotice`, `AgentSdkTransportSelector` |
 | `lib/src/agent_sdk/resume.dart` | `AgentSdkResumeStrategy`, `AgentSdkResumeStore`, `AgentSdkStoredResume`, `AgentSdkQuestResume`, `agentSdkLooksLikeResumeError` |
-| `lib/src/agent_sdk/server_payload.dart` | `agentSdkInstallExplanationUrl`, `agentSdkServerLockfileName`, `agentSdkServerSourceFiles`, `agentSdkInstallMarkerName`, `agentSdkPlatformFor`, `agentSdkHostPlatform`, `AgentSdkPlatformChoice`, `chooseAgentSdkPlatform`, `agentSdkInLockfile`, `AgentSdkStagingReport`, `AgentSdkStagingException`, `stageAgentSdkServer`, `AgentSdkSourceVerification`, `verifyAgentSdkServerSource`, `AgentSdkPayloadVerification`, `verifyAgentSdkPayloadFor`, `AgentSdkCommandRunner`, `runAgentSdkCommand`, `AgentSdkNodeRuntime`, `AgentSdkServerInstallState`, `AgentSdkServerInstaller`, `AgentSdkServerInstallResult`, `agentSdkInstallOutcomeOf` |
+| `lib/src/agent_sdk/install_outcome.dart` | `agentSdkInstallOutcomeOf` |
+| `package:tom_tool_installer/agent_sdk.dart` (re-exported) | The server's payload, its staging and release gate, the installer (`AgentSdkServerInstaller`, `AgentSdkServerInstallResult`, `verifyAgentSdkPayloadFor`, `chooseAgentSdkPlatform`, …), `agentSdkServerScriptName`, `agentSdkServerPayloadDir`, `requiredNodeMajorVersion` and the Node sentences, and the Agent SDK's installable (`agentSdkInstallable`): documented in `tom_tool_installer` (tom_ai/basics) |
 | `lib/src/agent_sdk/live_model_probe.dart` | `agentSdkProbeBound`, `AgentSdkProbeOutcome`, `AgentSdkProbe`, `probeAgentSdkModel` |
 | `lib/src/agent_sdk/testing/fake_ai_server.dart` | `readyPrefix`, `FakeAiServerBehaviour`, `FakeAiServer`, `ReservedPort` (its spawned entry point `main` is hidden by the export) |
 | `lib/src/agent_sdk/testing/fixture_scripts.dart` | `agentSdkFixtureScript` |
@@ -82,22 +83,17 @@ AgentSdkResumeStrategy (abstract interface)
 ├── AgentSdkStoredResume
 └── AgentSdkQuestResume
 
-Exception
-└── AgentSdkStagingException
-
 Standalone classes: AgentSdkSessionManager, CliServerAiChannel,
 AgentSdkTransportSelector, AgentSdkNotice, AgentSdkCompletionRequest,
 AgentSdkAgentLoop, AgentSdkToolSet, AgentSdkInstallOutcome,
 AgentSdkWorkspaceCandidate, HostedServerResolution, AgentSdkResumeStore,
-AgentSdkPlatformChoice, AgentSdkStagingReport, AgentSdkSourceVerification,
-AgentSdkPayloadVerification, AgentSdkNodeRuntime, AgentSdkServerInstaller,
-AgentSdkServerInstallResult, AgentSdkProbe, FakeAiServer, ReservedPort.
+AgentSdkProbe, FakeAiServer, ReservedPort.
 
 Enums: AgentSdkWhenBusy, AgentSdkRunAttribution, AgentSdkSessionHosting,
-AgentSdkUnavailableKind, AgentSdkServerInstallState, AgentSdkProbeOutcome,
+AgentSdkUnavailableKind, AgentSdkProbeOutcome,
 FakeAiServerBehaviour.
 
-Typedefs: AgentSdkToolDeclaration (record), AgentSdkCommandRunner (function).
+Typedefs: AgentSdkToolDeclaration (record).
 ```
 
 ## Classes
@@ -825,225 +821,6 @@ remembers the last answered id as rejected for the life of the strategy, and
 
 **The server payload and its installer**
 
-### AgentSdkPlatformChoice
-
-`final class`. Which Claude Code CLI an install will get, or why it can get
-none; produced by `chooseAgentSdkPlatform`.
-
-#### Properties
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `platform` | `final String? platform` | The SDK platform suffix npm will install (`darwin-arm64`, …), or null when refused. |
-| `refusal` | `final String? refusal` | Why no CLI can be installed for this Node, naming the remedy; null when `platform` is set. |
-| `ok` | `bool get ok` | Whether a CLI was chosen. |
-
-#### Methods
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `toString` | `String toString()` | `AgentSdkPlatformChoice(<platform>)` or `AgentSdkPlatformChoice(refused: …)`. |
-
-### AgentSdkStagingReport
-
-`final class`. What `stageAgentSdkServer` did, for a build log.
-
-#### Constructors
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `AgentSdkStagingReport` | `const AgentSdkStagingReport({required String destination, required List<String> files, required int byteCount})` | Builds a report. |
-
-#### Properties
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `destination` | `final String destination` | Where the source files were written. |
-| `files` | `final List<String> files` | The files written, by name. |
-| `byteCount` | `final int byteCount` | Bytes written. |
-
-#### Methods
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `toString` | `String toString()` | Destination, files and size in KiB. |
-
-### AgentSdkStagingException
-
-`final class`, implements `Exception`. Thrown when a build cannot stage the
-server's source; a build failure, never a runtime one.
-
-#### Constructors
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `AgentSdkStagingException` | `const AgentSdkStagingException(String message)` | Builds the exception. |
-
-#### Properties
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `message` | `final String message` | What is wrong. |
-
-#### Methods
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `toString` | `String toString()` | `AgentSdkStagingException: <message>`. |
-
-### AgentSdkSourceVerification
-
-`final class`. What `verifyAgentSdkServerSource` found: everything wrong with
-the server source a build carries. Empty `problems` means shippable.
-
-#### Constructors
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `AgentSdkSourceVerification` | `const AgentSdkSourceVerification({required String sourceDir, required List<String> problems})` | Builds a result. |
-
-#### Properties
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `sourceDir` | `final String sourceDir` | The directory checked. |
-| `problems` | `final List<String> problems` | Everything wrong, in the order checked. |
-| `ok` | `bool get ok` | Whether `problems` is empty. |
-
-#### Methods
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `toString` | `String toString()` | A one-line ok summary, or the problems as a bulleted list. |
-
-### AgentSdkPayloadVerification
-
-`final class`. What `verifyAgentSdkPayloadFor` found about an installed server.
-Empty `problems` means runnable.
-
-#### Constructors
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `AgentSdkPayloadVerification` | `const AgentSdkPayloadVerification({required String payloadDir, required List<String> problems, required List<String> cliPlatforms, required String? expectedPlatform})` | Builds a result. |
-
-#### Properties
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `payloadDir` | `final String payloadDir` | The directory checked. |
-| `problems` | `final List<String> problems` | Everything wrong, in the order checked. |
-| `cliPlatforms` | `final List<String> cliPlatforms` | The platform CLI packages present, by suffix, sorted. |
-| `expectedPlatform` | `final String? expectedPlatform` | The platform the install was expected to carry, or null for any one. |
-| `ok` | `bool get ok` | Whether `problems` is empty. |
-
-#### Methods
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `toString` | `String toString()` | A one-line ok summary with the CLI platforms, or the problems as a bulleted list. |
-
-### AgentSdkCommandRunner
-
-`typedef AgentSdkCommandRunner = Future<int> Function(String executable, List<String> arguments, {required String workingDirectory, required Map<String, String> environment, required void Function(String line) onOutput})`.
-Runs one command, reports its output line by line and returns its exit code;
-throws `ProcessException` when the command cannot be started. The installer's
-seam; `runAgentSdkCommand` is the production one.
-
-### AgentSdkNodeRuntime
-
-`final class`. What the installing Node said about itself.
-
-#### Constructors
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `AgentSdkNodeRuntime` | `const AgentSdkNodeRuntime({required String version, required int? major, required String platform, required String arch, required String execPath})` | Builds a runtime record. |
-
-#### Properties
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `version` | `final String version` | `process.versions.node`, e.g. `22.22.3`. |
-| `major` | `final int? major` | The major version, or null when `version` is not that shape. |
-| `platform` | `final String platform` | `process.platform` (`darwin`, `linux`, `win32`). |
-| `arch` | `final String arch` | `process.arch` (`arm64`, `x64`). |
-| `execPath` | `final String execPath` | `process.execPath`, the interpreter's absolute path. |
-
-### AgentSdkServerInstallState
-
-`enum`. The installer's state as of the last look at the disk.
-
-#### Values
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `notInstalled` | `notInstalled` | Nothing installed, or an install that never finished (no marker or no script). |
-| `outdated` | `outdated` | Installed from a different lockfile than the app carries. |
-| `installed` | `installed` | Installed from the app's lockfile, and checked. |
-
-### AgentSdkServerInstaller
-
-`final class`. Installs the server's dependencies into the app's data folder on
-the user's request. `sourceDir` holds the three shipped files
-(`agentSdkServerSourceFiles`); `installDir` is `<app-data>/ai`. The install is
-built in `<installDir>.installing`, checked with `verifyAgentSdkPayloadFor`,
-marked with `agentSdkInstallMarkerName` and only then moved into place, so a
-failed install leaves the previous state as it was.
-
-#### Constructors
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `AgentSdkServerInstaller` | `AgentSdkServerInstaller({required String sourceDir, required String installDir, List<String>? npmCommand, AgentSdkCommandRunner? runCommand})` | Builds the installer. `npmCommand` (executable plus leading arguments) overrides the npm that ships with the Node; `runCommand` defaults to `runAgentSdkCommand`. |
-
-#### Properties
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `sourceDir` | `final String sourceDir` | The shipped server source: the packaged app's `ai/` folder, or a checkout's `tom_core_agentic/node`. |
-| `installDir` | `final String installDir` | Where the server is installed. |
-| `serverScript` | `String get serverScript` | The installed server script the transport runs. |
-| `state` | `AgentSdkServerInstallState get state` | Whether the server is installed and current: the marker and the script exist, and the installed lockfile equals the shipped one. |
-
-#### Methods
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `install` | `Future<AgentSdkServerInstallResult> install({required LlmNodeResolution node, void Function(String line)? onProgress})` | Probes the Node (version floor, platform, architecture), chooses the CLI platform from the shipped lockfile (`chooseAgentSdkPlatform`), runs `npm ci --omit=dev --no-audit --no-fund` in the staging folder with the Node's directory first on `PATH`, verifies, writes the marker and moves the tree into place. Never throws; every failure is a result with a sentence. `onProgress` receives a line per step and every npm line. |
-
-#### Static Members
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `installDirFor` | `static String installDirFor(String appDataDirectory)` | `<appDataDirectory>/ai` (`agentSdkServerPayloadDir`). |
-
-### AgentSdkServerInstallResult
-
-`final class`. What `AgentSdkServerInstaller.install` ended with.
-
-#### Constructors
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `failed` | `const AgentSdkServerInstallResult.failed(String failure, {AgentSdkPayloadVerification? verification})` | A failed install. |
-
-#### Properties
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `ok` | `final bool ok` | Whether the server is installed and passed its post-install check. |
-| `failure` | `final String? failure` | Why not, for the user; null when `ok`. |
-| `platform` | `final String? platform` | The CLI platform installed; null on failure. |
-| `sdkVersion` | `final String? sdkVersion` | The Agent SDK version installed; null on failure. |
-| `verification` | `final AgentSdkPayloadVerification? verification` | The post-install check, when it ran. |
-
-#### Methods
-
-| Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `toString` | `String toString()` | `AgentSdkServerInstallResult(ok: …)` or `AgentSdkServerInstallResult(failed: …)`. |
-
 ## Global Functions and Constants
 
 ### boundedAiRun
@@ -1129,32 +906,6 @@ const standaloneScriptEnvVar = 'AGENT_SDK_SERVER_SCRIPT';
 The environment variable naming the server script, overriding the default
 resolution.
 
-### agentSdkServerScriptName
-
-```dart
-const agentSdkServerScriptName = 'agent_sdk_server.js';
-```
-
-The server script a packaged app ships and the standalone transport runs.
-
-### agentSdkServerPayloadDir
-
-```dart
-const agentSdkServerPayloadDir = 'ai';
-```
-
-The name of the server's folder beside the app executable (its source) and in
-the app's data folder (the installed server).
-
-### requiredNodeMajorVersion
-
-```dart
-const requiredNodeMajorVersion = llmRequiredNodeMajorVersion;
-```
-
-The lowest Node major version the server and the Agent SDK accept; `tom_llm`'s
-`llmRequiredNodeMajorVersion`.
-
 ### agentSdkNodeProblemFor
 
 ```dart
@@ -1175,31 +926,6 @@ Future<String?> agentSdkNodeProblem(String nodeExecutable)
 Runs `<nodeExecutable> --version`: the not-runnable sentence when it cannot run
 or exits non-zero, the too-old sentence when it reports a major below
 `requiredNodeMajorVersion`, null otherwise (an unrecognisable version passes).
-
-### agentSdkNodeMissingReason
-
-```dart
-String agentSdkNodeMissingReason(LlmNodeResolution node)
-```
-
-The sentence for a search that found no Node at or above the floor: its report
-of where it looked, then the remedy.
-
-### agentSdkNodeNotRunnableReason
-
-```dart
-String agentSdkNodeNotRunnableReason(String nodeExecutable)
-```
-
-The sentence for a Node that cannot be run at all.
-
-### agentSdkNodeTooOldReason
-
-```dart
-String agentSdkNodeTooOldReason(String nodeExecutable, int major)
-```
-
-The sentence for a Node below `requiredNodeMajorVersion`.
 
 ### resolveDefaultServerScript
 
@@ -1276,131 +1002,6 @@ True when the message looks like Claude Code rejecting a stale or unknown
 session: it contains `session` and one of `not found`, `no conversation found`,
 `invalid`, `no such`, `unknown`, `expired`, `does not exist`
 (case-insensitive).
-
-### agentSdkInstallExplanationUrl
-
-```dart
-const agentSdkInstallExplanationUrl =
-    'https://github.com/al-the-bear/tom_ai_core/blob/main/'
-    'tom_core_agentic/README.md#installing-the-server';
-```
-
-Where a user reads what Install does and why it is needed.
-
-### agentSdkServerLockfileName
-
-```dart
-const agentSdkServerLockfileName = 'package-lock.json';
-```
-
-The lockfile the shipped source carries and `npm ci` installs from.
-
-### agentSdkServerSourceFiles
-
-```dart
-const agentSdkServerSourceFiles = [
-  agentSdkServerScriptName,
-  'package.json',
-  agentSdkServerLockfileName,
-];
-```
-
-The three files a packaged app carries of the server, and the only ones.
-
-### agentSdkInstallMarkerName
-
-```dart
-const agentSdkInstallMarkerName = '.agent_sdk_install.json';
-```
-
-The file an install writes last, after its tree passed the check; its presence
-is what "installed" means.
-
-### agentSdkPlatformFor
-
-```dart
-String? agentSdkPlatformFor({
-  required String operatingSystem,
-  required bool isArm64,
-})
-```
-
-The Agent SDK's platform suffix for a Dart operating system name
-(`darwin-<arch>`, `linux-<arch>`, `win32-<arch>`), or null for one it ships no
-CLI for.
-
-### chooseAgentSdkPlatform
-
-```dart
-AgentSdkPlatformChoice chooseAgentSdkPlatform({
-  required String nodePlatform,
-  required String nodeArch,
-  required Set<String> shipped,
-  String? sdkVersion,
-})
-```
-
-Which CLI package an install for a Node reporting `nodePlatform` / `nodeArch`
-gets, from the suffixes the locked SDK ships (a Linux `-musl` twin counts).
-Refuses, naming the remedy, for a platform or architecture outside
-macOS/Linux/Windows on arm64/x64, for Windows on ARM when only `win32-x64` is
-shipped (the remedy is an x64 Node), and for any other unshipped suffix.
-
-### stageAgentSdkServer
-
-```dart
-AgentSdkStagingReport stageAgentSdkServer({
-  required String nodeSourceDir,
-  required String destination,
-})
-```
-
-Copies the three source files into `destination` (the `ai/` folder beside the
-built executable), replacing it; never copies `node_modules`. Throws
-`AgentSdkStagingException` when the source folder or a file is missing.
-
-### verifyAgentSdkServerSource
-
-```dart
-AgentSdkSourceVerification verifyAgentSdkServerSource({
-  required String sourceDir,
-})
-```
-
-The release gate: the folder exists; the three files exist and are non-empty;
-the lockfile locks the SDK with at least one platform package; and the folder
-carries no `node_modules` and nothing of the Agent SDK.
-
-### verifyAgentSdkPayloadFor
-
-```dart
-AgentSdkPayloadVerification verifyAgentSdkPayloadFor({
-  required String payloadDir,
-  required String? expectedPlatform,
-})
-```
-
-The post-install check: the script and manifest are present and non-empty; the
-SDK is installed with the entry point its `main` names and every peer in
-`peerDependencies`; at least one platform CLI package is present (only the
-`expectedPlatform` one, or its `-musl` twin, when given); and each CLI binary
-exists and, off Windows, is executable.
-
-### runAgentSdkCommand
-
-```dart
-Future<int> runAgentSdkCommand(
-  String executable,
-  List<String> arguments, {
-  required String workingDirectory,
-  required Map<String, String> environment,
-  required void Function(String line) onOutput,
-})
-```
-
-The production `AgentSdkCommandRunner`: `Process.start` with the parent
-environment included and no shell (except a Windows `.cmd` fallback), stdin
-closed, stdout and stderr reported line by line.
 
 ### agentSdkInstallOutcomeOf
 

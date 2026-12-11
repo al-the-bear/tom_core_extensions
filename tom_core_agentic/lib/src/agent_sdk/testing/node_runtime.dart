@@ -9,7 +9,8 @@ library;
 
 import 'dart:io';
 
-import '../transport/standalone_transport.dart';
+import 'package:tom_tool_installer/agent_sdk.dart'
+    show requiredNodeMajorVersion;
 
 /// Overrides the search with an explicit interpreter.
 const agentSdkNodeEnvVar = 'AGENT_SDK_NODE';

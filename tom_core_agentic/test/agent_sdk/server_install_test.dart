@@ -132,22 +132,13 @@ typedef _Call = ({
 /// Stands in for both `node -p …` and `npm ci`: answers the probe with a
 /// stated runtime, and "installs" by writing the tree npm would.
 class _FakeCommands {
-  _FakeCommands({
-    this.nodeVersion = '22.22.3',
-    this.platform = 'darwin',
-    this.arch = 'arm64',
-    this.npmExit = 0,
-    this.writeCli = true,
-    this.nodeStartFails = false,
-  });
-
-  final String nodeVersion;
-  final String platform;
-  final String arch;
+  final String nodeVersion = '22.22.3';
+  final String platform = 'darwin';
+  final String arch = 'arm64';
   final String execPath = '/opt/agent-sdk-test-node/bin/node';
-  final int npmExit;
-  final bool writeCli;
-  final bool nodeStartFails;
+  final int npmExit = 0;
+  final bool writeCli = true;
+  final bool nodeStartFails = false;
   final calls = <_Call>[];
 
   bool get ranNpm => calls.any((c) => c.arguments.contains('ci'));
@@ -262,84 +253,6 @@ class _InstallableTransport implements AgentSdkInstallableTransport {
 
 void main() {
   group('the build carries the source and nothing of the SDK', () {
-    test('staging writes exactly the three source files, never '
-        'node_modules — even from a checkout that has one', () {
-      final source = _source();
-      _writeInstalledTree(source, 'darwin-arm64');
-      final dest = '${_tempDir('agent_sdk_build').path}${_sep}ai';
-
-      final report = stageAgentSdkServer(
-        nodeSourceDir: source,
-        destination: dest,
-      );
-
-      final written =
-          Directory(dest)
-              .listSync(recursive: true)
-              .map((e) => e.path.substring(dest.length + 1))
-              .toList()
-            ..sort();
-      expect(written, [...agentSdkServerSourceFiles]..sort());
-      expect(report.files, agentSdkServerSourceFiles);
-      expect(Directory('$dest${_sep}node_modules').existsSync(), isFalse);
-    });
-
-    test('a stale node_modules from an older build is removed, '
-        'not merged into', () {
-      final source = _source();
-      final dest = '${_tempDir('agent_sdk_build').path}${_sep}ai';
-      _writeInstalledTree(dest, 'darwin-arm64');
-
-      stageAgentSdkServer(nodeSourceDir: source, destination: dest);
-
-      expect(Directory('$dest${_sep}node_modules').existsSync(), isFalse);
-      expect(verifyAgentSdkServerSource(sourceDir: dest).ok, isTrue);
-    });
-
-    test('the release gate refuses a plain flutter build, naming '
-        'the step that was skipped', () {
-      final exeDir = _tempDir('agent_sdk_plain_build');
-      final result = verifyAgentSdkServerSource(
-        sourceDir: '${exeDir.path}${_sep}ai',
-      );
-      expect(result.ok, isFalse);
-      expect(result.problems, hasLength(1));
-      expect(result.problems.single, contains('package_app.dart'));
-    });
-
-    test('the release gate refuses a build that carries the SDK '
-        '— in node_modules or anywhere else', () {
-      final withModules = _source();
-      _writeInstalledTree(withModules, 'darwin-arm64');
-      final refused = verifyAgentSdkServerSource(sourceDir: withModules);
-      expect(refused.ok, isFalse);
-      expect(refused.problems.join(' | '), contains('node_modules'));
-      expect(refused.problems.join(' | '), contains("Anthropic's terms"));
-
-      final stray = _source();
-      Directory(
-        '$stray${_sep}vendor$_sep@anthropic-ai${_sep}claude-agent-sdk',
-      ).createSync(recursive: true);
-      final strayResult = verifyAgentSdkServerSource(sourceDir: stray);
-      expect(strayResult.ok, isFalse);
-      expect(strayResult.problems.join(' | '), contains('Agent SDK'));
-    });
-
-    test('every source file is required, and the lockfile must '
-        'lock the SDK', () {
-      for (final name in agentSdkServerSourceFiles) {
-        final source = _source();
-        File('$source$_sep$name').deleteSync();
-        final result = verifyAgentSdkServerSource(sourceDir: source);
-        expect(result.ok, isFalse, reason: 'removing $name was ignored');
-        expect(result.problems.join(' | '), contains(name));
-      }
-      final noSdk = _source(lockfile: jsonEncode({'packages': {}}));
-      final result = verifyAgentSdkServerSource(sourceDir: noSdk);
-      expect(result.ok, isFalse);
-      expect(result.problems.join(' | '), contains('does not lock'));
-    });
-
     test('the repository\'s own server source stages into a '
         'shippable build', () {
       final source = Directory('node');
@@ -551,89 +464,6 @@ void main() {
       );
     });
 
-    test('an npm failure is reported with its last lines and '
-        'leaves nothing behind', () async {
-      final appData = _tempDir('agent_sdk_app_data').path;
-      final installDir = AgentSdkServerInstaller.installDirFor(appData);
-      final installer = _installer(
-        source: _source(),
-        installDir: installDir,
-        commands: _FakeCommands(npmExit: 1),
-      );
-
-      final result = await installer.install(node: _node);
-
-      expect(result.ok, isFalse);
-      expect(result.failure, contains('exit code 1'));
-      expect(result.failure, contains('ECONNREFUSED'));
-      expect(Directory(installDir).existsSync(), isFalse);
-      expect(Directory('$installDir.installing').existsSync(), isFalse);
-      expect(installer.state, AgentSdkServerInstallState.notInstalled);
-    });
-
-    test('a failed reinstall leaves the previous install '
-        'working', () async {
-      final appData = _tempDir('agent_sdk_app_data').path;
-      final installDir = AgentSdkServerInstaller.installDirFor(appData);
-      final source = _source();
-      expect(
-        (await _installer(
-          source: source,
-          installDir: installDir,
-          commands: _FakeCommands(),
-        ).install(node: _node)).ok,
-        isTrue,
-      );
-
-      final again = _installer(
-        source: source,
-        installDir: installDir,
-        commands: _FakeCommands(npmExit: 1),
-      );
-      expect((await again.install(node: _node)).ok, isFalse);
-      expect(again.state, AgentSdkServerInstallState.installed);
-    });
-
-    test('a tree npm produced without a CLI fails the '
-        'post-install check and is not called installed', () async {
-      final appData = _tempDir('agent_sdk_app_data').path;
-      final installDir = AgentSdkServerInstaller.installDirFor(appData);
-      final installer = _installer(
-        source: _source(),
-        installDir: installDir,
-        commands: _FakeCommands(writeCli: false),
-      );
-
-      final result = await installer.install(node: _node);
-
-      expect(result.ok, isFalse);
-      expect(result.failure, contains('no Claude Code CLI'));
-      expect(installer.state, AgentSdkServerInstallState.notInstalled);
-    });
-
-    test('no Node, or an old one, stops before npm with the '
-        'probe\'s own sentence', () async {
-      final appData = _tempDir('agent_sdk_app_data').path;
-      final missing = _FakeCommands(nodeStartFails: true);
-      final result = await _installer(
-        source: _source(),
-        installDir: AgentSdkServerInstaller.installDirFor(appData),
-        commands: missing,
-      ).install(node: _node);
-      expect(result.ok, isFalse);
-      expect(result.failure, agentSdkNodeNotRunnableReason('node'));
-      expect(missing.ranNpm, isFalse);
-
-      final old = _FakeCommands(nodeVersion: '18.20.0');
-      final tooOld = await _installer(
-        source: _source(),
-        installDir: AgentSdkServerInstaller.installDirFor(appData),
-        commands: old,
-      ).install(node: _node);
-      expect(tooOld.failure, agentSdkNodeTooOldReason('node', 18));
-      expect(old.ranNpm, isFalse);
-    });
-
     test('an app update that moved the lockfile makes the install '
         'outdated, and the gate says so', () async {
       final appData = _tempDir('agent_sdk_app_data').path;
@@ -660,75 +490,9 @@ void main() {
       expect(transport.unavailableKind, AgentSdkUnavailableKind.notInstalled);
       expect(transport.unavailableReason, contains('earlier version'));
     });
-
-    test('a build with no server source cannot install, and says '
-        'which build step was skipped', () async {
-      final appData = _tempDir('agent_sdk_app_data').path;
-      final commands = _FakeCommands();
-      final result = await _installer(
-        source: '${_tempDir('agent_sdk_no_source').path}${_sep}ai',
-        installDir: AgentSdkServerInstaller.installDirFor(appData),
-        commands: commands,
-      ).install(node: _node);
-      expect(result.ok, isFalse);
-      expect(result.failure, contains('package_app.dart'));
-      expect(commands.calls, isEmpty);
-    });
   });
 
-  group('the CLI platform choice never ends in "none"', () {
-    test('Windows on ARM gets the arm64 CLI when the SDK ships '
-        'one', () {
-      final choice = chooseAgentSdkPlatform(
-        nodePlatform: 'win32',
-        nodeArch: 'arm64',
-        shipped: _sdk0_3_286,
-      );
-      expect(choice.platform, 'win32-arm64');
-    });
-
-    test('Windows on ARM with an SDK that ships only x64 REFUSES, '
-        'naming the x64-Node remedy — it does not fall back to an x64 CLI the '
-        'SDK would never find', () {
-      final choice = chooseAgentSdkPlatform(
-        nodePlatform: 'win32',
-        nodeArch: 'arm64',
-        shipped: _sdk0_3_286.difference({'win32-arm64'}),
-        sdkVersion: '0.3.1',
-      );
-      expect(choice.ok, isFalse);
-      expect(choice.platform, isNull);
-      expect(choice.refusal, contains('Windows on ARM'));
-      expect(choice.refusal, contains('x64 build of Node.js'));
-      expect(choice.refusal, contains('0.3.1'));
-    });
-
-    test('an arch or OS the SDK has no CLI for refuses rather '
-        'than installing a tree with nothing to spawn', () {
-      for (final (os, arch) in [
-        ('win32', 'ia32'),
-        ('freebsd', 'x64'),
-        ('linux', 'ppc64'),
-      ]) {
-        final choice = chooseAgentSdkPlatform(
-          nodePlatform: os,
-          nodeArch: arch,
-          shipped: _sdk0_3_286,
-        );
-        expect(choice.ok, isFalse, reason: '$os-$arch');
-        expect(choice.refusal, contains('$os-$arch'));
-      }
-      // Linux accepts the musl build alone: the SDK picks by libc.
-      expect(
-        chooseAgentSdkPlatform(
-          nodePlatform: 'linux',
-          nodeArch: 'x64',
-          shipped: const {'linux-x64-musl'},
-        ).platform,
-        'linux-x64',
-      );
-    });
-
+  group('the shipped lockfile and the installer\'s descriptor', () {
     test('the locked SDK ships a CLI for every platform the app '
         'is built for, Windows on ARM included', () {
       final lock = agentSdkInLockfile(
@@ -753,22 +517,13 @@ void main() {
       }
     });
 
-    test('the installer refuses a Node whose platform the locked '
-        'SDK skips BEFORE downloading anything', () async {
-      final appData = _tempDir('agent_sdk_app_data').path;
-      final commands = _FakeCommands(platform: 'win32', arch: 'arm64');
-      final result = await _installer(
-        source: _source(
-          lockfile: _lockfile(
-            platforms: _sdk0_3_286.difference({'win32-arm64'}),
-          ),
-        ),
-        installDir: AgentSdkServerInstaller.installDirFor(appData),
-        commands: commands,
-      ).install(node: _node);
-      expect(result.ok, isFalse);
-      expect(result.failure, contains('x64 build of Node.js'));
-      expect(commands.ranNpm, isFalse);
+    test('the descriptor names the version the shipped lockfile locks', () {
+      final lock = agentSdkInLockfile(
+        File('node$_sep$agentSdkServerLockfileName').readAsStringSync(),
+      );
+      expect(lock, isNotNull);
+      expect(lock!.version, kAgentSdkVersion);
+      expect(agentSdkInstallable.version, kAgentSdkVersion);
     });
   });
 }

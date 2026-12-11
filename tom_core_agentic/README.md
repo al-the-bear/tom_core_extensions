@@ -322,7 +322,7 @@ the last two.
 | `boundedAiRun`, `defaultAiStallTimeout` | The liveness bound. |
 | `AgentSdkTransportSelector`, `AgentSdkNotice`, `AgentSdkUnavailableKind` | The availability gate and what it says. |
 | `AgentSdkSessionManager`, `AgentSdkSessionHosting` | Sessions, each in an isolate of its own. |
-| `AgentSdkServerInstaller`, `stageAgentSdkServer`, `verifyAgentSdkPayloadFor` | Installing the server's dependencies; staging and verifying a build's payload. |
+| `AgentSdkServerInstaller`, `stageAgentSdkServer`, `verifyAgentSdkPayloadFor`, `agentSdkInstallable` | Installing the server's dependencies; staging and verifying a build's payload; the SDK's install descriptor (publisher, terms, version). Re-exported from `tom_tool_installer`, which owns them. |
 | `probeAgentSdkModel` (`agent_sdk_live_probe.dart`) | Whether a model answers behind a transport, for live suites. |
 | `FakeAiServer`, `agentSdkFixtureScript` (`agent_sdk_testing.dart`) | A fake CLI server and spawnable fixture servers, for suites with no model. |
 
@@ -441,6 +441,12 @@ application built on this package does not ship it. A build carries only the
 server's three source files (`agent_sdk_server.js`, `package.json`,
 `package-lock.json`) in `<app-executable-dir>/ai/` and **no `node_modules`**,
 and the user installs the SDK from the app when they decide to use AI.
+
+The installer and the SDK's descriptor (`agentSdkInstallable`: publisher
+Anthropic PBC, the terms above, the locked version) belong to
+`tom_tool_installer` (tom_ai/basics), the install package every Tom
+application's external tools share; `package:tom_core_agentic/agent_sdk.dart`
+re-exports them.
 
 **What an install does.** When AI is unavailable because the server is not
 installed, the transport's kind is `notInstalled` and the application offers

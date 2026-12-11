@@ -45,8 +45,9 @@ import 'dart:isolate';
 import 'package:meta/meta.dart';
 import 'package:tom_vscode_scripting_api/tom_vscode_scripting_api.dart';
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_tool_installer/agent_sdk.dart';
 
-import '../server_payload.dart';
+import '../install_outcome.dart';
 import 'transport.dart';
 import 'cli_server_channel.dart';
 
@@ -57,45 +58,6 @@ const standaloneReadyPrefix = 'AGENT_SDK_SERVER_READY ';
 /// Environment variable naming the server script, for deployments that place
 /// it somewhere the default resolution cannot guess.
 const standaloneScriptEnvVar = 'AGENT_SDK_SERVER_SCRIPT';
-
-/// The file a packaged app ships and this transport runs.
-const agentSdkServerScriptName = 'agent_sdk_server.js';
-
-/// The name of the AI server's folder in both places it lives: beside the app
-/// executable, where a packaged app carries the server's **source** (the
-/// script, its `package.json` and its `package-lock.json` — no
-/// `node_modules`), and in the app's data folder, where the user's install
-/// puts the **runnable** server.
-///
-/// A subdirectory rather than the parent itself, so "what is the app and what
-/// is the AI server" stays answerable from a directory listing.
-const agentSdkServerPayloadDir = 'ai';
-
-/// The lowest Node major version the shipped server and the Agent SDK accept.
-///
-/// The same requirement is declared in `node/package.json` as
-/// `engines.node`, and the duplication is deliberate: npm needs it there to
-/// refuse an install, and the probe needs it here as an int on a path that has
-/// to work when a caller has pointed [standaloneScriptEnvVar] at a bare script
-/// with no manifest beside it. Reading the manifest at probe time would have to
-/// fall back to a constant for exactly that case, which restores the
-/// duplication and hides it.
-///
-/// The `engines.node` test in `server_packaging_test.dart` keeps the two in step: it parses `engines.node` and
-/// fails when the numbers disagree, or when the range is written in a form it
-/// will not approximate. Bump one and that test names the other.
-///
-/// Both are in turn a claim about what the Agent SDK needs, so a second
-/// test requires this floor to be **at least** the SDK's own declared minimum —
-/// directional, because stricter is safe and looser readmits the grandchild
-/// failure the floor exists to prevent. This floor is currently above the
-/// SDK's, which needs no separate defence: npm enforces the manifest at
-/// install time, so a runtime below it cannot install the payload at all.
-///
-/// The number itself is core's `llmRequiredNodeMajorVersion`, so the
-/// discovery that picks a Node and the probe that checks one enforce the same
-/// floor.
-const requiredNodeMajorVersion = llmRequiredNodeMajorVersion;
 
 /// Reaches Anthropic through a Node server the app starts and owns.
 final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
@@ -822,32 +784,6 @@ Future<String?> agentSdkNodeProblem(String nodeExecutable) async {
   }
   return null;
 }
-
-/// The sentence for a search that found no Node at or above the floor: where
-/// it looked and what it found, then the remedy.
-///
-/// "No Node.js runtime" was true of the Finder-launched app on a machine with
-/// nine Nodes, and sent its user to install a tenth. The account of the
-/// search is what makes the sentence answerable: "`/usr/local/bin/node` is
-/// v16.17.0, below 20" says to upgrade or to point the setting at the one
-/// that is new enough.
-String agentSdkNodeMissingReason(LlmNodeResolution node) =>
-    'no Node.js ${node.floor} or newer was found — ${node.report}. Install '
-    'Node.js ${node.floor} or newer, or point the setting (Settings › AI › '
-    'Node.js) at an existing installation';
-
-/// The sentence for a Node that cannot be run at all.
-String agentSdkNodeNotRunnableReason(String nodeExecutable) =>
-    'no Node.js runtime — "$nodeExecutable" could not be run. Install '
-    'Node.js $requiredNodeMajorVersion or newer, or point the setting at '
-    'an existing installation';
-
-/// The sentence for a Node below [requiredNodeMajorVersion].
-String agentSdkNodeTooOldReason(String nodeExecutable, int major) =>
-    '"$nodeExecutable" is Node $major, and the AI server needs Node '
-    '$requiredNodeMajorVersion or newer — the Agent SDK runs the Claude '
-    'Code CLI on it, and older runtimes cannot parse it. Upgrade Node, '
-    'or point the setting at a newer installation';
 
 /// Locates a runnable `agent_sdk_server.js` for a transport with no
 /// installer — a developer's tool, not the packaged app's path.

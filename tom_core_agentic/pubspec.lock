@@ -375,6 +375,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.0.0"
+  tom_tool_installer:
+    dependency: "direct main"
+    description:
+      path: "../../basics/tom_tool_installer"
+      relative: true
+    source: path
+    version: "0.1.0"
   tom_vscode_scripting_api:
     dependency: "direct main"
     description:

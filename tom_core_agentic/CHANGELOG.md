@@ -1,3 +1,12 @@
+## Unreleased
+
+- The server's installer, payload staging and verification
+  (`AgentSdkServerInstaller`, `stageAgentSdkServer`, `verifyAgentSdkPayloadFor`,
+  the Node sentences and `requiredNodeMajorVersion`) moved to
+  `tom_tool_installer`, together with the SDK's install descriptor
+  `agentSdkInstallable`; `package:tom_core_agentic/agent_sdk.dart` re-exports
+  them, so callers keep their imports. `agentSdkInstallOutcomeOf` stays here.
+
 ## 3.0.5
 
 - Takes `tom_vscode_scripting_api` ^9.0.0, whose trail operations read the

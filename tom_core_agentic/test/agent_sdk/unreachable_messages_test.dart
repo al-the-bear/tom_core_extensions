@@ -19,6 +19,7 @@
 library;
 
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:test/test.dart';
 import 'package:tom_core_agentic/agent_sdk.dart';
@@ -156,6 +157,15 @@ String _member(String src, String signature) {
   fail('unbalanced braces after "$signature"');
 }
 
+/// The Node sentences the standalone transport raises live with the
+/// server's installer in tom_tool_installer; a `via` member is looked up
+/// there too.
+final String _installerSource = File.fromUri(
+  Isolate.resolvePackageUriSync(
+    Uri.parse('package:tom_tool_installer/src/io/agent_sdk_server.dart'),
+  )!,
+).readAsStringSync();
+
 _Site? _classify(String key) {
   for (final entry in _sites.entries) {
     if (key.startsWith(entry.key)) return entry.value;
@@ -207,7 +217,9 @@ void main() {
         if (site == null || site.reason != null) continue;
         final text = site.via == null
             ? f.message
-            : site.via!.map((v) => _member(f.source, v)).join(' ');
+            : site.via!
+                  .map((v) => _member('${f.source}\n$_installerSource', v))
+                  .join(' ');
         for (final phrase in site.phrases) {
           expect(
             text,
