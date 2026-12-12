@@ -124,7 +124,7 @@ void main() {
       );
     });
 
-    test('MERGE-7b: different minors of one major merge', () {
+    test('MERGE-7-B: different minors of one major merge', () {
       final r = tomMergeKeyed(
         base: const <String, Note>{},
         ours: notes([a]),
