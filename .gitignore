@@ -162,6 +162,9 @@ bower_components/
 
 # Package managers
 package-lock.json
+# ...except the AI server's: `npm ci` installs the Agent SDK from it, the
+# packaged app ships it, and the installer and its tests read it.
+!tom_core_agentic/node/package-lock.json
 yarn.lock
 pnpm-lock.yaml
 .yarn/
