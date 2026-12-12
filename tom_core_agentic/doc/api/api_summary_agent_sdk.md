@@ -41,7 +41,6 @@ Sources:
 | `lib/src/agent_sdk/transport_selector.dart` | `AgentSdkNotice`, `AgentSdkTransportSelector` |
 | `lib/src/agent_sdk/resume.dart` | `AgentSdkResumeStrategy`, `AgentSdkResumeStore`, `AgentSdkStoredResume`, `AgentSdkQuestResume`, `agentSdkLooksLikeResumeError` |
 | `lib/src/agent_sdk/install_outcome.dart` | `agentSdkInstallOutcomeOf` |
-| `package:tom_tool_installer/agent_sdk.dart` (re-exported) | The server's payload, its staging and release gate, the installer (`AgentSdkServerInstaller`, `AgentSdkServerInstallResult`, `verifyAgentSdkPayloadFor`, `chooseAgentSdkPlatform`, …), `agentSdkServerScriptName`, `agentSdkServerPayloadDir`, `requiredNodeMajorVersion` and the Node sentences, and the Agent SDK's installable (`agentSdkInstallable`): documented in `tom_tool_installer` (tom_ai/basics) |
 | `lib/src/agent_sdk/live_model_probe.dart` | `agentSdkProbeBound`, `AgentSdkProbeOutcome`, `AgentSdkProbe`, `probeAgentSdkModel` |
 | `lib/src/agent_sdk/testing/fake_ai_server.dart` | `readyPrefix`, `FakeAiServerBehaviour`, `FakeAiServer`, `ReservedPort` (its spawned entry point `main` is hidden by the export) |
 | `lib/src/agent_sdk/testing/fixture_scripts.dart` | `agentSdkFixtureScript` |
@@ -50,6 +49,7 @@ Sources:
 
 `agent_sdk.dart` exports the first ten files, `agent_sdk_live_probe.dart` the
 probe, and `agent_sdk_testing.dart` the four testing files.
+`agent_sdk.dart` also re-exports `package:tom_tool_installer/agent_sdk.dart`, documented in `tom_tool_installer` (tom_ai/basics): the server's payload, its staging and release gate, the installer (`AgentSdkServerInstaller`, `AgentSdkServerInstallResult`, `verifyAgentSdkPayloadFor`, `chooseAgentSdkPlatform`, …), `agentSdkServerScriptName`, `agentSdkServerPayloadDir`, `requiredNodeMajorVersion` and the Node sentences, and the Agent SDK's installable (`agentSdkInstallable`), `agentSdkHostPlatform` and `agentSdkInLockfile`.
 `sessions/session_worker.dart`, `transport/sdk_trail_translator.dart` and
 `testing/echo_ai_server.dart` are internal: they are used by the exported files
 but not exported themselves.
@@ -1012,13 +1012,6 @@ AgentSdkInstallOutcome agentSdkInstallOutcomeOf(
 ```
 
 The `AgentSdkInstallOutcome` a transport reports for an install result.
-
-#### Top-level getters and record-returning functions
-
-| Constant | Type | Description |
-| -------- | ---- | ----------- |
-| `agentSdkHostPlatform` | `String? get agentSdkHostPlatform` | `agentSdkPlatformFor` for the machine this Dart process runs on. `@visibleForTesting`. |
-| `agentSdkInLockfile` | `({String? version, Set<String> platforms})? agentSdkInLockfile(String lockfile)` | The locked SDK version and the platform suffixes it ships a CLI for, read from a `package-lock.json` text; null when the lockfile does not lock the SDK or is not JSON. |
 
 #### Functions of the live-probe and testing libraries
 

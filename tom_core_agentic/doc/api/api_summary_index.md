@@ -209,8 +209,6 @@ Summary: [api_summary_agent_sdk.md](api_summary_agent_sdk.md)
 | `findNodeForTests` | function | A Node at or above `requiredNodeMajorVersion`, or null: tries `agentSdkNodeEnvVar`, then `node`, then the nvm installs under `~/.nvm/versions/node`, newest first. |
 | `spawnStartupTimeout` | constant | How long a spawned fixture may take to print its ready line. |
 | `spawnTestTimeout` | constant | The harness bound for a test that spawns a child: three times the startup bound, so a slow start fails as a transport error inside a live test. |
-| `agentSdkHostPlatform` | getter | `agentSdkPlatformFor` for the machine this Dart process runs on. |
-| `agentSdkInLockfile` | function | The locked Agent SDK version and the platform suffixes a lockfile names, or null. |
 | `spawnDeadlinesAreOrdered` | getter | Whether the spawn startup timeout is shorter than the test timeout (`agent_sdk_testing.dart`). |
 
 ### Agent Tools (`lib/agent_tools.dart`)
