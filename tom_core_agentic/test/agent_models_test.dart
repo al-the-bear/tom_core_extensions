@@ -356,6 +356,7 @@ void main() {
   group('EditorPlaceholderBindings', () {
     test('resolves \${name} and the {{name}} alias from bindings', () {
       final binder = EditorPlaceholderBindings(
+        environment: const {},
         bindings: <String, String>{'project': 'TomSpecs', 'who': 'Alex'},
       );
       expect(binder.resolve(r'${project} by {{who}}'), 'TomSpecs by Alex');
@@ -363,13 +364,16 @@ void main() {
 
     test('an unbound \${name?} optional vanishes; \${name} renders empty '
         'in lenient mode', () {
-      final binder = EditorPlaceholderBindings();
+      final binder = EditorPlaceholderBindings(environment: const {});
       expect(binder.resolve(r'a${missing?}b'), 'ab');
       expect(binder.resolve(r'a${missing}b'), 'ab');
     });
 
     test('strict mode throws on an unbound name', () {
-      final binder = EditorPlaceholderBindings(strict: true);
+      final binder = EditorPlaceholderBindings(
+        environment: const {},
+        strict: true,
+      );
       expect(() => binder.resolve(r'${missing}'), throwsA(isA<Object>()));
     });
 
@@ -381,7 +385,7 @@ void main() {
     });
 
     test('the \${{ … }} expression form is rejected, not executed', () {
-      final binder = EditorPlaceholderBindings();
+      final binder = EditorPlaceholderBindings(environment: const {});
       expect(
         () => binder.resolve(r'${{ 1 + 1 }}'),
         throwsA(isA<PlaceholderExpressionsUnsupportedError>()),
@@ -391,6 +395,7 @@ void main() {
     test('rejection happens before the alias pass, so a real {{name}} after '
         'an expression is never reached', () {
       final binder = EditorPlaceholderBindings(
+        environment: const {},
         bindings: <String, String>{'x': 'y'},
       );
       expect(
@@ -402,6 +407,7 @@ void main() {
     test('reserved file and state forms pass through verbatim: the binder '
         'does no I/O', () {
       final binder = EditorPlaceholderBindings(
+        environment: const {},
         bindings: <String, String>{'file:a.md': 'bound', 'x': 'y'},
         strict: true,
       );

@@ -21,28 +21,13 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
-/// Files that import `dart:io` directly.
-///
-/// Four of the five coupled exports below are coupled *by purpose* --
-/// `path_scope_io.dart` is the `dart:io` half of `PathScope`, the `agent/`
-/// stores are file-backed, and `agent_sdk_session.dart` spawns a
-/// subprocess. Only `placeholder_resolver.dart` is incidental.
-const expectedDirectImporters = <String>{
-  'src/path_scope_io.dart',
-  'src/placeholders/placeholder_resolver.dart',
-};
+/// Files that import `dart:io` directly: only `path_scope_io.dart`, the
+/// `dart:io` half of `PathScope`, coupled by purpose.
+const expectedDirectImporters = <String>{'src/path_scope_io.dart'};
 
-/// Barrel exports that reach `dart:io`, directly or transitively.
-///
-/// `yaml_config_reader.dart` is here only because it uses
-/// `PlaceholderResolver` for `${…}` expansion -- removing that one import
-/// would drop two entries from this set, not one.
-const expectedCoupledExports = <String>{
-  'src/agent/agent.dart',
-  'src/path_scope_io.dart',
-  'src/placeholders/placeholders.dart',
-  'src/yaml_config_reader.dart',
-};
+/// Barrel exports that reach `dart:io`, directly or transitively: only
+/// `path_scope_io.dart` itself.
+const expectedCoupledExports = <String>{'src/path_scope_io.dart'};
 
 final _directive = RegExp(r"^\s*(?:import|export|part)\s+'([^']+)'");
 
@@ -158,7 +143,7 @@ void main() {
             'that only uses the clean subset relies on this; update README.md.',
       );
       // The README states both halves of the split, so pin both.
-      expect(exports.length - coupled.length, equals(30));
+      expect(exports.length - coupled.length, equals(33));
     });
 
     test('the README states the measured figures', () {
@@ -226,14 +211,13 @@ void main() {
       }
     });
 
-    test('yaml_config_reader is coupled only through placeholders', () {
-      // The README and the deferred note both claim that removing the one
-      // incidental import buys back two exports. That is only true while
-      // this is the sole path, so the claim is checked rather than trusted.
-      expect(
-        reachesIo('src/yaml_config_reader.dart'),
-        equals({'src/placeholders/placeholder_resolver.dart'}),
-      );
+    test('the placeholder resolver and the config reader reach no dart:io', () {
+      // The resolver takes the environment `${env:NAME}` reads from as an
+      // argument instead of defaulting to `Platform.environment`, which is
+      // what keeps it, and the config reader built on it, usable where
+      // `dart:io` is not.
+      expect(reachesIo('src/placeholders/placeholders.dart'), isEmpty);
+      expect(reachesIo('src/yaml_config_reader.dart'), isEmpty);
     });
   });
 }

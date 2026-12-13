@@ -1,5 +1,13 @@
 ## Unreleased
 
+- **Breaking (the next release is 4.0.0):** `PlaceholderResolver` and
+  `EditorPlaceholderBindings` take the environment `${env:NAME}` reads as a
+  required `environment:` argument; the `Platform.environment` default and the
+  resolver's `dart:io` import are gone.
+  Pass `Platform.environment` for the old behaviour, or a fixed map. The
+  placeholders export, `yaml_config_reader.dart` and the agent models no
+  longer reach `dart:io`: 1 of the 34 barrel exports is coupled
+  (`path_scope_io.dart`), 33 are clean.
 - The server's installer, payload staging and verification
   (`AgentSdkServerInstaller`, `stageAgentSdkServer`, `verifyAgentSdkPayloadFor`,
   the Node sentences and `requiredNodeMajorVersion`) moved to

@@ -213,8 +213,10 @@ caller can route on the code without string-matching the message:
 
 ## Dependencies
 
-| Dependency | Kind | Imported by | For |
-| ---------- | ---- | ----------- | --- |
-| `dart:io` | dart | `placeholder_resolver.dart` | `PlaceholderResolver` imports `dart:io` for the `Platform.environment` default behind the `environment` constructor parameter. It is one of fourteen `dart:io` importers in the package and one of five coupled barrel exports (see the README's `dart:io` coupling section), so it is not an exception to a `dart:io`-free package — no such package-wide property exists. What is specific to this module is that its coupling is **incidental rather than inherent**: unlike `path_scope_io.dart` or the `agent/` stores, which exist to touch the filesystem, this one only supplies a default. Two consequences follow. Passing an explicit `environment:` map avoids the dependency at runtime, which every config-layer call site and every test already does; and removing the import — deferred rather than planned — would un-couple not just this module but `yaml_config_reader.dart`, whose only path to `dart:io` runs through here |
+The module imports nothing outside its own files: no `dart:io` (the
+environment `${env:NAME}` reads is the required `environment` constructor
+argument, which the host fills with `Platform.environment` or a fixed map), so
+the placeholders export, `yaml_config_reader.dart` and the agent models built on
+it are `dart:io`-free (the README's `dart:io` coupling section).
 
 - No other `tom_core_agentic` module.

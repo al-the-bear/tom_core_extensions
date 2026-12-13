@@ -32,29 +32,30 @@ after each pass until nothing resolvable remains.
 
 ```dart
 PlaceholderResolver({
+  required Map<String, String> environment,
   PlaceholderStack? stack,
   PlaceholderExpressions? expressions,
   bool strict = true,
   int maxRecursion = 10,
-  Map<String, String>? environment,
 });
 
 Future<String> resolve(String template);
 String resolveSync(String template);
 ```
 
-**Every parameter is optional.** `stack` defaults to a fresh standalone
-`PlaceholderStack` and `environment` to `Platform.environment`, so
-`PlaceholderResolver()` is a working strict resolver over its own empty scope
-and the live process environment. The two nullable parameters become
-non-nullable fields — `stack` and `environment` are never `null` on the
-instance, whatever the caller passed.
+**`environment` is the one required parameter.** The resolver imports no
+`dart:io`, so the caller says what `${env:NAME}` reads: `Platform.environment`
+for the live process environment, a fixed map for a deterministic result, an
+empty map to give untrusted text nothing to reach. `stack` defaults to a fresh
+standalone `PlaceholderStack`, so
+`PlaceholderResolver(environment: Platform.environment)` is a working strict
+resolver over its own empty scope and the live environment.
 
 | Member | Meaning |
 | ------ | ------- |
 | `stack` | The binding chain `${name}` reads and `${{ … }}` is handed flattened. |
 | `expressions` | The `${{ … }}` backing, or `null`. A config-layer resolver is built with none on purpose, so a stray expression fails fast instead of passing through. |
-| `environment` | The map `${env:NAME}` reads. Defaults to `Platform.environment`; passing one explicitly is what keeps a resolver off the live environment, which is how the config loaders make an `${env:NAME}` resolve deterministically. |
+| `environment` | The map `${env:NAME}` reads, as the caller passed it; the config loaders pass a fixed map so an `${env:NAME}` resolves deterministically. |
 | `strict` | Whether an unbound `${name}` / `${env:NAME}` throws (the default) or renders empty. |
 | `maxRecursion` | Level cap on re-expansion, default 10. |
 | `resolve` | Async. Supports every form. |

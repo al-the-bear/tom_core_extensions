@@ -32,22 +32,19 @@ This package uses them and declares none of them; import them from there.
 
 The package as a whole is **not** `dart:io`-free and does not claim to
 be. This section is about the main barrel; `agent_sdk.dart` spawns processes
-by purpose, and `agent_tools.dart` is `dart:io`-free as a whole. 2 files of the main library import `dart:io`, and 4 of the 34 barrel
+by purpose, and `agent_tools.dart` is `dart:io`-free as a whole. 1 files of the main library import `dart:io`, and 1 of the 34 barrel
 exports reach one of them — directly or transitively:
 
 | Coupled barrel export | Reaches | Through |
 |-----------------------|--------:|---------|
-| `src/agent/agent.dart` | 1 | `placeholder_resolver.dart` through the editor placeholder bindings (the sidecar stores read and write through `tom_file_system`'s `TomFileSystem`) |
 | `src/path_scope_io.dart` | 1 | itself — it *is* the `dart:io` half of `PathScope`, by design |
-| `src/placeholders/placeholders.dart` | 1 | `placeholder_resolver.dart` (`Platform.environment` default) |
-| `src/yaml_config_reader.dart` | 1 | `placeholder_resolver.dart`, via `${…}` expansion |
 
 Every figure above is derived by `test/dart_io_coupling_test.dart`, which
 reads this section and fails when a number here stops matching the import
 graph. The counts were prose once and went stale the first time a module
 gained an import.
 
-The remaining **30 exports are `dart:io`-free**, and that subset is what
+The remaining **33 exports are `dart:io`-free**, and that subset is what
 makes the package usable from `dart:io`-forbidding consumers. The one in
 the tree today, `tom_brain_shared`, uses seven symbols
 (`requireNonEmpty`, `textPreview`, and the five `collection_equality`
@@ -62,14 +59,11 @@ coupled code path runs. That is precisely why the split above is pinned
 by `test/dart_io_coupling_test.dart` rather than by prose: the compiler
 will not catch a regression here, so a test has to.
 
-`PlaceholderResolver` is the one coupling that is incidental rather than
-inherent — it needs `dart:io` only to default `environment` to
-`Platform.environment`. Passing an explicit `environment:` map avoids
-touching the stub at runtime, which every config-layer call site and
-every test already does. Removing the import outright is deferred rather than
-planned — it would also un-couple `yaml_config_reader.dart`, which reaches
-`dart:io` solely through this one import, so the change is worth more than it
-looks and is still not urgent.
+`PlaceholderResolver` and `EditorPlaceholderBindings` take the environment
+`${env:NAME}` reads as a required `environment:` argument instead of
+defaulting to `Platform.environment`: the host passes `Platform.environment`
+(or a fixed map), and the placeholders, the YAML config reader and the agent
+models stay usable where `dart:io` is not.
 
 ## What lives here
 

@@ -75,8 +75,6 @@
 //                 binding-only path the config loaders use, which never
 //                 needs asynchronous expression evaluation.
 
-import 'dart:io';
-
 import 'placeholder_errors.dart';
 import 'placeholder_expressions.dart';
 import 'placeholder_stack.dart';
@@ -108,17 +106,21 @@ final class PlaceholderResolver {
   /// in [strict] or lenient unknown-handling mode, capping recursive
   /// expansion at [maxRecursion] levels.
   ///
+  /// [environment] is what `${env:NAME}` reads: pass `Platform.environment`
+  /// for the live process environment, a fixed map to make the form
+  /// deterministic, or an empty map to give untrusted text nothing to reach.
+  /// It is required so the resolver itself needs no `dart:io`.
+  ///
   /// [expressions] backs the `${{ … }}` form; when `null` (the config-layer
   /// default) an expression form fails with a
   /// [PlaceholderExpressionException] rather than silently passing through.
   PlaceholderResolver({
+    required this.environment,
     PlaceholderStack? stack,
     this.expressions,
     this.strict = true,
     this.maxRecursion = 10,
-    Map<String, String>? environment,
-  }) : stack = stack ?? PlaceholderStack(),
-       environment = environment ?? Platform.environment;
+  }) : stack = stack ?? PlaceholderStack();
 
   /// The live binding namespace both the simple and expression forms read.
   final PlaceholderStack stack;
@@ -126,10 +128,9 @@ final class PlaceholderResolver {
   /// Backs the `${{ … }}` form; `null` in the config-layer (no d4rt).
   final PlaceholderExpressions? expressions;
 
-  /// The environment `${env:NAME}` reads from. Defaults to the live
-  /// process environment ([Platform.environment]); an explicit map makes
-  /// the env form injectable (config loaders pass a fixed map so a
-  /// `${env:NAME}` apiKey resolves deterministically).
+  /// The environment `${env:NAME}` reads from, as the caller passed it
+  /// (config loaders pass a fixed map so a `${env:NAME}` apiKey resolves
+  /// deterministically).
   final Map<String, String> environment;
 
   /// When true, an unknown `${name}` / `${env:NAME}` errors with

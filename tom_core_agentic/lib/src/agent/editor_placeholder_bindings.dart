@@ -44,16 +44,17 @@ final class PlaceholderExpressionsUnsupportedError extends Error {
 final class EditorPlaceholderBindings {
   /// Creates a binder over [bindings]; unknown `${name}` / `${env:NAME}`
   /// render as empty (lenient) by default, matching the editor's preview
-  /// semantics. Pass [environment] to make `${env:NAME}` deterministic.
+  /// semantics. [environment] is what `${env:NAME}` reads: the host passes
+  /// `Platform.environment` (or a fixed map in a test).
   EditorPlaceholderBindings({
+    required Map<String, String> environment,
     Map<String, String> bindings = const <String, String>{},
     this.strict = false,
-    Map<String, String>? environment,
   }) : _bindings = Map<String, String>.unmodifiable(bindings),
        _environment = environment;
 
   final Map<String, String> _bindings;
-  final Map<String, String>? _environment;
+  final Map<String, String> _environment;
 
   /// When true, an unknown `${name}` / `${env:NAME}` throws instead of
   /// rendering empty. Defaults to false (lenient) for the editor.
