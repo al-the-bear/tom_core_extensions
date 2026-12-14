@@ -89,7 +89,7 @@ void main() {
     expect(back.times.lastModificationTime.get()!.isAfter(before), isTrue);
   });
 
-  test('KDBX-MODEL-3b: the Expires flag and the expiry time survive a save; '
+  test('KDBX-MODEL-3-B: the Expires flag and the expiry time survive a save; '
       'a new entry does not expire', () async {
     final file = KdbxFormat().create(credentials, 'm');
     final entry = newEntry(file)..setString(field, PlainValue('x'));
@@ -106,7 +106,7 @@ void main() {
     expect(again.times.expires.get(), isFalse);
   });
 
-  test('KDBX-MODEL-3c: entry and group custom data survive a save; setting '
+  test('KDBX-MODEL-3-C: entry and group custom data survive a save; setting '
       'it is no change of the entry', () async {
     final file = KdbxFormat().create(credentials, 'm');
     final entry = newEntry(file)..setString(field, PlainValue('x'));
@@ -123,7 +123,7 @@ void main() {
     expect(again.customData.isEmpty, isTrue);
   });
 
-  test('KDBX-MODEL-3d: a group takes an assigned UUID, moves with what it '
+  test('KDBX-MODEL-3-D: a group takes an assigned UUID, moves with what it '
       'holds, refuses to move into itself, and is deleted with a record of '
       'every UUID in it', () async {
     final file = KdbxFormat().create(credentials, 'm');
@@ -153,7 +153,7 @@ void main() {
     );
   });
 
-  test('KDBX-MODEL-3e: a recorded deletion keeps its time across a save and '
+  test('KDBX-MODEL-3-E: a recorded deletion keeps its time across a save and '
       'an earlier record is kept', () async {
     final file = KdbxFormat().create(credentials, 'm');
     final id = KdbxUuid.random();
@@ -166,7 +166,7 @@ void main() {
     expect(back.deletedAt(KdbxUuid.random()), isNull);
   });
 
-  test('KDBX-MODEL-3f: the history limit survives a save', () async {
+  test('KDBX-MODEL-3-F: the history limit survives a save', () async {
     final file = KdbxFormat().create(credentials, 'm');
     expect(file.body.meta.historyMaxItems.get(), 10);
     file.body.meta.historyMaxItems.set(25);
@@ -233,7 +233,7 @@ void main() {
     );
   });
 
-  test('KDBX-MODEL-6b: bytes that are no KDBX file, or a file cut short, '
+  test('KDBX-MODEL-6-B: bytes that are no KDBX file, or a file cut short, '
       'are refused with KdbxFormatException (a FormatException), never a '
       'type of the library underneath', () async {
     final file = KdbxFormat().create(credentials, 'm');
