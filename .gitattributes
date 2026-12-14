@@ -1,0 +1,3 @@
+# Every checkout gets LF line endings, whatever the machine's core.autocrlf
+# says: the documentation scanners and the suites read lines that end in \n.
+* text=auto eol=lf
