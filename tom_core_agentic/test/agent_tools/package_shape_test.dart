@@ -28,12 +28,14 @@ Map<String, String> _closure() {
       pending.add(File(path).parent.uri.resolve(uri).toFilePath());
     }
   }
+  // Keyed with `/` on every platform: `toFilePath` writes `\` on Windows.
   return {
     for (final e in sources.entries)
       Directory.current.uri
               .resolve(e.key)
               .toFilePath()
-              .replaceFirst(Directory.current.uri.toFilePath(), ''):
+              .replaceFirst(Directory.current.uri.toFilePath(), '')
+              .replaceAll(r'\', '/'):
           e.value,
   };
 }

@@ -21,6 +21,12 @@ library;
 import 'dart:io';
 import 'package:test/test.dart';
 
+/// [path] with `/` between segments on every platform, as the documents and
+/// the expectations name files; `dart:io` writes `\` on Windows.
+extension on FileSystemEntity {
+  String get posixPath => path.replaceAll(r'\', '/');
+}
+
 /// A public top-level declaration.
 final _declaration = RegExp(
   r'^(?:abstract\s+|base\s+|final\s+|sealed\s+|interface\s+|mixin\s+)*'
@@ -121,7 +127,9 @@ List<String> _barrelSources(File barrel, {bool Function(String)? where}) {
 /// `agent_sdk_live_probe` are one summary).
 Map<String, List<File>> _libraries() {
   final files = Directory('lib').listSync().whereType<File>().where(
-    (f) => f.path.endsWith('.dart') && !f.path.endsWith('/$_mainBarrel.dart'),
+    (f) =>
+        f.posixPath.endsWith('.dart') &&
+        !f.posixPath.endsWith('/$_mainBarrel.dart'),
   );
   final names = [
     for (final f in files) f.uri.pathSegments.last.replaceAll('.dart', ''),
@@ -516,7 +524,7 @@ void _unitRules() {
           reason: name == _utilities
               ? 'the files lib/$_mainBarrel.dart exports straight from '
                     'lib/src/ have no doc/api/api_summary_$name.md'
-              : '${libraries[name]!.map((f) => f.path).join(', ')} has no '
+              : '${libraries[name]!.map((f) => f.posixPath).join(', ')} has no '
                     'doc/api/api_summary_$name.md',
         );
       });

@@ -29,11 +29,16 @@ def main(argv):
         return 2
     try:
         import jsonschema
-        import referencing
-        from referencing.jsonschema import DRAFT202012
     except ImportError as missing:
         print(json.dumps({"error": f"not measured: {missing}"}))
         return 2
+    try:
+        import referencing
+        from referencing.jsonschema import DRAFT202012
+    except ImportError:
+        # jsonschema before 4.18 has no `referencing` (Ubuntu 24.04 packages
+        # 4.10.3); its RefResolver resolves the same vendored schemas by $id.
+        referencing = None
     schemas_dir = Path(argv[1])
     try:
         resources = [json.loads(p.read_text()) for p in sorted(schemas_dir.glob("*.json"))]
@@ -45,10 +50,14 @@ def main(argv):
     if root is None:
         print(json.dumps({"error": "not measured: the schema-base meta-schema is missing"}))
         return 2
-    registry = referencing.Registry().with_resources(
-        [(i, DRAFT202012.create_resource(r)) for i, r in by_id.items()]
-    )
-    validator = jsonschema.Draft202012Validator(root, registry=registry)
+    if referencing is not None:
+        registry = referencing.Registry().with_resources(
+            [(i, DRAFT202012.create_resource(r)) for i, r in by_id.items()]
+        )
+        validator = jsonschema.Draft202012Validator(root, registry=registry)
+    else:
+        resolver = jsonschema.RefResolver.from_schema(root, store=by_id)
+        validator = jsonschema.Draft202012Validator(root, resolver=resolver)
     results = []
     invalid = False
     for name in argv[2:]:

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Validation runs with `jsonschema` before 4.18**, which has no
+  `referencing` (Ubuntu 24.04 packages 4.10.3): the vendored schemas are then
+  resolved through the module's `RefResolver` instead of the validation being
+  reported NOT MEASURED.
+
 ## 0.2.0
 
 ### Added

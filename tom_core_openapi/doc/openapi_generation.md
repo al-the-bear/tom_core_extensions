@@ -389,7 +389,10 @@ validation needs no network.
 The meta-schema runs through Python's `jsonschema` —
 `lib/src/validation/validate_openapi.py` — because the reference JSON Schema
 2020-12 implementation is Python's, and the Dart `json_schema` package cannot
-load the OpenAPI schema. The interpreter is `python3`, `py -3` on Windows, or
+load the OpenAPI schema. Any `jsonschema` from 4.0 on works: from 4.18 the
+vendored schemas are registered with `referencing`, before that with the
+module's `RefResolver` (Ubuntu 24.04 packages 4.10). The interpreter is
+`python3`, `py -3` on Windows, or
 the command `TOM_PYTHON` names (`TomOpenApiValidator.defaultPython`). The
 cross-reference check is added to the meta-schema's findings.
 

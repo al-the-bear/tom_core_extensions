@@ -21,6 +21,12 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
+/// [path] with `/` between segments on every platform, as the documents and
+/// the expectations name files; `dart:io` writes `\` on Windows.
+extension on FileSystemEntity {
+  String get posixPath => path.replaceAll(r'\', '/');
+}
+
 /// Files that import `dart:io` directly: only `path_scope_io.dart`, the
 /// `dart:io` half of `PathScope`, coupled by purpose.
 const expectedDirectImporters = <String>{'src/path_scope_io.dart'};
@@ -73,8 +79,8 @@ void main() {
 
   setUpAll(() {
     for (final entity in libDir.listSync(recursive: true)) {
-      if (entity is! File || !entity.path.endsWith('.dart')) continue;
-      final rel = entity.path.substring('lib/'.length);
+      if (entity is! File || !entity.posixPath.endsWith('.dart')) continue;
+      final rel = entity.posixPath.substring('lib/'.length);
       // The Agent SDK and agent-tool libraries have barrels of their own and
       // their own claims: the Agent SDK transports spawn processes by
       // purpose, and agent_tools.dart's web safety is pinned by its own

@@ -33,14 +33,14 @@ void main() {
       final scope = PathScope(['/work']);
       final hits = scope.resolve('src/main.dart');
       expect(hits, hasLength(1));
-      expect(hits.single.root, p.normalize('/work'));
-      expect(hits.single.path, p.normalize('/work/src/main.dart'));
+      expect(hits.single.root, p.normalize(p.absolute('/work')));
+      expect(hits.single.path, p.normalize(p.absolute('/work/src/main.dart')));
     });
 
     test('admits the root itself', () {
       final scope = PathScope(['/work']);
       expect(scope.resolve('.'), hasLength(1));
-      expect(scope.resolve('.').single.path, p.normalize('/work'));
+      expect(scope.resolve('.').single.path, p.normalize(p.absolute('/work')));
     });
 
     test('drops a path that escapes the single root via ..', () {
@@ -59,14 +59,14 @@ void main() {
       final hits = scope.resolve('../b/file.txt');
       // Escapes root a (../b leaves /work/a), lands in root b.
       expect(hits, hasLength(1));
-      expect(hits.single.root, p.normalize('/work/b'));
+      expect(hits.single.root, p.normalize(p.absolute('/work/b')));
     });
 
     test('returns hits in configured root order (priority preserved)', () {
       // A relative path valid under both roots returns both, first root first.
       final scope = PathScope(['/work/a', '/work/a/nested']);
       final hits = scope.resolve('inner.dart');
-      expect(hits.first.root, p.normalize('/work/a'));
+      expect(hits.first.root, p.normalize(p.absolute('/work/a')));
     });
 
     test('admits is false only when every root is escaped', () {

@@ -43,8 +43,10 @@ dev_dependencies:
 import 'package:tom_core_openapi/tom_core_openapi.dart';
 ```
 
-Validation runs Python's `jsonschema` (with `referencing`, which it brings
-along). Install it once per machine with `pip install jsonschema`; the
+Validation runs Python's `jsonschema`, 4.0 or later (Draft 2020-12): through
+`referencing` from 4.18 on, which it brings along, and through its own
+`RefResolver` before that, as on Ubuntu 24.04's packaged 4.10. Install it once
+per machine with `pip install jsonschema` (or the system package); the
 interpreter is `python3`, `py -3` on Windows, or whatever `TOM_PYTHON` names.
 
 ## Features

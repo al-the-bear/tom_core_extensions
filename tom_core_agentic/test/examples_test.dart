@@ -25,6 +25,12 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
+/// [path] with `/` between segments on every platform, as the documents and
+/// the expectations name files; `dart:io` writes `\` on Windows.
+extension on FileSystemEntity {
+  String get posixPath => path.replaceAll(r'\', '/');
+}
+
 /// The flag without which an `assert` in an example is not evaluated.
 const String _assertsFlag = '--enable-asserts';
 
@@ -37,9 +43,9 @@ List<File> _examples() {
   final files = Directory('example')
       .listSync(recursive: true)
       .whereType<File>()
-      .where((f) => f.path.endsWith('_example.dart'))
+      .where((f) => f.posixPath.endsWith('_example.dart'))
       .toList();
-  files.sort((a, b) => a.path.compareTo(b.path));
+  files.sort((a, b) => a.posixPath.compareTo(b.posixPath));
   return files;
 }
 
@@ -59,7 +65,7 @@ void main() {
     });
 
     for (final example in examples) {
-      final path = example.path;
+      final path = example.posixPath;
 
       test('$path documents $_assertsFlag', () {
         // The header is the one instruction a reader is certain to follow. An
