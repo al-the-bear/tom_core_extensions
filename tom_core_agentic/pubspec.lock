@@ -371,10 +371,10 @@ packages:
     dependency: transitive
     description:
       name: tom_todo_model
-      sha256: f13c583e619e7ce40e55fdcd5446b6615241c379197e5785f1ababc8f29dc0f9
+      sha256: a58194c3b3de8acd278d6844f5bb5908a369ad9c88acb847e5f2c2d7c196f638
       url: "https://pub.dev"
     source: hosted
-    version: "7.0.0"
+    version: "7.2.0"
   tom_tool_installer:
     dependency: "direct main"
     description:
