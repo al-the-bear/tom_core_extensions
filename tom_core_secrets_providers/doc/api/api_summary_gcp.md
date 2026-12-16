@@ -29,7 +29,7 @@ key kind `gcp-kms`.
 
 ## Class Hierarchy
 
-```
+```text
 TomKeyEncryptionKey  (tom_core_secrets)
     └── TomGcpKmsKeyEncryptionKey
 ```

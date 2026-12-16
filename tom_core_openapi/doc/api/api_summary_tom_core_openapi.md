@@ -55,7 +55,7 @@ validator runs, not Dart API.
 
 ## Class Hierarchy
 
-```
+```text
 TomOpenApiInfo
 TomOpenApiDocumentGenerator
 TomOpenApiDartType
