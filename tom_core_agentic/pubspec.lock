@@ -349,10 +349,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_basics
-      sha256: "9ecaad1232ead9a846b1aed1ba0006f960d3016bd18c5142e633c27c1e1dc8e9"
+      sha256: "8a8e0fd5510bb8059023809cf62f1f4ae359a8fc070b81e00a7b0d20280b1db9"
       url: "https://pub.dev"
     source: hosted
-    version: "3.6.0"
+    version: "3.7.0"
   tom_file_system:
     dependency: "direct main"
     description:
@@ -379,10 +379,10 @@ packages:
     dependency: transitive
     description:
       name: tom_todo_model
-      sha256: c0d3c3f872c35ffcd6fcc4e9b70ede2e5aa8ae5c2ccc9ff104787298654bf5e6
+      sha256: "487759f949de50a70b4829f171373ce2dd0594be16b30a36c51424af406369ab"
       url: "https://pub.dev"
     source: hosted
-    version: "7.4.0"
+    version: "7.8.0"
   tom_tool_installer:
     dependency: "direct main"
     description:
