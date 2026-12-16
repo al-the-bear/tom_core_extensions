@@ -1,0 +1,6 @@
+tags:
+  benchmark:
+    # Measures the native figures against the todo's targets (twice the
+    # reference implementations); timing-sensitive, so run on an idle machine:
+    # `dart test --tags benchmark` (or `dart run tool/bench.dart`).
+    skip: "Benchmarks run on demand: dart test --run-skipped --tags benchmark"

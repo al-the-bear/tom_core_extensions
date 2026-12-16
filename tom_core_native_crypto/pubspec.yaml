@@ -1,0 +1,36 @@
+name: tom_core_native_crypto
+description: >-
+  Native Argon2id (libsodium) and native RS256/ES256 JWT signing and
+  verification (BoringSSL) for Tom servers, installed behind tom_crypto's
+  TomPasswordHasher and TomJws with one call. Both libraries ship through Dart
+  build hooks, so a program using this package is built with `dart build cli`.
+version: 0.1.0
+
+repository: https://github.com/al-the-bear/tom_core_extensions
+homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_native_crypto
+
+environment:
+  # boring 0.6 needs Dart 3.13.3.
+  sdk: ^3.13.3
+
+dependencies:
+  # BoringSSL, prebuilt per platform and bundled through a build hook: the
+  # synchronous FFI bindings package:webcrypto is built on. Token minting and
+  # verification are synchronous, and webcrypto's API is asynchronous.
+  boring: ^0.6.0
+  dart_jsonwebtoken: ^3.4.1
+  ffi: ^2.1.0
+  pointycastle: ^4.0.0
+  # libsodium (sumo: crypto_pwhash), compiled from its bundled source by a
+  # build hook. sodium 4.1.5 needs Dart 3.14; pub picks the newest release
+  # the SDK accepts.
+  sodium: ^4.1.2
+  # TomBaseException, the base of TomNativeCryptoException.
+  tom_basics: ^3.5.0
+  # The seams this package fills: TomPasswordHasher.globalSettingArgon2Engine
+  # and TomJws.globalSettingSigner.
+  tom_crypto: ^1.8.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

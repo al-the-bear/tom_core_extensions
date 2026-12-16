@@ -1,6 +1,7 @@
 # What the optional services of tom_core_extensions need beyond Dart: the Anthropic credential and Node.js of
-# tom_core_agentic's Agent SDK transport, Python with jsonschema for tom_core_openapi's validator, and the
-# emulators of the message-bus and secrets-provider suites (in Docker). Secrets are named, never stored here.
+# tom_core_agentic's Agent SDK transport, Python with jsonschema for tom_core_openapi's validator, a C toolchain
+# for the libsodium tom_core_native_crypto compiles, and the emulators of the message-bus and secrets-provider
+# suites (in Docker). Secrets are named, never stored here.
 # Format: _agent_guidelines/prerequisites_yaml.md (root guidelines); schema: the Tom AI extension's
 # prerequisites.schema.json.
 formatVersion: 1
@@ -52,6 +53,21 @@ sections:
         description: Without it (or without the jsonschema module) the validation cannot run.
         obtain: macOS ships python3 with the Xcode command line tools; then `python3 -m pip install jsonschema`.
         check: python3 -c 'import jsonschema'
+  - id: tom_core_native_crypto
+    title: tom_core_native_crypto (native Argon2id and token signing)
+    description: >-
+      The sodium package's build hook compiles libsodium from the source it bundles (configure and make) the first
+      time the package is built, run or tested; the boring package's hook downloads a prebuilt BoringSSL, so the
+      first build also needs network access. A program using the package is built with `dart build cli`.
+    secrets: []
+    tools:
+      - id: make
+        title: A C toolchain (cc and make)
+        command: make
+        description: >-
+          Compiles libsodium: Xcode's command-line tools on macOS (`xcode-select --install`), build-essential on
+          Debian and Ubuntu.
+        check: cc --version
   - id: emulator_suites
     title: The message buses' and secrets providers' emulator suites
     description: >-
