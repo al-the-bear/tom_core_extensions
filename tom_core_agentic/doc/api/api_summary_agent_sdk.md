@@ -49,7 +49,7 @@ Sources:
 
 `agent_sdk.dart` exports the first ten files, `agent_sdk_live_probe.dart` the
 probe, and `agent_sdk_testing.dart` the four testing files.
-`agent_sdk.dart` also re-exports `package:tom_tool_installer/agent_sdk.dart`, documented in `tom_tool_installer` (tom_ai/basics): the server's payload, its staging and release gate, the installer (`AgentSdkServerInstaller`, `AgentSdkServerInstallResult`, `verifyAgentSdkPayloadFor`, `chooseAgentSdkPlatform`, …), `agentSdkServerScriptName`, `agentSdkServerPayloadDir`, `requiredNodeMajorVersion` and the Node sentences, and the Agent SDK's installable (`agentSdkInstallable`), `agentSdkHostPlatform` and `agentSdkInLockfile`.
+`agent_sdk.dart` also re-exports `package:tom_tool_installer/agent_sdk.dart`, documented in `tom_tool_installer`'s [Agent SDK API summary](../../../../basics/tom_tool_installer/doc/api/api_summary_agent_sdk.md): the server's payload, its staging and release gate, the installer (`AgentSdkServerInstaller`, `AgentSdkServerInstallResult`, `verifyAgentSdkPayloadFor`, `chooseAgentSdkPlatform`, …), `agentSdkServerScriptName`, `agentSdkServerPayloadDir`, `requiredNodeMajorVersion` and the Node sentences, and the Agent SDK's installable (`agentSdkInstallable`), `agentSdkHostPlatform` and `agentSdkInLockfile`.
 `sessions/session_worker.dart`, `transport/sdk_trail_translator.dart` and
 `testing/echo_ai_server.dart` are internal: they are used by the exported files
 but not exported themselves.
@@ -818,8 +818,6 @@ remembers the last answered id as rejected for the life of the strategy, and
 | `resumeIdFor` | `Future<String?> resumeIdFor(LlmOptions options)` | The file's non-empty `sessionId` unless rejected, else null. |
 | `record` | `Future<void> record(LlmOptions options, String conversationId)` | A no-op: the quest history is never written. |
 | `evict` | `Future<void> evict(LlmOptions options)` | Remembers the id last answered as rejected; the file is left alone. |
-
-**The server payload and its installer**
 
 ## Global Functions and Constants
 
