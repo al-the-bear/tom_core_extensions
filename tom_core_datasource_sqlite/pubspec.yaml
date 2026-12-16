@@ -1,0 +1,40 @@
+name: tom_core_datasource_sqlite
+description: >-
+  The SQLite driver of the Tom Framework's SQL data sources: SqliteDatasource,
+  registered as the data-source type "sqlite", for tom_core_server's
+  repositories, migrations and shared tenancy on one database file.
+version: 0.1.0
+
+repository: https://github.com/al-the-bear/tom_core_extensions
+homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_datasource_sqlite
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  # SQLite itself, bundled by the package's build hook: a program depending on
+  # this package is built with `dart build cli` (`dart compile exe` refuses
+  # build hooks), which is why the driver is not in tom_core_server.
+  sqlite3: ^3.9.3
+  # The driver-neutral SQL data source, the dialect, the migration adaptor and
+  # the tenancy this driver serves.
+  tom_core_server:
+    path: ../../core/tom_core_server
+  # The exception base, logging and the reflector the driver registers with.
+  tom_core_kernel:
+    path: ../../core/tom_core_kernel
+  # The reflection segment imports the libraries of the types it mirrors —
+  # observables, the reflector — from tom_core_kernel_base, which
+  # tom_core_kernel re-exports; pub publish refuses an undeclared import.
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
+  # The reflection segment's runtime.
+  tom_reflection: ^1.2.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.28.0
+  # The suite's database (`TomTestDatabase`, engine sqlite).
+  tom_core_test_support:
+    path: ../../core/tom_core_test_support
+  path: ^1.9.1

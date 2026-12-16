@@ -1,0 +1,217 @@
+/// tom_core_server's framework on SQLite: a repository, the reference
+/// migrations in SQLite's words applied by the migration orchestrator, the
+/// tables the stores create on first use, and the job queue working on them —
+/// each schema checked against the framework's declarations.
+library;
+
+import 'package:test/test.dart';
+import 'package:tom_core_server/tom_core_server.dart';
+import 'package:tom_core_test_support/tom_core_test_support.dart';
+
+import 'fixtures.dart';
+import 'reflection_root.reflection.dart';
+
+void main() {
+  setUpAll(initializeReflection);
+
+  group('the framework on a SQLite file', () {
+    final db = suiteDatabase();
+    late TomDataSourceInfo dsi;
+    final check = TomFrameworkSchemaCheck();
+
+    setUpAll(() async {
+      dsi = await db.register();
+      await TomTestDatabase.execute(dsi.datasource, sqliteTaskDdl);
+    });
+
+    tearDownAll(TomDataSourceInfo.closeAll);
+
+    test(
+      'SFW-01: a repository saves, finds, queries, updates and deletes',
+      () async {
+        final tasks = SqliteTaskRepository();
+        final due = DateTime.utc(2031, 5, 6, 7, 8, 9, 10, 11);
+        final saved = await tasks.save(
+          SqliteTask()
+            ..title = 'write the driver'
+            ..priority = 2
+            ..done = false
+            ..weight = 0.25
+            ..dueAt = due,
+        );
+        expect(saved.id, isPositive);
+        await tasks.save(
+          SqliteTask()
+            ..title = 'second'
+            ..priority = 5,
+        );
+
+        final found = (await tasks.findById(saved.id!))!;
+        expect(found.title, 'write the driver');
+        expect(found.priority, 2);
+        expect(found.done, isFalse);
+        expect(found.weight, 0.25);
+        expect(found.dueAt, due);
+
+        found
+          ..done = true
+          ..title = 'driver written';
+        await tasks.save(found);
+        final again = (await tasks.findById(saved.id!))!;
+        expect(again.done, isTrue);
+        expect(again.title, 'driver written');
+
+        expect(await tasks.findAll(), hasLength(2));
+        await tasks.deleteById(saved.id!);
+        expect(await tasks.findById(saved.id!), isNull);
+        expect((await tasks.findAll()).single.title, 'second');
+      },
+    );
+
+    test('SFW-02: the reference migrations apply through the orchestrator, '
+        'and build the tables the framework declares', () async {
+      final root = referenceMigrationRoot(sqliteTestDatasource, 'tomcore');
+      addTearDown(() => root.deleteSync(recursive: true));
+      final result = await TomDbMigrations.migrateAll(root.path);
+      expect(result.failed, isEmpty, reason: '$result');
+
+      final report = await check.verifyLive(
+        dsi.datasource,
+        frameworkOwnedTables(),
+      );
+      expect(report.converged, isTrue, reason: report.describe());
+
+      // Applied once: a second run finds every version recorded.
+      final second = await TomDbMigrations.migrateAll(root.path);
+      expect(second.failed, isEmpty, reason: '$second');
+    });
+
+    test('SFW-03: the tables the stores create on first use are the tables '
+        'the framework declares', () async {
+      for (final table in [
+        defaultJobRunTable,
+        defaultLeaseTable,
+        defaultSchedulerNodeTable,
+        defaultBlobChunkTable,
+        defaultBlobManifestTable,
+      ]) {
+        await dsi.datasource.executeCommand('DROP TABLE IF EXISTS $table');
+      }
+      await TomSqlJobStore(dsi.datasource).ensureSchema();
+      await TomSqlLeaseLock(dsi.datasource).ensureSchema();
+      await TomSqlSchedulerNodes(
+        dsi.datasource,
+        nodeId: 'node-a',
+        checkinInterval: const Duration(seconds: 5),
+      ).ensureSchema();
+      await TomDatabaseBlobStore(dsi.datasource).ensureSchema();
+      final report = await check.verifyLive(dsi.datasource, [
+        jobRunTable(defaultJobRunTable),
+        leaseTable(defaultLeaseTable),
+        schedulerNodeTable(defaultSchedulerNodeTable),
+        blobManifestTable(defaultBlobManifestTable),
+        blobChunkTable(defaultBlobChunkTable),
+      ]);
+      expect(report.converged, isTrue, reason: report.describe());
+    });
+
+    test(
+      'SFW-04: the job queue numbers its runs and claims each once',
+      () async {
+        final store = TomSqlJobStore(dsi.datasource);
+        await store.deleteAll();
+        final now = DateTime.utc(2030, 1, 1, 12);
+        for (final id in ['one', 'two']) {
+          await store.enqueue(
+            TomJobRun(
+              id: id,
+              // Two jobs: one job's runs of one instant are one window, and
+              // the queue keeps one run per window.
+              jobName: 'job-$id',
+              scheduledFor: now,
+              runAt: now,
+            ),
+          );
+        }
+        final seqs = await (dsi.datasource as TomSqlDatasource).executeResult(
+          'SELECT seq FROM $defaultJobRunTable ORDER BY seq',
+        );
+        expect(seqs.rows.map((r) => int.parse(r.text('seq')!)), [1, 2]);
+
+        final first = await store.claimDue(now, 'node-a');
+        expect(first.map((c) => c.run.id), unorderedEquals(['one', 'two']));
+        expect(await store.claimDue(now, 'node-b'), isEmpty);
+        await store.complete(first.first, now);
+        expect(
+          (await store.findRun(first.first.run.id))!.state.name,
+          'succeeded',
+        );
+      },
+    );
+
+    test('SFW-05: a framework table created before a column was added gains '
+        'it when its store creates it', () async {
+      await dsi.datasource.executeCommand('DROP TABLE IF EXISTS tom_tenant');
+      await TomTestDatabase.execute(dsi.datasource, '''
+CREATE TABLE tom_tenant (
+  id            VARCHAR(32)  NOT NULL,
+  type          VARCHAR(64)  NOT NULL,
+  name          VARCHAR(191) NULL,
+  isolation     VARCHAR(16)  NULL,
+  schema_name   VARCHAR(64)  NULL,
+  datasources   TEXT         NULL,
+  status        VARCHAR(32)  NOT NULL,
+  status_detail TEXT         NULL,
+  migrated      TEXT         NULL,
+  created_at    DATETIME(6)  NOT NULL,
+  updated_at    DATETIME(6)  NOT NULL,
+  PRIMARY KEY (id)
+)''');
+      final registry = TomSqlTenantRegistry(dsi.datasource);
+      final at = DateTime.utc(2030, 2, 3);
+      await registry.put(
+        TomTenantRecord(
+          id: 'acme',
+          status: TomTenantStatus.active,
+          createdAt: at,
+          updatedAt: at,
+          attributes: const {'plan': 'gold'},
+        ),
+      );
+      expect((await registry.find('acme'))!.attributes, {'plan': 'gold'});
+      final report = await check.verifyLive(dsi.datasource, [
+        tenantTable(defaultTenantTable),
+      ]);
+      expect(report.converged, isTrue, reason: report.describe());
+    });
+
+    test('SFW-06: a column an existing row cannot fill is refused, not '
+        'added', () async {
+      const table = 'lite_grown';
+      await dsi.datasource.executeCommand('DROP TABLE IF EXISTS $table');
+      await TomTestDatabase.execute(
+        dsi.datasource,
+        'CREATE TABLE $table (id VARCHAR(32) NOT NULL, PRIMARY KEY (id))',
+      );
+      await expectLater(
+        TomFrameworkTable(
+          name: table,
+          origin: 'test',
+          kind: TomTableKind.system,
+          columns: const [
+            TomFrameworkColumn('id', 'VARCHAR(32)'),
+            TomFrameworkColumn('owner', 'VARCHAR(64)'),
+          ],
+          primaryKey: const ['id'],
+        ).create(dsi.datasource),
+        throwsA(
+          isA<TomServerException>().having(
+            (e) => e.key,
+            'key',
+            'error.datasource.framework_table.missing_column',
+          ),
+        ),
+      );
+    });
+  });
+}

@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_core_datasource_sqlite
+
+project_id: TCDSSQL
+natures: [tom-framework]
+
+tom_reflection_generator:
+  generate_for:
+    # The test reflection root: the driver, the suite's entities and the
+    # server surface they reach. Emits test/reflection_root.reflection.dart,
+    # whose initializeReflection() every suite calls first.
+    - test/reflection_root.dart
+    # The example's root: the driver alone. Emits
+    # example/example_reflection.reflection.dart.
+    - example/example_reflection.dart
+  # The package's reflection segment: SqliteDatasource, which a program finds
+  # by its @TomDatasourceDriver("sqlite") annotation once it imports the
+  # package (tom_reflection_generator 1.12.0).
+  reflection_segment: true

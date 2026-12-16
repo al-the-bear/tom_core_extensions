@@ -1,0 +1,4 @@
+# The suite runs on SQLite files in the system's temporary directory; no
+# server and no container is needed. Suite files run one at a time: two of
+# them lock and write files beside each other, and a write gate is per isolate.
+concurrency: 1

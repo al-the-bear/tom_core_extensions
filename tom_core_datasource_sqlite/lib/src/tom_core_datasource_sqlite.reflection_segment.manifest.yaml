@@ -1,0 +1,44 @@
+# GENERATED FILE - DO NOT MODIFY BY HAND
+# The fingerprint of the reflection segment beside it, written
+# by tom_reflection_generator. Not imported by any library.
+formatVersion: 1
+package: 'tom_core_datasource_sqlite'
+segment: 'lib/src/tom_core_datasource_sqlite.reflection_segment.dart'
+generatorVersion: '2.1.1'
+runtimeVersion: '1.2.1'
+sourcesHash: '6e60c5a60770dc7474e15091cce8190089e3036c528909ef6a1fb40e9edb0359'
+foreignDeclarationsHash: '69a5ea48b9a908fcc25b17cdffcf158c3adb325682e1eae5cef45456530c9d54'
+foreignDeclarations:
+  'constant dart:core#override': 'e0dee0a13fbfc247471ded0bdbc68388b1fe429f70be5bfc9ae9469dad8fcb52'
+  'constant package:tom_core_kernel_base/src/tombase/reflection/reflection.dart#tomReflector': '85bd245f27f05c478961ea9ce850d33128ff2932060cd14d8c30056c50168a3d'
+  'constructor package:tom_core_server/src/tomserver/datasources/datasource_initialization.dart#TomDatasourceDriver': '3ce228f507531a4c5f9b79de3b70157bea58fafb7b8626653e60c746b44a8312'
+reflectors:
+  - reflector: 'package:tom_core_kernel_base/src/tombase/reflection/reflection.dart#TomReflector'
+    capabilitiesHash: '1275bf8d8a26dee2f215c231eadf771d5e251294f5efbe50ac1b27d2013dcd5e'
+    capabilities:
+      - 'InvokingCapability()'
+      - 'TypingCapability'
+      - '_ReflectedTypeCapability'
+      - 'TypeAnnotationQuantifyCapability(transitive: false)'
+      - 'SuperclassQuantifyCapability(dart:core#Object, excludeUpperBound: false)'
+    classes:
+      - 'package:tom_core_datasource_sqlite/src/sqlite_datasource.dart#SqliteDatasource'
+      - 'package:tom_core_datasource_sqlite/src/sqlite_datasource.dart#SqliteDatasourceException'
+    foreignTypes:
+      - 'dart:async#Future'
+      - 'dart:core#DateTime'
+      - 'dart:core#Duration'
+      - 'dart:core#Invocation'
+      - 'dart:core#List'
+      - 'dart:core#Map'
+      - 'dart:core#Object'
+      - 'dart:core#StackTrace'
+      - 'dart:core#String'
+      - 'dart:core#Type'
+      - 'dart:core#bool'
+      - 'dart:core#int'
+      - 'package:tom_core_server/src/tomserver/datasources/sql_datasource.dart#TomSqlDatasource'
+      - 'package:tom_core_server/src/tomserver/datasources/sql_datasource.dart#TomSqlLink'
+      - 'package:tom_core_server/src/tomserver/datasources/sql_dialects.dart#TomStandardSqlDialect'
+      - 'package:tom_core_server/src/tomserver/little_things/server_exception.dart#TomServerException'
+excludedReflectors: {}
