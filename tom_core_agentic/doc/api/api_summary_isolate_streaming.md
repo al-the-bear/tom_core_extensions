@@ -118,7 +118,7 @@ miss it.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `token` | `final IsolateCancellationToken token` |  |
+| `token` | `final IsolateCancellationToken token` | |
 
 ### IsolateCancellationException
 

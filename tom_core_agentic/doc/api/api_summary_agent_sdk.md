@@ -98,7 +98,7 @@ Typedefs: AgentSdkToolDeclaration (record).
 
 ## Classes
 
-**The provider**
+Group: **The provider**
 
 ### AgentSdkSessionProvider
 
@@ -172,7 +172,7 @@ gate checked by the caller); a backend that is itself an agent sets
 | `transport` | `transport` | The transport that served it (its `id`). |
 | `provider` | `provider` | The provider's own `AgentSdkSessionProvider.id`. |
 
-**The sessions**
+Group: **The sessions**
 
 ### AgentSdkSessionManager
 
@@ -222,7 +222,7 @@ Run starts and ends are logged through `diagnostics`.
 | `isolate` | `isolate` | In an isolate of its own, started from the transport's `sessionCopy`. |
 | `inProcess` | `inProcess` | In the main isolate, through the same worker and messages — for a suite whose stand-in transport holds state the test reads. |
 
-**The transport seam**
+Group: **The transport seam**
 
 ### AgentSdkServerTransport
 
@@ -467,7 +467,7 @@ event, a tool call being run. Counted by the stall bound and otherwise dropped.
 | ------ | ----------- | ----------- |
 | `toString` | `String toString()` | `AgentSdkInstallOutcome(ok)` or `AgentSdkInstallOutcome(failed: …)`. |
 
-**The CLI-server channel**
+Group: **The CLI-server channel**
 
 ### CliServerAiChannel
 
@@ -510,7 +510,7 @@ credential.
 | `debugMessageTap` | `static void Function(String transportId, Map<String, dynamic> raw)? debugMessageTap` | Sees every raw Agent SDK message every channel receives, before translation; null except in a recording run. `@visibleForTesting`. |
 | `closeBound` | `static const closeBound = Duration(seconds: 2)` | How long `close` waits for the socket to finish closing. `@visibleForTesting`. |
 
-**The hosted transport**
+Group: **The hosted transport**
 
 ### HostedCliServerAiTransport
 
@@ -596,7 +596,7 @@ configuration.
 | `port` | `final int? port` | The port to connect to, or null when nothing matched. |
 | `pinMatches` | `final List<int> pinMatches` | Every port whose server answered to the configured pin, ascending; empty when no pin is set. |
 
-**The standalone transport**
+Group: **The standalone transport**
 
 ### StandaloneNodeAiTransport
 
@@ -654,7 +654,7 @@ child's environment is built by `agentSdkChildEnvironment`. With an
 | `stderrDrainBound` | `static const stderrDrainBound = Duration(seconds: 2)` | How long an early-exit report waits for the child's stderr to close. `@visibleForTesting`. |
 | `credentialIsolationRootFor` | `static String credentialIsolationRootFor(String appDataDirectory)` | `<appDataDirectory>/ai/isolated-config`, where an app keeps the configuration directories of children started with an explicit key. `@visibleForTesting`. |
 
-**The transport selector**
+Group: **The transport selector**
 
 ### AgentSdkTransportSelector
 
@@ -718,7 +718,7 @@ content-free.
 | ------ | ----------- | ----------- |
 | `toString` | `String toString()` | `AgentSdkNotice: <message>`. |
 
-**Conversation resume**
+Group: **Conversation resume**
 
 ### AgentSdkResumeStrategy
 

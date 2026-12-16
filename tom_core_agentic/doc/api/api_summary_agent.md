@@ -129,29 +129,29 @@ profile is copied into the editor.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `allowInteractiveQuestions` | `final bool? allowInteractiveQuestions` |  |
-| `autoInjectMemory` | `final bool? autoInjectMemory` |  |
-| `configurationId` | `final String? configurationId` |  |
-| `description` | `final String description` |  |
-| `enabledTools` | `final List<String>? enabledTools` |  |
-| `fromYaml` | `factory AgentProfile.fromYaml(Map<String, dynamic> yaml)` |  |
-| `historyMode` | `final String? historyMode` |  |
-| `id` | `final String id` |  |
-| `interactiveQuestionsTemplateId` | `final String? interactiveQuestionsTemplateId` |  |
-| `isDefault` | `final bool? isDefault` |  |
-| `maxRounds` | `final int? maxRounds` |  |
-| `maxTokens` | `final int? maxTokens` |  |
-| `name` | `final String name` |  |
-| `promptCachingEnabled` | `final bool? promptCachingEnabled` |  |
-| `retryMaxTotalWaitMinutes` | `final int? retryMaxTotalWaitMinutes` |  |
-| `systemPrompt` | `final String systemPrompt` |  |
-| `thinkingBudgetTokens` | `final int? thinkingBudgetTokens` |  |
-| `thinkingEnabled` | `final bool? thinkingEnabled` |  |
-| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` |  |
-| `toolApprovalMode` | `final ToolApprovalMode? toolApprovalMode` |  |
-| `toolsEnabled` | `final bool? toolsEnabled` |  |
-| `useBuiltInTools` | `final bool? useBuiltInTools` |  |
-| `userPromptWrapper` | `final String? userPromptWrapper` |  |
+| `allowInteractiveQuestions` | `final bool? allowInteractiveQuestions` | |
+| `autoInjectMemory` | `final bool? autoInjectMemory` | |
+| `configurationId` | `final String? configurationId` | |
+| `description` | `final String description` | |
+| `enabledTools` | `final List<String>? enabledTools` | |
+| `fromYaml` | `factory AgentProfile.fromYaml(Map<String, dynamic> yaml)` | |
+| `historyMode` | `final String? historyMode` | |
+| `id` | `final String id` | |
+| `interactiveQuestionsTemplateId` | `final String? interactiveQuestionsTemplateId` | |
+| `isDefault` | `final bool? isDefault` | |
+| `maxRounds` | `final int? maxRounds` | |
+| `maxTokens` | `final int? maxTokens` | |
+| `name` | `final String name` | |
+| `promptCachingEnabled` | `final bool? promptCachingEnabled` | |
+| `retryMaxTotalWaitMinutes` | `final int? retryMaxTotalWaitMinutes` | |
+| `systemPrompt` | `final String systemPrompt` | |
+| `thinkingBudgetTokens` | `final int? thinkingBudgetTokens` | |
+| `thinkingEnabled` | `final bool? thinkingEnabled` | |
+| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` | |
+| `toolApprovalMode` | `final ToolApprovalMode? toolApprovalMode` | |
+| `toolsEnabled` | `final bool? toolsEnabled` | |
+| `useBuiltInTools` | `final bool? useBuiltInTools` | |
+| `userPromptWrapper` | `final String? userPromptWrapper` | |
 
 ### ToolApprovalMode
 
@@ -162,7 +162,7 @@ profile is copied into the editor.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `value` | `final String value` |  |
+| `value` | `final String value` | |
 
 ### AgentSettings
 
@@ -178,11 +178,11 @@ not sent: the Agent SDK's `Options` has no field for them.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `copyWith` | `AgentSettings copyWith({ String? bridgeHost, int? portScanStart, int? portScanEnd, String? defaultProfileId, int? maxTokens, int? maxRounds, bool? thinkingEnabled, bool? promptCachingEnabled, ToolApprovalMode? toolApprovalMode})` |  |
+| `copyWith` | `AgentSettings copyWith({ String? bridgeHost, int? portScanStart, int? portScanEnd, String? defaultProfileId, int? maxTokens, int? maxRounds, bool? thinkingEnabled, bool? promptCachingEnabled, ToolApprovalMode? toolApprovalMode})` | |
 | `defaultProfileId` | `final String? defaultProfileId` | Profile selected on launch; null = first available. |
-| `fromYaml` | `factory AgentSettings.fromYaml(Map<String, dynamic> yaml)` |  |
+| `fromYaml` | `factory AgentSettings.fromYaml(Map<String, dynamic> yaml)` | |
 | `hasValidPortRange` | `bool get hasValidPortRange` | Whether the port-scan range is well-formed (start ≤ end, both positive). |
-| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` |  |
+| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` | |
 
 ### ChatRole
 
@@ -193,7 +193,7 @@ not sent: the Agent SDK's `Options` has no field for them.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `value` | `final String value` |  |
+| `value` | `final String value` | |
 
 ### ChatMessage
 
@@ -204,10 +204,10 @@ when it was made.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `createdAt` | `final String createdAt` |  |
-| `fromYaml` | `factory ChatMessage.fromYaml(Map<String, dynamic> yaml)` |  |
-| `id` | `final String id` |  |
-| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` |  |
+| `createdAt` | `final String createdAt` | |
+| `fromYaml` | `factory ChatMessage.fromYaml(Map<String, dynamic> yaml)` | |
+| `id` | `final String id` | |
+| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` | |
 | `toolCallId` | `final String? toolCallId` | Tool-call correlation id when [role] is [ChatRole.tool]. |
 | `toolName` | `final String? toolName` | Tool name when [role] is [ChatRole.tool]. |
 
@@ -220,16 +220,16 @@ displays it.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `costUsd` | `final double? costUsd` |  |
-| `createdAt` | `final String createdAt` |  |
-| `fromYaml` | `factory TrailPair.fromYaml(Map<String, dynamic> yaml)` |  |
-| `id` | `final String id` |  |
-| `modelId` | `final String? modelId` |  |
-| `providerId` | `final String? providerId` |  |
-| `summaryMarkdown` | `final String? summaryMarkdown` |  |
-| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` |  |
-| `tokensIn` | `final int? tokensIn` |  |
-| `tokensOut` | `final int? tokensOut` |  |
+| `costUsd` | `final double? costUsd` | |
+| `createdAt` | `final String createdAt` | |
+| `fromYaml` | `factory TrailPair.fromYaml(Map<String, dynamic> yaml)` | |
+| `id` | `final String id` | |
+| `modelId` | `final String? modelId` | |
+| `providerId` | `final String? providerId` | |
+| `summaryMarkdown` | `final String? summaryMarkdown` | |
+| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` | |
+| `tokensIn` | `final int? tokensIn` | |
+| `tokensOut` | `final int? tokensOut` | |
 
 ### ChatVariable
 
@@ -243,8 +243,8 @@ placeholder resolver takes, which is the only shape a caller needs.
 | ------ | ----------- | ----------- |
 | `builtIn` | `final bool builtIn` | Whether this is a composer-supplied built-in (read-only in the editor) rather than a user-authored variable. |
 | `description` | `final String description` | Optional human-readable note shown in the chat-variables editor. |
-| `fromYaml` | `factory ChatVariable.fromYaml(Map<String, dynamic> yaml)` |  |
-| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` |  |
+| `fromYaml` | `factory ChatVariable.fromYaml(Map<String, dynamic> yaml)` | |
+| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` | |
 
 ### QueuedPrompt
 
@@ -255,40 +255,40 @@ follow-ups, transport and repeat settings. Identified by `id`.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `answerText` | `final String? answerText` |  |
-| `answerWaitMinutes` | `final int? answerWaitMinutes` |  |
-| `answerWrapper` | `final bool? answerWrapper` |  |
-| `anthropicConfigId` | `final String? anthropicConfigId` |  |
-| `anthropicProfileId` | `final String? anthropicProfileId` |  |
-| `createdAt` | `final String createdAt` |  |
-| `error` | `final String? error` |  |
-| `expandedText` | `final String expandedText` |  |
-| `expectedRequestId` | `final String? expectedRequestId` |  |
-| `followUpIndex` | `final int? followUpIndex` |  |
-| `followUps` | `final List<QueuedFollowUpPrompt>? followUps` |  |
-| `fromYaml` | `factory QueuedPrompt.fromYaml(Map<String, dynamic> yaml)` |  |
-| `lastReminderAt` | `final String? lastReminderAt` |  |
-| `originalText` | `final String originalText` |  |
-| `prePrompts` | `final List<QueuedPrePrompt>? prePrompts` |  |
-| `reminderEnabled` | `final bool? reminderEnabled` |  |
-| `reminderQueued` | `final bool? reminderQueued` |  |
-| `reminderRepeat` | `final bool? reminderRepeat` |  |
-| `reminderSentCount` | `final int? reminderSentCount` |  |
-| `reminderTemplateId` | `final String? reminderTemplateId` |  |
-| `reminderTimeoutMinutes` | `final int? reminderTimeoutMinutes` |  |
-| `repeatCount` | `final Object? repeatCount` |  |
-| `repeatIndex` | `final int? repeatIndex` |  |
-| `repeatPrefix` | `final String? repeatPrefix` |  |
-| `repeatSuffix` | `final String? repeatSuffix` |  |
-| `requestId` | `final String? requestId` |  |
-| `resolvedRepeatCount` | `final int? resolvedRepeatCount` |  |
-| `sentAt` | `final String? sentAt` |  |
-| `status` | `final QueuedPromptStatus status` |  |
-| `template` | `final String template` |  |
-| `templateRepeatCount` | `final Object? templateRepeatCount` |  |
-| `templateRepeatIndex` | `final int? templateRepeatIndex` |  |
-| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` |  |
-| `type` | `final QueuedPromptType type` |  |
+| `answerText` | `final String? answerText` | |
+| `answerWaitMinutes` | `final int? answerWaitMinutes` | |
+| `answerWrapper` | `final bool? answerWrapper` | |
+| `anthropicConfigId` | `final String? anthropicConfigId` | |
+| `anthropicProfileId` | `final String? anthropicProfileId` | |
+| `createdAt` | `final String createdAt` | |
+| `error` | `final String? error` | |
+| `expandedText` | `final String expandedText` | |
+| `expectedRequestId` | `final String? expectedRequestId` | |
+| `followUpIndex` | `final int? followUpIndex` | |
+| `followUps` | `final List<QueuedFollowUpPrompt>? followUps` | |
+| `fromYaml` | `factory QueuedPrompt.fromYaml(Map<String, dynamic> yaml)` | |
+| `lastReminderAt` | `final String? lastReminderAt` | |
+| `originalText` | `final String originalText` | |
+| `prePrompts` | `final List<QueuedPrePrompt>? prePrompts` | |
+| `reminderEnabled` | `final bool? reminderEnabled` | |
+| `reminderQueued` | `final bool? reminderQueued` | |
+| `reminderRepeat` | `final bool? reminderRepeat` | |
+| `reminderSentCount` | `final int? reminderSentCount` | |
+| `reminderTemplateId` | `final String? reminderTemplateId` | |
+| `reminderTimeoutMinutes` | `final int? reminderTimeoutMinutes` | |
+| `repeatCount` | `final Object? repeatCount` | |
+| `repeatIndex` | `final int? repeatIndex` | |
+| `repeatPrefix` | `final String? repeatPrefix` | |
+| `repeatSuffix` | `final String? repeatSuffix` | |
+| `requestId` | `final String? requestId` | |
+| `resolvedRepeatCount` | `final int? resolvedRepeatCount` | |
+| `sentAt` | `final String? sentAt` | |
+| `status` | `final QueuedPromptStatus status` | |
+| `template` | `final String template` | |
+| `templateRepeatCount` | `final Object? templateRepeatCount` | |
+| `templateRepeatIndex` | `final int? templateRepeatIndex` | |
+| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` | |
+| `type` | `final QueuedPromptType type` | |
 
 ### QueuedPrePrompt
 
@@ -299,22 +299,22 @@ its `text` rather than by an id — a pre-prompt is identified by its body.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `answerText` | `final String? answerText` |  |
-| `answerWaitMinutes` | `final int? answerWaitMinutes` |  |
-| `anthropicConfigId` | `final String? anthropicConfigId` |  |
-| `anthropicProfileId` | `final String? anthropicProfileId` |  |
-| `fromYaml` | `factory QueuedPrePrompt.fromYaml( Map<String, dynamic> yaml)` |  |
-| `reminderEnabled` | `final bool? reminderEnabled` |  |
-| `reminderRepeat` | `final bool? reminderRepeat` |  |
-| `reminderTemplateId` | `final String? reminderTemplateId` |  |
-| `reminderTimeoutMinutes` | `final int? reminderTimeoutMinutes` |  |
-| `repeatCount` | `final Object? repeatCount` |  |
-| `repeatIndex` | `final int? repeatIndex` |  |
-| `resolvedRepeatCount` | `final int? resolvedRepeatCount` |  |
-| `status` | `final QueuedPrePromptStatus status` |  |
-| `template` | `final String? template` |  |
-| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` |  |
-| `transport` | `final QueuedTransport? transport` |  |
+| `answerText` | `final String? answerText` | |
+| `answerWaitMinutes` | `final int? answerWaitMinutes` | |
+| `anthropicConfigId` | `final String? anthropicConfigId` | |
+| `anthropicProfileId` | `final String? anthropicProfileId` | |
+| `fromYaml` | `factory QueuedPrePrompt.fromYaml( Map<String, dynamic> yaml)` | |
+| `reminderEnabled` | `final bool? reminderEnabled` | |
+| `reminderRepeat` | `final bool? reminderRepeat` | |
+| `reminderTemplateId` | `final String? reminderTemplateId` | |
+| `reminderTimeoutMinutes` | `final int? reminderTimeoutMinutes` | |
+| `repeatCount` | `final Object? repeatCount` | |
+| `repeatIndex` | `final int? repeatIndex` | |
+| `resolvedRepeatCount` | `final int? resolvedRepeatCount` | |
+| `status` | `final QueuedPrePromptStatus status` | |
+| `template` | `final String? template` | |
+| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` | |
+| `transport` | `final QueuedTransport? transport` | |
 
 ### QueuedFollowUpPrompt
 
@@ -326,22 +326,22 @@ otherwise differ, so neither is a subset of the other.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `answerText` | `final String? answerText` |  |
-| `anthropicConfigId` | `final String? anthropicConfigId` |  |
-| `anthropicProfileId` | `final String? anthropicProfileId` |  |
-| `createdAt` | `final String createdAt` |  |
-| `fromYaml` | `factory QueuedFollowUpPrompt.fromYaml(Map<String, dynamic> yaml)` |  |
-| `originalText` | `final String originalText` |  |
-| `reminderEnabled` | `final bool? reminderEnabled` |  |
-| `reminderRepeat` | `final bool? reminderRepeat` |  |
-| `reminderTemplateId` | `final String? reminderTemplateId` |  |
-| `reminderTimeoutMinutes` | `final int? reminderTimeoutMinutes` |  |
+| `answerText` | `final String? answerText` | |
+| `anthropicConfigId` | `final String? anthropicConfigId` | |
+| `anthropicProfileId` | `final String? anthropicProfileId` | |
+| `createdAt` | `final String createdAt` | |
+| `fromYaml` | `factory QueuedFollowUpPrompt.fromYaml(Map<String, dynamic> yaml)` | |
+| `originalText` | `final String originalText` | |
+| `reminderEnabled` | `final bool? reminderEnabled` | |
+| `reminderRepeat` | `final bool? reminderRepeat` | |
+| `reminderTemplateId` | `final String? reminderTemplateId` | |
+| `reminderTimeoutMinutes` | `final int? reminderTimeoutMinutes` | |
 | `repeatCount` | `final Object? repeatCount` | Literal count or chat-variable name (`number \| string` in the source). |
-| `repeatIndex` | `final int? repeatIndex` |  |
-| `resolvedRepeatCount` | `final int? resolvedRepeatCount` |  |
-| `template` | `final String? template` |  |
-| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` |  |
-| `transport` | `final QueuedTransport? transport` |  |
+| `repeatIndex` | `final int? repeatIndex` | |
+| `resolvedRepeatCount` | `final int? resolvedRepeatCount` | |
+| `template` | `final String? template` | |
+| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` | |
+| `transport` | `final QueuedTransport? transport` | |
 
 ### QueuedPromptStatus
 
@@ -352,7 +352,7 @@ queued prompt. `QueuedPromptStatus.fromValue` reads one back.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `value` | `final String value` |  |
+| `value` | `final String value` | |
 
 ### QueuedPrePromptStatus
 
@@ -364,8 +364,8 @@ own.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `fromValue` | `static QueuedPrePromptStatus fromValue(String? value)` |  |
-| `value` | `final String value` |  |
+| `fromValue` | `static QueuedPrePromptStatus fromValue(String? value)` | |
+| `value` | `final String value` | |
 
 ### QueuedPromptType
 
@@ -375,8 +375,8 @@ own.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `fromValue` | `static QueuedPromptType fromValue(String? value)` |  |
-| `value` | `final String value` |  |
+| `fromValue` | `static QueuedPromptType fromValue(String? value)` | |
+| `value` | `final String value` | |
 
 ### QueuedTransport
 
@@ -387,8 +387,8 @@ item without one follows the default.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `fromValue` | `static QueuedTransport? fromValue(String? value)` |  |
-| `value` | `final String value` |  |
+| `fromValue` | `static QueuedTransport? fromValue(String? value)` | |
+| `value` | `final String value` | |
 
 ### PromptTemplate
 
@@ -398,10 +398,10 @@ item without one follows the default.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `fromYaml` | `factory PromptTemplate.fromYaml(Map<String, dynamic> yaml)` |  |
+| `fromYaml` | `factory PromptTemplate.fromYaml(Map<String, dynamic> yaml)` | |
 | `isUserMessage` | `final bool isUserMessage` | Whether this template seeds the composer's user-message field (vs. |
 | `name` | `final String name` | Human-readable label shown in the prompt-templates editor. |
-| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` |  |
+| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` | |
 
 ### QueueTemplate
 
@@ -411,10 +411,10 @@ item without one follows the default.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `fromYaml` | `factory QueueTemplate.fromYaml(Map<String, dynamic> yaml)` |  |
+| `fromYaml` | `factory QueueTemplate.fromYaml(Map<String, dynamic> yaml)` | |
 | `name` | `final String name` | Human-readable label. |
 | `prompts` | `final List<String> prompts` | The ordered prompt bodies applied to the queue, head first. |
-| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` |  |
+| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` | |
 
 ### ReminderTemplate
 
@@ -424,11 +424,11 @@ item without one follows the default.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `fromYaml` | `factory ReminderTemplate.fromYaml(Map<String, dynamic> yaml)` |  |
+| `fromYaml` | `factory ReminderTemplate.fromYaml(Map<String, dynamic> yaml)` | |
 | `isDefault` | `final bool isDefault` | Whether this is the fallback template when none is selected. |
 | `name` | `final String name` | Human-readable label shown in editors. |
 | `prompt` | `final String prompt` | Template body using `{{token}}` mustache syntax (see the extension's `REMINDER_PLACEHOLDER_HELP` for the supported token set). |
-| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` |  |
+| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` | |
 
 ### TimedRequest
 
@@ -443,16 +443,16 @@ to one mode and neither is meaningful under the other.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `answerWrapper` | `final bool? answerWrapper` |  |
-| `enabled` | `final bool enabled` |  |
+| `answerWrapper` | `final bool? answerWrapper` | |
+| `enabled` | `final bool enabled` | |
 | `fromYaml` | `factory TimedRequest.fromYaml(Map<String, dynamic> yaml)` | Reads a request from a persisted mapping. |
-| `lastSentAt` | `final String? lastSentAt` |  |
-| `reminderEnabled` | `final bool? reminderEnabled` |  |
-| `reminderRepeat` | `final bool? reminderRepeat` |  |
-| `reminderTemplateId` | `final String? reminderTemplateId` |  |
-| `reminderTimeoutMinutes` | `final int? reminderTimeoutMinutes` |  |
-| `template` | `final String template` |  |
-| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` |  |
+| `lastSentAt` | `final String? lastSentAt` | |
+| `reminderEnabled` | `final bool? reminderEnabled` | |
+| `reminderRepeat` | `final bool? reminderRepeat` | |
+| `reminderTemplateId` | `final String? reminderTemplateId` | |
+| `reminderTimeoutMinutes` | `final int? reminderTimeoutMinutes` | |
+| `template` | `final String template` | |
+| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` | |
 
 ### ScheduleMode
 
@@ -462,8 +462,8 @@ to one mode and neither is meaningful under the other.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `fromValue` | `static ScheduleMode fromValue(String? value)` |  |
-| `value` | `final String value` |  |
+| `fromValue` | `static ScheduleMode fromValue(String? value)` | |
+| `value` | `final String value` | |
 
 ### TimedRequestStatus
 
@@ -473,8 +473,8 @@ to one mode and neither is meaningful under the other.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `fromValue` | `static TimedRequestStatus fromValue(String? value)` |  |
-| `value` | `final String value` |  |
+| `fromValue` | `static TimedRequestStatus fromValue(String? value)` | |
+| `value` | `final String value` | |
 
 ### ScheduledTime
 
@@ -485,8 +485,8 @@ makes it a one-shot.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `fromYaml` | `factory ScheduledTime.fromYaml(Map<String, dynamic> yaml)` |  |
-| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` |  |
+| `fromYaml` | `factory ScheduledTime.fromYaml(Map<String, dynamic> yaml)` | |
+| `toYaml` | `Map<String, dynamic> toYaml() => <String, dynamic>` | |
 
 ## The stores
 
@@ -753,7 +753,7 @@ window reported through the identity handshake, and its `status`.
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `copyWith` | `BridgeServer copyWith({BridgeServerStatus? status})` |  |
+| `copyWith` | `BridgeServer copyWith({BridgeServerStatus? status})` | |
 
 ### BridgeServerStatus
 
@@ -805,7 +805,7 @@ which is weaker than the same string. Deliberately not folded into
 
 | Member | Declaration | Description |
 | ------ | ----------- | ----------- |
-| `toMap` | `Map<String, Object?> toMap() =>` |  |
+| `toMap` | `Map<String, Object?> toMap() =>` | |
 
 ### connectAgentSdkClient
 
