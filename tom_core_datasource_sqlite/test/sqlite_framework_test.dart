@@ -94,6 +94,7 @@ void main() {
         defaultSchedulerNodeTable,
         defaultBlobChunkTable,
         defaultBlobManifestTable,
+        defaultAddressBlockTable,
       ]) {
         await dsi.datasource.executeCommand('DROP TABLE IF EXISTS $table');
       }
@@ -105,15 +106,38 @@ void main() {
         checkinInterval: const Duration(seconds: 5),
       ).ensureSchema();
       await TomDatabaseBlobStore(dsi.datasource).ensureSchema();
+      await TomSqlAddressBlockStore(dsi.datasource).ensureSchema();
       final report = await check.verifyLive(dsi.datasource, [
         jobRunTable(defaultJobRunTable),
         leaseTable(defaultLeaseTable),
         schedulerNodeTable(defaultSchedulerNodeTable),
         blobManifestTable(defaultBlobManifestTable),
         blobChunkTable(defaultBlobChunkTable),
+        addressBlockTable(defaultAddressBlockTable),
       ]);
       expect(report.converged, isTrue, reason: report.describe());
     });
+
+    test(
+      'SFW-07: an address block is kept in the file across a restart',
+      () async {
+        var now = DateTime.utc(2030, 5, 6, 7, 8, 9, 10, 11);
+        TomAddressBlocks node() => TomAddressBlocks(
+          store: TomSqlAddressBlockStore(dsi.datasource),
+          clock: () => now,
+          cacheFor: Duration.zero,
+        );
+        await TomSqlAddressBlockStore(dsi.datasource).deleteAll();
+        final first = await node().block('198.51.100.9', rule: 'burst');
+        final restarted = node();
+        expect(await restarted.blockedUntil('198.51.100.9'), first.until);
+        expect((await restarted.list()).single.blockedAt, first.blockedAt);
+        now = first.until;
+        expect((await restarted.block('198.51.100.9')).count, 2);
+        expect(await node().lift('198.51.100.9'), isTrue);
+        expect(await restarted.list(), isEmpty);
+      },
+    );
 
     test(
       'SFW-04: the job queue numbers its runs and claims each once',
