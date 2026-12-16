@@ -49,7 +49,7 @@ is dearer than RS256; natively it is by far the cheapest.
 
 ```yaml
 dependencies:
-  tom_core_server: ^1.15.0
+  tom_core_server: ^1.16.0
   tom_core_native_crypto: ^0.1.0
 ```
 
