@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+
+- **Google Cloud KMS as a key-encryption key** (`gcp.dart`):
+  `TomGcpKmsKeyEncryptionKey`, the kind `gcp-kms`, wraps a data key with a
+  crypto key's REST `encrypt` and unwraps it with `decrypt`, the data key id
+  bound as the additional authenticated data; the bearer token from a
+  `TomGcpTokenSource`, by default the workload's service account from the
+  metadata server (`tom_core_cloud_credentials` 1.2.0's
+  `TomGoogleMetadataCredential`).
+
 ## 1.0.0
 
 - **The package is `tom_core_secrets_providers`**, published under its own

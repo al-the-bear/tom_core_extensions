@@ -3,8 +3,8 @@
 API summaries for `tom_core_secrets_providers` — secrets providers for Tom servers, one
 library per secrets service, each also offering the service's key as a
 key-encryption key for field encryption. A server imports the library of the
-service it uses: `package:tom_core_secrets_providers/aws.dart`, `azure.dart` or
-`vault.dart`. The Tom Secrets Manager's provider is the package
+service it uses: `package:tom_core_secrets_providers/aws.dart`, `azure.dart`,
+`vault.dart` or `gcp.dart` (Google Cloud KMS as a key-encryption key only). The Tom Secrets Manager's provider is the package
 `tom_secrets_provider`. The port they implement (`TomSecrets`,
 `TomSecretsProvider`, `TomSecretsConfiguration`, `TomKeyEncryptionKeyKinds`) is
 `tom_core_secrets`; secret references in a server's configuration are
@@ -21,6 +21,7 @@ omitted.
 | ---------------- | ------------ | ----------- |
 | [AWS](api_summary_aws.md) | [Guide](../aws_secrets.md) | AWS Secrets Manager as a secrets provider, and AWS KMS as a key-encryption key. |
 | [Azure](api_summary_azure.md) | [Guide](../azure_secrets.md) | Azure Key Vault as a secrets provider, its credentials, and a Key Vault key as a key-encryption key. |
+| [GCP](api_summary_gcp.md) | [Guide](../gcp_kms.md) | Google Cloud KMS as a key-encryption key. |
 | [Vault](api_summary_vault.md) | [Guide](../vault_secrets.md) | HashiCorp Vault as a secrets provider, its auth methods, and a Transit key as a key-encryption key. |
 
 ## AWS Module
@@ -52,6 +53,20 @@ omitted.
 | `tomAzureKeyVaultScope` | `String` | The scope a Key Vault token is requested for with the client-credentials grant. | [→](api_summary_azure.md#global-functions-and-constants) |
 | `tomAzureKeyVaultResource` | `String` | The resource a managed-identity token is requested for. | [→](api_summary_azure.md#global-functions-and-constants) |
 
+## GCP Module
+
+### Classes
+
+| Class | Description | Link |
+| ----- | ----------- | ---- |
+| `TomGcpKmsKeyEncryptionKey` | A key-encryption key whose key never leaves Google Cloud KMS. | [→](api_summary_gcp.md#tomgcpkmskeyencryptionkey) |
+
+### Typedefs
+
+| Typedef | Description | Link |
+| ------- | ----------- | ---- |
+| `TomGcpTokenSource` | An OAuth 2.0 access token for Google Cloud, asked before each request. | [→](api_summary_gcp.md#typedefs) |
+
 ## Vault Module
 
 ### Classes
@@ -76,6 +91,7 @@ omitted.
 | `TomAzureKeyVaultSecretsProvider` | Azure |
 | `TomAzureManagedIdentityCredential` | Azure |
 | `TomAzureStaticTokenCredential` | Azure |
+| `TomGcpKmsKeyEncryptionKey` | GCP |
 | `TomVaultAppRoleAuth` | Vault |
 | `TomVaultAuth` | Vault |
 | `TomVaultSecretsProvider` | Vault |

@@ -3,9 +3,10 @@ description: >-
   Secret stores as secrets providers for Tom servers — configuration values
   written as secret:<provider>:<path>#<field> references, resolved at start
   and refreshed on rotation. One library per provider: AWS Secrets Manager
-  (aws.dart), Azure Key Vault (azure.dart), HashiCorp Vault (vault.dart). Each
-  implements tom_core_secrets, without the server.
-version: 1.0.0
+  (aws.dart), Azure Key Vault (azure.dart), HashiCorp Vault (vault.dart), and
+  Google Cloud KMS as a key-encryption key (gcp.dart). Each implements
+  tom_core_secrets, without the server.
+version: 1.1.0
 
 repository: https://github.com/al-the-bear/tom_core_extensions
 homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_secrets_providers
@@ -19,7 +20,8 @@ dependencies:
   http: ^1.6.0
   tom_core_kernel:
     path: ../../core/tom_core_kernel
-  # AWS Signature Version 4 and the credential sources (aws.dart).
+  # AWS Signature Version 4 and the credential sources (aws.dart), the
+  # metadata server's token (gcp.dart).
   tom_core_cloud_credentials:
     path: ../../core/tom_core_cloud_credentials
   # The provider interface every library implements (TomSecretsProvider), the

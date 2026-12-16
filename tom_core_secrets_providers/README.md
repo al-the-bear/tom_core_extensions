@@ -1,6 +1,6 @@
 # tom_core_secrets_providers
 
-Published on pub.dev as [`tom_core_secrets_providers` 1.0.0](https://pub.dev/packages/tom_core_secrets_providers).
+Published on pub.dev as [`tom_core_secrets_providers` 1.1.0](https://pub.dev/packages/tom_core_secrets_providers).
 
 > **Attribution.** The Tom Framework is developed by Peter Nicolai Alexis Kyaw.
 > These packages are BSD-3-Clause licensed and published on pub.dev.
@@ -14,13 +14,14 @@ refreshed on rotation. One library per provider:
 | `package:tom_core_secrets_providers/aws.dart` | AWS Secrets Manager — `TomAwsSecretsProvider` | `aws` |
 | `package:tom_core_secrets_providers/azure.dart` | Azure Key Vault — `TomAzureKeyVaultSecretsProvider` | `azure` |
 | `package:tom_core_secrets_providers/vault.dart` | HashiCorp Vault — `TomVaultSecretsProvider` | `vault` |
-| `package:tom_core_secrets_providers/tom_core_secrets_providers.dart` | all three | — |
+| `package:tom_core_secrets_providers/gcp.dart` | Google Cloud KMS — `TomGcpKmsKeyEncryptionKey` (a key-encryption key only, no secrets provider) | — |
+| `package:tom_core_secrets_providers/tom_core_secrets_providers.dart` | all four | — |
 
 Each implements `TomSecretsProvider` of `tom_core_secrets`, the secrets port,
 and none depends on the server: a provider resolves the port, the kernel and
 `http`, not the server's database drivers. Each cloud library
 also offers a key held by its service — an AWS KMS key, a Vault Transit key, a Key
-Vault key — as a key-encryption key for `tom_core_server`'s field-level
+Vault key, a Google Cloud KMS key (`gcp.dart`) — as a key-encryption key for `tom_core_server`'s field-level
 encryption; see [Key-encryption keys for field
 encryption](#key-encryption-keys-for-field-encryption). The device keychain a
 client application keeps its settings key in is a different thing — it is
@@ -33,7 +34,7 @@ Add it from pub.dev:
 ```yaml
 dependencies:
   tom_core_server: ^1.13.0
-  tom_core_secrets_providers: ^1.0.0
+  tom_core_secrets_providers: ^1.1.0
 ```
 
 Dart SDK `^3.10.0`. A server imports the library of the provider it registers;
@@ -461,6 +462,7 @@ of this package adds a key that never leaves its service, as a `kind` of
 | `aws-kms` | `TomAwsKmsKeyEncryptionKey` | `aws.dart` | KMS `Encrypt` / `Decrypt`, encryption context `{"tom-data-key": <id>}` | `kmsKeyId` (required), `region`, `endpoint` |
 | `vault-transit` | `TomVaultTransitKeyEncryptionKey` | `vault.dart` | Transit `encrypt` / `decrypt`, associated data `tom-data-key:<id>` | `keyName` (required), `mount` (default `transit`) |
 | `azure-keyvault` | `TomAzureKeyVaultKeyEncryptionKey` | `azure.dart` | Key Vault `wrapkey` / `unwrapkey`, the id framed into the wrapped bytes | `keyName` (required), `keyVersion`, `algorithm` (default `RSA-OAEP-256`) |
+| `gcp-kms` | `TomGcpKmsKeyEncryptionKey` | `gcp.dart` | Cloud KMS `encrypt` / `decrypt`, the id as the additional authenticated data; the token of the workload's service account from the metadata server ([doc/gcp_kms.md](doc/gcp_kms.md)) | `keyName` (required), `endpoint` |
 
 Each class's `register()` registers its kind with
 `TomKeyEncryptionKeyKinds.register`; a boot calls it before `TomServer.start`
@@ -514,7 +516,7 @@ the field-encryption side in
 
 ## Status
 
-Version **1.0.0**. `dart test` runs the unit suites, which drive each cloud
+Version **1.1.0**. `dart test` runs the unit suites, which drive each cloud
 provider against `MockClient` stand-ins, and the three examples. The tests tagged
 `emulator` run against each provider's emulator and skip themselves when it does
 not answer; `tool/run_aws_emulator_tests.sh`, `tool/run_azure_emulator_tests.sh`
