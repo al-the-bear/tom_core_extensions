@@ -1,0 +1,29 @@
+name: tom_core_pqc
+description: >-
+  Post-quantum device signatures for Tom servers: ML-DSA-65 and the composite
+  ML-DSA-65 + Ed25519 (RFC 10073), registered with tom_crypto's TomSignatures
+  so tom_core_server's device-key sign-in and signed requests accept them.
+  tom_pqc compiles its C code through a build hook, so a program using this
+  package is built with `dart build cli`.
+version: 0.1.0
+
+repository: https://github.com/al-the-bear/tom_core_extensions
+homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_pqc
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  # The registry the algorithms are installed in.
+  tom_crypto: ^1.10.0
+  # ML-DSA-65 (mldsa-native, vendored C, compiled by a build hook) and the
+  # composite ML-DSA-65 + Ed25519. Its hook is why this package is not part of
+  # tom_crypto or tom_core_server.
+  tom_pqc: ^0.1.2
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.28.0
+  # A device signing in through TomAuthenticationServer with each algorithm.
+  tom_core_server:
+    path: ../../core/tom_core_server
