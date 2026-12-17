@@ -4,6 +4,8 @@
 /// each schema checked against the framework's declarations.
 library;
 
+import 'dart:convert';
+
 import 'package:test/test.dart';
 import 'package:tom_core_server/tom_core_server.dart';
 import 'package:tom_core_test_support/tom_core_test_support.dart';
@@ -236,6 +238,33 @@ CREATE TABLE tom_tenant (
           ),
         ),
       );
+    });
+
+    test('SFW-08: the database blob store writes conditionally on a SQLite '
+        'file: one creator and one swapper of a version win', () async {
+      final store = TomDatabaseBlobStore(dsi.datasource, chunkSize: 4);
+      expect(store.supportsConditionalWrites, isTrue);
+      final base = await store.putIfAbsent('sfw/k', utf8.encode('base'));
+      await expectLater(
+        store.putIfAbsent('sfw/k', utf8.encode('again')),
+        throwsA(predicate(TomBlobStore.isPreconditionFailed)),
+      );
+      final outcomes = await Future.wait([
+        for (final text in ['left', 'right'])
+          store
+              .putIfMatch('sfw/k', base, utf8.encode(text))
+              .then<Object>((v) => text, onError: (Object e) => e),
+      ]);
+      expect(outcomes.whereType<String>(), hasLength(1));
+      final now = (await store.getVersioned('sfw/k'))!;
+      expect(utf8.decode(now.bytes), outcomes.whereType<String>().single);
+      await expectLater(
+        store.deleteIfMatch('sfw/k', base),
+        throwsA(predicate(TomBlobStore.isPreconditionFailed)),
+      );
+      await store.deleteIfMatch('sfw/k', now.version);
+      expect(await store.exists('sfw/k'), isFalse);
+      expect(await store.purgeOrphanedChunks(), 0);
     });
   });
 }
