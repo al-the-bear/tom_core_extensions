@@ -1,6 +1,6 @@
 # tom_core_secrets_providers
 
-Published on pub.dev as [`tom_core_secrets_providers` 1.2.0](https://pub.dev/packages/tom_core_secrets_providers).
+Published on pub.dev as [`tom_core_secrets_providers` 1.3.0](https://pub.dev/packages/tom_core_secrets_providers).
 
 > **Attribution.** The Tom Framework is developed by Peter Nicolai Alexis Kyaw.
 > These packages are BSD-3-Clause licensed and published on pub.dev.
@@ -11,11 +11,17 @@ refreshed on rotation. One library per provider:
 
 | Library | Provider | Registered as |
 | ------- | -------- | ------------- |
-| `package:tom_core_secrets_providers/aws.dart` | AWS Secrets Manager — `TomAwsSecretsProvider` | `aws` |
+| `package:tom_core_secrets_providers/aws.dart` | AWS Secrets Manager — `TomAwsSecretsProvider`; Systems Manager Parameter Store — `TomAwsParameterStoreProvider` | `aws`, `ssm` |
 | `package:tom_core_secrets_providers/azure.dart` | Azure Key Vault — `TomAzureKeyVaultSecretsProvider` | `azure` |
+| `package:tom_core_secrets_providers/gcp.dart` | Google Cloud Secret Manager — `TomGcpSecretManagerProvider`; Cloud KMS as a key-encryption key — `TomGcpKmsKeyEncryptionKey` | `gcp` |
+| `package:tom_core_secrets_providers/kubernetes.dart` | Kubernetes Secrets — `TomKubernetesSecretsProvider` (the API server, or mounted files) | `kubernetes` |
 | `package:tom_core_secrets_providers/vault.dart` | HashiCorp Vault — `TomVaultSecretsProvider` | `vault` |
-| `package:tom_core_secrets_providers/gcp.dart` | Google Cloud KMS — `TomGcpKmsKeyEncryptionKey` (a key-encryption key only, no secrets provider) | — |
-| `package:tom_core_secrets_providers/tom_core_secrets_providers.dart` | all four | — |
+| `package:tom_core_secrets_providers/tom_core_secrets_providers.dart` | all five | — |
+
+Every provider but Vault's can also be **written** — `putSecret`,
+`deleteSecret`, `listSecrets` by labels, every write labelled with its writer —
+for synchronising secrets into a cloud's store or a cluster
+(`TomWritableSecretsProvider`, [Writing secrets](#writing-secrets)).
 
 Each implements `TomSecretsProvider` of `tom_core_secrets`, the secrets port,
 and none depends on the server: a provider resolves the port, the kernel and
@@ -34,7 +40,7 @@ Add it from pub.dev:
 ```yaml
 dependencies:
   tom_core_server: ^1.13.0
-  tom_core_secrets_providers: ^1.2.0
+  tom_core_secrets_providers: ^1.3.0
 ```
 
 Dart SDK `^3.10.0`. A server imports the library of the provider it registers;
@@ -76,7 +82,8 @@ instance or task role.
 
 | Type | What it does |
 | ---- | ------------ |
-| `TomAwsSecretsProvider` | The `TomSecretsProvider` over Secrets Manager: `fetch` calls `GetSecretValue` for a secret id, answers its `SecretString`, or its `SecretBinary` when that is UTF-8 text, with the `VersionId`. `fromConfiguration` builds one from `secrets.aws`, falling back to the standard `AWS_*` variables. `call` is the signed client for any Secrets Manager action. |
+| `TomAwsSecretsProvider` | The `TomSecretsProvider` over Secrets Manager: `fetch` calls `GetSecretValue` for a secret id, answers its `SecretString`, or its `SecretBinary` when that is UTF-8 text, with the `VersionId`. `fromConfiguration` builds one from `secrets.aws`, falling back to the standard `AWS_*` variables. `call` is the signed client for any Secrets Manager action. Writable: `PutSecretValue` / `CreateSecret` with tags, `DeleteSecret`, `ListSecrets`. |
+| `TomAwsParameterStoreProvider` | Parameter Store as a provider, `secret:ssm:<name>[#<field>]`: `GetParameter` with decryption, the parameter's version; written as `SecureString` with tags; `fromConfiguration` from `secrets.ssm`. |
 | `TomAwsCredentialsSource` | `tom_core_cloud_credentials`' `Future<TomAwsCredentials> Function()`, defined beside `TomAwsV4Signer` — where each request's credentials come from. |
 | `TomAwsKmsKeyEncryptionKey` | A key-encryption key for field encryption held by AWS KMS, the kind `aws-kms`: wraps a data key with KMS `Encrypt` and unwraps it with `Decrypt`, the data key id bound as the encryption context. |
 
@@ -152,9 +159,11 @@ key, so a boot that wants it at load applies it first — see
 ### Limits
 
 - **`fromConfiguration` takes static keys only.** Credentials that rotate —
-  an instance profile, a task role, an assumed role — are supplied by
-  constructing the provider with a `TomAwsCredentialsSource`; the package does
-  not call the instance metadata service or STS itself.
+  an instance profile, a task role, an assumed role, IRSA — are supplied by
+  constructing the provider with a `TomAwsCredentialsSource`:
+  `tom_core_cloud_credentials`' `TomAwsRoleCredentials`,
+  `TomAwsAssumedRoleCredentials`, `TomAwsWebIdentityCredentials` or a profile's
+  source.
 - **A binary secret must be text.** `SecretBinary` is decoded as UTF-8; a
   secret that is not text cannot be a configuration value and is refused,
   `secrets.aws.binary_not_text`.
@@ -206,7 +215,7 @@ no Azure SDK in between.
 
 | Type | What it does |
 | ---- | ------------ |
-| `TomAzureKeyVaultSecretsProvider` | The `TomSecretsProvider` over Key Vault: `fetch` reads `secrets/<name>[/<version>]`, answers the value with the version taken from the secret's id, and retries once with a fresh token after a `401`. `fromConfiguration` builds one from `secrets.azure`, falling back to the variables Azure's SDKs read. |
+| `TomAzureKeyVaultSecretsProvider` | The `TomSecretsProvider` over Key Vault: `fetch` reads `secrets/<name>[/<version>]`, answers the value with the version taken from the secret's id, and retries once with a fresh token after a `401`. `fromConfiguration` builds one from `secrets.azure`, falling back to the variables Azure's SDKs read. Writable: `PUT secrets/<name>` with tags, `DELETE` (soft delete), the listing by tags. |
 | `TomAzureCredential` | Where the bearer token comes from — `token` and `invalidate`. The credential types are `tom_core_cloud_credentials`', re-exported by `azure.dart`. |
 | `TomAzureClientSecretCredential` | A service principal: tenant id, client id and client secret exchanged at Entra ID's token endpoint. |
 | `TomAzureManagedIdentityCredential` | The host's managed identity: the App Service / Container Apps identity endpoint when `IDENTITY_ENDPOINT` and `IDENTITY_HEADER` are set, the instance metadata endpoint otherwise; system-assigned, or user-assigned by client id. |
@@ -304,6 +313,59 @@ key, so a boot that wants it at load applies it first — see
 
 The Vault and AWS providers are [`vault.dart`](#hashicorp-vault-vaultdart)
 and [`aws.dart`](#aws-secrets-manager-awsdart).
+
+## Google Cloud Secret Manager (`gcp.dart`)
+
+`TomGcpSecretManagerProvider` reads `secret:gcp:<secret>[/<version>][#<field>]`
+— `versions/latest` unless a version is named — through Secret Manager's REST
+API, with the token of the workload's service account (the metadata server) or
+a service-account key, both `tom_core_cloud_credentials`':
+
+```dart
+import 'package:tom_core_cloud_credentials/tom_core_cloud_credentials.dart';
+import 'package:tom_core_secrets/tom_core_secrets.dart';
+import 'package:tom_core_secrets_providers/gcp.dart';
+
+void register() {
+  TomSecrets.register(TomGcpSecretManagerProvider(
+    project: 'my-project',
+    token: TomGoogleMetadataCredential().source,
+  ));
+  // or: TomGcpSecretManagerProvider.fromConfiguration() — secrets.gcp.project
+  // (GOOGLE_CLOUD_PROJECT), serviceAccountKeyFile (GOOGLE_APPLICATION_CREDENTIALS)
+}
+```
+
+It is writable: a put adds a version, creating the secret (automatic
+replication) with its labels. Guide: [doc/gcp_secret_manager.md](doc/gcp_secret_manager.md).
+
+## Kubernetes Secrets (`kubernetes.dart`)
+
+`TomKubernetesSecretsProvider` reads `secret:kubernetes:[<namespace>/]<name>[#<key>]`
+— through the API server with the pod's service-account token
+(`TomKubernetesSecretsProvider.inCluster()`, the token read at every request),
+or from a Secret mounted as files (`TomKubernetesSecretsProvider.mounted('/etc/secrets')`,
+read-only). Through the API server it is writable: a put creates or replaces
+the Secret, a map of fields as its keys. Guide:
+[doc/kubernetes_secrets.md](doc/kubernetes_secrets.md).
+
+## Writing secrets
+
+`TomWritableSecretsProvider`, the secrets port's write side, is implemented by
+the AWS Secrets Manager, Parameter Store, Azure Key Vault, Google Cloud Secret
+Manager and Kubernetes providers:
+
+```dart
+final store = TomGcpSecretManagerProvider(project: 'p', token: source, writer: 'sync-node-a');
+await store.putSecret('db-password', 'p@ss', labels: {'app': 'billing'});
+final mine = await store.listSecrets(labels: {'tom-writer': 'sync-node-a'});
+await store.deleteSecret('old-secret');
+```
+
+Every write carries the label `tom-writer` with the provider's `writer`, so a
+synchroniser lists and deletes only its own. Labels and names a store does not
+take are refused before anything is sent; a refusal for want of permission is
+`secrets.write.denied`. What each store does: [doc/writing_secrets.md](doc/writing_secrets.md).
 
 ## HashiCorp Vault (`vault.dart`)
 
@@ -507,18 +569,20 @@ the field-encryption side in
 | Dependency | Kind | For |
 | ---------- | ---- | --- |
 | `tom_core_secrets` | runtime | `TomSecretsProvider`, `TomSecretPayload`, `TomSecretsException`, `TomSecretsConfiguration` (the settings a provider reads), `TomKeyEncryptionKey` and `TomKeyEncryptionKeyKinds.register` (the key-encryption keys) |
-| `tom_core_cloud_credentials` | runtime | the SigV4 signer `TomAwsV4Signer` with `TomAwsCredentials` and `TomAwsCredentialsSource` (`aws.dart`) |
+| `tom_core_cloud_credentials` | runtime | the SigV4 signer `TomAwsV4Signer` with `TomAwsCredentials` and `TomAwsCredentialsSource` (`aws.dart`); the Azure credentials (`azure.dart`, re-exported); the Google metadata and service-account tokens (`gcp.dart`) |
 | `tom_core_kernel` | runtime | `TomResilientClient`, the default client |
-| `http` | runtime | the Secrets Manager, KMS, Key Vault and Vault HTTP APIs |
+| `http` | runtime | the Secrets Manager, Parameter Store, KMS, Key Vault, Secret Manager, Kubernetes and Vault HTTP APIs |
 | `crypto` | runtime | SHA-256 and HMAC for SigV4 (`aws.dart`) |
 | `test`, `lints` | dev | the suites |
 | `tom_core_server` | dev | the key-encryption-key contract test, which installs each key into the server's field encryption (`test/support/key_encryption_key_contract.dart`) |
 
 ## Status
 
-Version **1.2.0**. `dart test` runs the unit suites, which drive each cloud
-provider against `MockClient` stand-ins, and the three examples. The tests tagged
+Version **1.3.0**. `dart test` runs the unit suites, which drive each cloud
+provider against `MockClient` stand-ins — fakes of each API for the writes —
+and the three examples. The tests tagged
 `emulator` run against each provider's emulator and skip themselves when it does
 not answer; `tool/run_aws_emulator_tests.sh`, `tool/run_azure_emulator_tests.sh`
 and `tool/run_vault_emulator_tests.sh` start one in Docker, run that provider's
-emulator tests, and fail when every one of them skipped.
+emulator tests, and fail when every one of them skipped; the AWS one runs
+Secrets Manager, Parameter Store and KMS, the writes included.

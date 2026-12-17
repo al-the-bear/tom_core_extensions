@@ -49,7 +49,7 @@ caller as `secrets.azure.token_failed`.
 ## Class Hierarchy
 
 ```text
-TomSecretsProvider  (tom_core_secrets)
+TomWritableSecretsProvider  (tom_core_secrets)
     └── TomAzureKeyVaultSecretsProvider  (implements)
 
 TomKeyEncryptionKey  (tom_core_secrets)
@@ -81,7 +81,7 @@ TomAzureStaticTokenCredential(this.value)
 
 A `TomSecretsProvider` over the Azure Key Vault REST API.
 
-- **Implements:** `TomSecretsProvider` (from `tom_core_secrets`)
+- **Implements:** `TomWritableSecretsProvider` (from `tom_core_secrets`)
 
 #### Constructors
 
@@ -91,6 +91,7 @@ TomAzureKeyVaultSecretsProvider({
   required this.credential,
   this.apiVersion = '7.4',
   this.name = 'azure',
+  this.writer = 'tom',
   http.Client? httpClient,
 })
 ```
@@ -133,7 +134,10 @@ factory TomAzureKeyVaultSecretsProvider.fromConfiguration({
 | Method | Signature | Description |
 | ------ | --------- | ----------- |
 | `fetch` | `Future<TomSecretPayload> fetch(TomSecretReference reference)` | The whole secret at the reference's path (`path` below); Reads `secrets/<path>` — a name, or `name/version` — and answers its `value`, with the last segment of its `id` as the payload version. Throws `secrets.fetch.failed` for an answer without a value. |
-| `call` | `Future<Map<String, Object?>> call(String method, String resource, {Map<String, Object?>? body, String? path})` | Calls the vault at `resource` (relative to `vaultUri`, with `api-version`) with the bearer token and answers the decoded body. After a `401` it invalidates the token and retries once. Throws `secrets.fetch.not_found` on `404`, `secrets.fetch.failed` for an unreachable vault or any other status `>= 300`; `path` names the secret in a failure. Public so a test or a tool sets secrets through the same client. |
+| `call` | `Future<Map<String, Object?>> call(String method, String resource, {Map<String, Object?>? body, String? path, bool write = false})` | Calls the vault at `resource` (relative to `vaultUri`, or an absolute `nextLink`, with `api-version`) with the bearer token and answers the decoded body; with `write`, failures are `secrets.write.*` (`.denied` for 401/403). After a `401` it invalidates the token and retries once. Throws `secrets.fetch.not_found` on `404`, `secrets.fetch.failed` for an unreachable vault or any other status `>= 300`; `path` names the secret in a failure. Public so a test or a tool sets secrets through the same client. |
+| `putSecret` | `Future<TomSecretWritten> putSecret(String path, Object value, {Map<String, String> labels = const {}})` | The new current version (`PUT secrets/<name>` with tags; names `[0-9a-zA-Z-]`); labels with the writer's. See [writing_secrets.md](../writing_secrets.md). |
+| `deleteSecret` | `Future<bool> deleteSecret(String path)` | Deletes it; whether there was one. |
+| `listSecrets` | `Future<List<TomSecretListing>> listSecrets({Map<String, String> labels = const {}, String prefix = ''})` | By labels and prefix, every page. |
 | `close` | `Future<void> close()` | Closes the HTTP client. |
 
 ### TomAzureKeyVaultKeyEncryptionKey

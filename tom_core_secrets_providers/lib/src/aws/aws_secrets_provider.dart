@@ -17,14 +17,15 @@ library;
 
 import 'dart:convert';
 
-import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:tom_core_cloud_credentials/tom_core_cloud_credentials.dart';
 import 'package:tom_core_kernel/tom_core_kernel.dart';
 import 'package:tom_core_secrets/tom_core_secrets.dart';
 
+import 'aws_json_api.dart';
+
 /// A [TomSecretsProvider] over AWS Secrets Manager.
-class TomAwsSecretsProvider implements TomSecretsProvider {
+class TomAwsSecretsProvider implements TomWritableSecretsProvider {
   /// The configuration key the provider's settings are read from.
   static const String configurationKey = 'secrets.aws';
 
@@ -36,6 +37,8 @@ class TomAwsSecretsProvider implements TomSecretsProvider {
     required this.credentials,
     Uri? endpoint,
     this.name = 'aws',
+    this.writer = 'tom',
+    this.recoveryWindowDays,
     http.Client? httpClient,
     DateTime Function()? clock,
   }) : endpoint =
@@ -116,6 +119,16 @@ class TomAwsSecretsProvider implements TomSecretsProvider {
   @override
   final String name;
 
+  /// Who this provider writes as: every secret it writes is tagged
+  /// [TomWritableSecretsProvider.writerLabel] with it.
+  @override
+  final String writer;
+
+  /// How many days a deleted secret stays recoverable (7–30); `null`
+  /// deletes it at once, without recovery — what a synchroniser wants, so a
+  /// secret can be written again under its name.
+  final int? recoveryWindowDays;
+
   final http.Client _http;
   final DateTime Function() _clock;
 
@@ -150,79 +163,186 @@ class TomAwsSecretsProvider implements TomSecretsProvider {
     );
   }
 
+  late final TomAwsJsonApi _api = TomAwsJsonApi(
+    region: region,
+    credentials: credentials,
+    endpoint: endpoint,
+    service: 'secretsmanager',
+    targetPrefix: 'secretsmanager',
+    label: 'Secrets Manager',
+    notFoundTypes: const ['ResourceNotFoundException'],
+    provider: name,
+    httpClient: _http,
+    clock: _clock,
+  );
+
   /// Calls the Secrets Manager action [action] with [request] and answers the
   /// decoded body. Public so a test or a tool can administer secrets through
-  /// the same signed client.
+  /// the same signed client. Failures are keyed for a read, or with [write]
+  /// for a write (`secrets.write.denied` when refused for permission).
   Future<Map<String, Object?>> call(
     String action,
     Map<String, Object?> request, {
     String? path,
+    bool write = false,
+  }) => _api.call(action, request, path: path, write: write);
+
+  /// Puts [value] as the new current version of the secret [path] (its name
+  /// or ARN), creating it with [labels] as tags when there is none; an
+  /// existing secret's tags are set to [labels] (keys not named removed).
+  /// The writer tag is always set. Answers the new `VersionId`.
+  @override
+  Future<TomSecretWritten> putSecret(
+    String path,
+    Object value, {
+    Map<String, String> labels = const {},
   }) async {
-    final payload = jsonEncode(request);
-    final headers = <String, String>{
-      'content-type': 'application/x-amz-json-1.1',
-      'x-amz-target': 'secretsmanager.$action',
-    };
-    final signer = TomAwsV4Signer(
-      credentials: await credentials(),
-      region: region,
-      service: 'secretsmanager',
-    );
-    final signed = signer.signedHeaders(
-      method: 'POST',
-      uri: endpoint,
-      headers: headers,
-      payloadHash: sha256.convert(utf8.encode(payload)).toString(),
-      now: _clock().toUtc(),
-    );
-    final http.Response response;
+    final text = TomAwsJsonApi.textOf(value, name, path);
+    final tags = tomWriterLabels(labels, writer);
     try {
-      // `host` was signed but is not sent: the client sets it from the URL,
-      // and the S3 blob store sends its signed headers the same way.
-      response = await _http.post(
-        endpoint,
-        headers: {
-          for (final entry in signed.entries)
-            if (entry.key != 'host') entry.key: entry.value,
+      final put = await call(
+        'PutSecretValue',
+        {
+          'SecretId': path,
+          'SecretString': text,
+          'ClientRequestToken': TomAwsJsonApi.requestToken(),
         },
-        body: payload,
+        path: path,
+        write: true,
       );
-    } on Object catch (e) {
-      throw TomSecretsException(
-        'secrets.fetch.failed',
-        'Secrets Manager at $endpoint could not be reached: $e',
-        parameters: {'provider': name, 'path': ?path},
-        rootException: e,
+      await _setTags(path, tags);
+      return TomSecretWritten(path, version: put['VersionId'] as String?);
+    } on TomSecretsException catch (e) {
+      if (e.key != 'secrets.write.not_found') rethrow;
+    }
+    final created = await call(
+      'CreateSecret',
+      {
+        'Name': path,
+        'SecretString': text,
+        'ClientRequestToken': TomAwsJsonApi.requestToken(),
+        'Tags': [
+          for (final e in tags.entries) {'Key': e.key, 'Value': e.value},
+        ],
+      },
+      path: path,
+      write: true,
+    );
+    return TomSecretWritten(path, version: created['VersionId'] as String?);
+  }
+
+  Future<void> _setTags(String path, Map<String, String> tags) async {
+    final described = await call(
+      'DescribeSecret',
+      {'SecretId': path},
+      path: path,
+      write: true,
+    );
+    final current = _tagsOf(described['Tags']);
+    final stale = [
+      for (final key in current.keys)
+        if (!tags.containsKey(key)) key,
+    ];
+    if (stale.isNotEmpty) {
+      await call(
+        'UntagResource',
+        {'SecretId': path, 'TagKeys': stale},
+        path: path,
+        write: true,
       );
     }
-    final decoded = response.body.isEmpty
-        ? const <String, Object?>{}
-        : (jsonDecode(response.body) as Map).cast<String, Object?>();
-    if (response.statusCode >= 300) {
-      final type = '${decoded['__type'] ?? ''}';
-      // AWS's own explanation; it describes the request, never a secret.
-      final message = decoded['message'] ?? decoded['Message'];
-      if (type.endsWith('ResourceNotFoundException')) {
-        throw TomSecretsException(
-          'secrets.fetch.not_found',
-          'Secrets Manager holds no secret ${path ?? ''}.',
-          parameters: {'provider': name, 'path': ?path},
+    final changed = {
+      for (final e in tags.entries)
+        if (current[e.key] != e.value) e.key: e.value,
+    };
+    if (changed.isNotEmpty) {
+      await call(
+        'TagResource',
+        {
+          'SecretId': path,
+          'Tags': [
+            for (final e in changed.entries) {'Key': e.key, 'Value': e.value},
+          ],
+        },
+        path: path,
+        write: true,
+      );
+    }
+  }
+
+  /// Deletes the secret [path]: at once without recovery, or recoverable
+  /// for [recoveryWindowDays] when set. A secret deleted a moment before may
+  /// still be answered as deleted again (true): Secrets Manager removes it
+  /// asynchronously.
+  @override
+  Future<bool> deleteSecret(String path) async {
+    try {
+      await call(
+        'DeleteSecret',
+        {
+          'SecretId': path,
+          if (recoveryWindowDays == null)
+            'ForceDeleteWithoutRecovery': true
+          else
+            'RecoveryWindowInDays': recoveryWindowDays,
+        },
+        path: path,
+        write: true,
+      );
+      return true;
+    } on TomSecretsException catch (e) {
+      if (e.key == 'secrets.write.not_found') return false;
+      rethrow;
+    }
+  }
+
+  /// The secrets whose tags hold every entry of [labels] and whose name
+  /// starts with [prefix]; every page of `ListSecrets`.
+  @override
+  Future<List<TomSecretListing>> listSecrets({
+    Map<String, String> labels = const {},
+    String prefix = '',
+  }) async {
+    final out = <TomSecretListing>[];
+    String? next;
+    do {
+      final page = await call('ListSecrets', {
+        'MaxResults': 100,
+        'NextToken': ?next,
+        if (prefix.isNotEmpty)
+          'Filters': [
+            {
+              'Key': 'name',
+              'Values': [prefix],
+            },
+          ],
+      }, write: true);
+      for (final item in (page['SecretList'] as List? ?? const [])) {
+        if (item is! Map) continue;
+        final secretName = '${item['Name']}';
+        final tags = _tagsOf(item['Tags']);
+        if (!secretName.startsWith(prefix) || !tomLabelsMatch(tags, labels)) {
+          continue;
+        }
+        out.add(
+          TomSecretListing(
+            path: secretName,
+            labels: tags,
+            updated: TomAwsJsonApi.dateOf(
+              item['LastChangedDate'] ?? item['CreatedDate'],
+            ),
+          ),
         );
       }
-      throw TomSecretsException(
-        'secrets.fetch.failed',
-        'Secrets Manager refused $action${path == null ? '' : ' for $path'}: '
-            '${response.statusCode} ${type.isEmpty ? '' : type}'
-            '${message == null ? '' : ' — $message'}',
-        parameters: {
-          'provider': name,
-          'path': ?path,
-          'status': response.statusCode,
-        },
-      );
-    }
-    return decoded;
+      next = page['NextToken'] as String?;
+    } while (next != null && next.isNotEmpty);
+    return out;
   }
+
+  static Map<String, String> _tagsOf(Object? tags) => {
+    for (final t in (tags as List? ?? const []))
+      if (t is Map) '${t['Key']}': '${t['Value'] ?? ''}',
+  };
 
   @override
   Future<void> close() async => _http.close();

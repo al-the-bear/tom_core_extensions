@@ -22,6 +22,7 @@ appear, their precedence, the boot order and the refresh cycle — is in
   - [Token caching and refusal](#token-caching-and-refusal)
 - [Rotation](#rotation)
 - [Key-encryption keys for field encryption](#key-encryption-keys-for-field-encryption)
+- [Writing](#writing)
 - [Error keys](#error-keys)
 - [Not Yet Implemented](#not-yet-implemented)
 - [Verification](#verification)
@@ -290,6 +291,14 @@ permissions), and reading the key (`get`) when `keyVersion` is not set.
 | --- | ---- |
 | `secrets.kek.config.invalid` | The entry has no `keyName`, or names an algorithm not in `algorithms`. |
 | `secrets.kek.failed` | Key Vault could not be reached or refused the call — a key it does not hold, an operation the identity may not perform; a wrapped key that names no key version; a frame that records another data key id; or a data key id too long to frame. |
+
+## Writing
+
+The provider can be written — `putSecret` (`PUT secrets/<name>`, a new version
+with tags), `deleteSecret` (soft delete: recoverable for the vault's retention
+period, the name taken until purged), `listSecrets` by tags — every write
+tagged with its `writer`; the identity needs the secrets `set`, `delete` and
+`list` permissions. See [writing_secrets.md](writing_secrets.md).
 
 ## Error keys
 

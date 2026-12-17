@@ -19,6 +19,8 @@ order and the refresh cycle — is in
 - [Signing](#signing)
 - [Rotation](#rotation)
 - [Key-encryption keys for field encryption](#key-encryption-keys-for-field-encryption)
+- [Parameter Store](#parameter-store)
+- [Writing](#writing)
 - [Error keys](#error-keys)
 - [Not Yet Implemented](#not-yet-implemented)
 - [Verification](#verification)
@@ -258,6 +260,26 @@ key-encryption-key rotation in `fieldEncryption.keys`.
 | `secrets.kek.config.invalid` | The entry has no `kmsKeyId`. |
 | `secrets.kek.failed` | KMS could not be reached, or refused the call — a key it does not hold, access denied, or a wrapped key that does not decrypt under the asked data key id (encryption context mismatch); the message carries KMS's error type. |
 
+## Parameter Store
+
+`TomAwsParameterStoreProvider`, in the same library, reads Systems Manager
+Parameter Store: `secret:ssm:<parameter name>[#<field>]`
+(`secret:ssm:/prod/billing/db#password`), `GetParameter` with decryption, the
+version the parameter's version number. It signs like the Secrets Manager
+provider (service `ssm`, endpoint `https://ssm.<region>.amazonaws.com/`), reads
+its settings from `secrets.ssm` (the same keys, `AWS_ENDPOINT_URL_SSM` for the
+endpoint) and fails with `secrets.ssm.config.missing_region` /
+`.missing_credentials` and the `secrets.fetch.*` keys. The role needs
+`ssm:GetParameter` and, for a `SecureString` under a customer key,
+`kms:Decrypt`.
+
+## Writing
+
+Both providers can be written — `putSecret`, `deleteSecret`, `listSecrets` with
+tags, every write tagged with its `writer`; Secrets Manager deletes at once
+unless `recoveryWindowDays` is set, Parameter Store writes `SecureString` under
+`kmsKeyId` or `aws/ssm`. See [writing_secrets.md](writing_secrets.md).
+
 ## Error keys
 
 Every failure is a `TomSecretsException`; its message names the secret id and
@@ -278,9 +300,12 @@ The framework adds its own around them — `secrets.field.required`,
 
 ## Not Yet Implemented
 
-- **No built-in role credentials.** The instance metadata service, the ECS
-  credentials endpoint and STS `AssumeRole` are not called by the package; a
-  role is supplied as a `TomAwsCredentialsSource`.
+- **No role credentials of its own.** The provider calls neither the instance
+  metadata service, the ECS endpoint nor STS; a role is supplied as a
+  `TomAwsCredentialsSource` — `tom_core_cloud_credentials`'
+  `TomAwsRoleCredentials`, `TomAwsAssumedRoleCredentials`,
+  `TomAwsWebIdentityCredentials` or a profile's (`TomAwsProfiles`) are such
+  sources. `fromConfiguration` reads static keys only.
 - **No version or staging-label pinning.** A reference always reads
   `AWSCURRENT`.
 

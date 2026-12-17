@@ -1,7 +1,10 @@
-/// Google Cloud KMS as a key-encryption key for Tom servers:
-/// `TomGcpKmsKeyEncryptionKey` wraps data keys with a Cloud KMS crypto key,
-/// authorized by the workload's service account (the metadata server) or a
-/// service-account key.
+/// Google Cloud for Tom servers: Secret Manager as a secrets provider —
+/// `TomGcpSecretManagerProvider`, references
+/// `secret:gcp:<secret>[/<version>][#<field>]`, writable — and Cloud KMS as a
+/// key-encryption key — `TomGcpKmsKeyEncryptionKey` wraps data keys with a
+/// crypto key. Both authorized by the workload's service account (the
+/// metadata server) or a service-account key.
 library;
 
 export 'src/gcp/gcp_kms_key.dart';
+export 'src/gcp/gcp_secret_manager_provider.dart';

@@ -7,13 +7,17 @@ provider library.
 
 | Document | Covers |
 | -------- | ------ |
-| [api/api_summary_index.md](api/api_summary_index.md) | The index of the four API summaries: every public type and constant by library, and alphabetically |
+| [api/api_summary_index.md](api/api_summary_index.md) | The index of the five API summaries: every public type and constant by library, and alphabetically |
+| [writing_secrets.md](writing_secrets.md) | Writing for synchronisation: what each writable provider does for a put, a delete and a listing, labels and the writer's label, what is checked before sending, the `secrets.write.*` keys, and how it is tested (fakes, LocalStack) |
 | [aws_secrets.md](aws_secrets.md) | `aws.dart`: The reference syntax for secret names and ARNs, the configuration keys and their environment fallbacks, the resilient HTTP client and its destination policy, credentials and roles, request signing, refresh and rotation, the KMS key-encryption key for field encryption (`TomAwsKmsKeyEncryptionKey`), the error keys, and running the emulator suite |
-| [api/api_summary_aws.md](api/api_summary_aws.md) | `aws.dart`: Every public type and member, with signatures |
+| [api/api_summary_aws.md](api/api_summary_aws.md) | `aws.dart`: Every public type and member, with signatures — Secrets Manager, Parameter Store (`TomAwsParameterStoreProvider`), KMS |
 | [azure_secrets.md](azure_secrets.md) | `azure.dart`: The reference syntax for secret names and versions, the configuration keys and their environment fallbacks, the resilient HTTP client and its destination policies, the three credentials and token caching, refresh and rotation, the Key Vault key-encryption key for field encryption (`TomAzureKeyVaultKeyEncryptionKey`), the error keys, and running the emulator suite |
 | [api/api_summary_azure.md](api/api_summary_azure.md) | `azure.dart`: Every public type, member and constant, with signatures |
+| [gcp_secret_manager.md](gcp_secret_manager.md) | `gcp.dart`: Google Cloud Secret Manager (`TomGcpSecretManagerProvider`): the reference syntax, registering, the configuration and the token sources, the permissions, the error keys, the fake-API test |
 | [gcp_kms.md](gcp_kms.md) | `gcp.dart`: Google Cloud KMS as a key-encryption key (`TomGcpKmsKeyEncryptionKey`): how it wraps with the data key id as associated data, the token sources (the metadata server, a key file), the settings, the error keys, the fake-KMS test |
 | [api/api_summary_gcp.md](api/api_summary_gcp.md) | `gcp.dart`: Every public type and member, with signatures |
+| [kubernetes_secrets.md](kubernetes_secrets.md) | `kubernetes.dart`: Kubernetes Secrets (`TomKubernetesSecretsProvider`): the reference syntax, through the API server (in-cluster) or from mounted files, the RBAC it needs, the error keys, the fake-API and mounted-volume tests |
+| [api/api_summary_kubernetes.md](api/api_summary_kubernetes.md) | `kubernetes.dart`: Every public type and member, with signatures |
 | [vault_secrets.md](vault_secrets.md) | `vault.dart`: The reference syntax for Vault paths, the configuration keys and their environment fallbacks, the resilient HTTP client and its destination policy, token and AppRole authentication, namespaces, refresh and rotation, the Transit key-encryption key for field encryption (`TomVaultTransitKeyEncryptionKey`), the error keys, and running the emulator suite |
 | [api/api_summary_vault.md](api/api_summary_vault.md) | `vault.dart`: Every public type and member, with signatures |
 

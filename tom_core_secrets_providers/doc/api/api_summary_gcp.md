@@ -1,6 +1,7 @@
 # Tom Core Secrets Providers GCP API Reference: tom_core_secrets_providers/gcp.dart
 
-Google Cloud KMS as a key-encryption key for Tom servers. One library,
+Google Cloud Secret Manager as a secrets provider (writable), and Google Cloud
+KMS as a key-encryption key, for Tom servers. One library,
 `package:tom_core_secrets_providers/gcp.dart`.
 
 For how it wraps, its credentials, settings and error keys, see
@@ -13,6 +14,7 @@ For how it wraps, its credentials, settings and error keys, see
 - [Overview](#overview)
 - [Class Hierarchy](#class-hierarchy)
 - [Classes](#classes)
+  - [TomGcpSecretManagerProvider](#tomgcpsecretmanagerprovider)
   - [TomGcpKmsKeyEncryptionKey](#tomgcpkmskeyencryptionkey)
 - [Typedefs](#typedefs)
 
@@ -23,6 +25,7 @@ Source: `lib/src/gcp/`.
 | File | Declares |
 | ---- | -------- |
 | `gcp/gcp_kms_key.dart` | `TomGcpTokenSource`, `TomGcpKmsKeyEncryptionKey` |
+| `gcp/gcp_secret_manager_provider.dart` | `TomGcpSecretManagerProvider` |
 
 `TomGcpKmsKeyEncryptionKey` is registered in `TomKeyEncryptionKeyKinds` as the
 key kind `gcp-kms`.
@@ -30,11 +33,49 @@ key kind `gcp-kms`.
 ## Class Hierarchy
 
 ```text
+TomWritableSecretsProvider  (tom_core_secrets)
+    └── TomGcpSecretManagerProvider  (implements)
+
 TomKeyEncryptionKey  (tom_core_secrets)
     └── TomGcpKmsKeyEncryptionKey
 ```
 
 ## Classes
+
+### TomGcpSecretManagerProvider
+
+A `TomSecretsProvider` over Google Cloud Secret Manager: references
+`secret:gcp:<secret>[/<version>][#<field>]` (`latest` unless a version is
+named). Guide: [gcp_secret_manager.md](../gcp_secret_manager.md).
+
+- **Implements:** `TomWritableSecretsProvider` (from `tom_core_secrets`)
+
+```dart
+TomGcpSecretManagerProvider({
+  required this.project,
+  required this.token,
+  Uri? endpoint,
+  this.name = 'gcp',
+  this.writer = 'tom',
+  http.Client? httpClient,
+})
+factory TomGcpSecretManagerProvider.fromConfiguration({
+  TomSecretsConfiguration? config,
+  Map<String, String>? environment,
+})
+```
+
+| Member | Signature | Description |
+| ------ | --------- | ----------- |
+| `configurationKey` · `defaultEndpoint` | static | `secrets.gcp`; `https://secretmanager.googleapis.com/`. |
+| `labelKey` · `labelValue` · `secretId` | `static final RegExp` | What Secret Manager takes. |
+| `project` · `token` · `endpoint` · `name` · `writer` | | The settings. |
+| `fetch` | `Future<TomSecretPayload> fetch(TomSecretReference reference)` | `versions/<v>:access`, the payload as UTF-8 text, the version's number; `secrets.gcp.binary_not_text` otherwise. |
+| `call` | `Future<Map<String, Object?>> call(String method, String resource, {Map<String, String> query, Map<String, Object?>? body, String? path, bool write = false})` | A Secret Manager request; failures keyed for a read or a write (`.denied` for 401/403). |
+| `putSecret` | `Future<TomSecretWritten> putSecret(String path, Object value, {Map<String, String> labels = const {}})` | The new current version (`addVersion`, after creating the secret or setting its labels); labels with the writer's. See [writing_secrets.md](../writing_secrets.md). |
+| `deleteSecret` | `Future<bool> deleteSecret(String path)` | Deletes it; whether there was one. |
+| `listSecrets` | `Future<List<TomSecretListing>> listSecrets({Map<String, String> labels = const {}, String prefix = ''})` | By labels and prefix, every page. |
+| `close` | `Future<void> close()` | Closes the HTTP client. |
 
 ### TomGcpKmsKeyEncryptionKey
 

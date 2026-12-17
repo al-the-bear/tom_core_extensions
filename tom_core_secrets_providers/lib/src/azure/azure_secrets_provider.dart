@@ -27,7 +27,7 @@ import 'package:tom_core_kernel/tom_core_kernel.dart';
 import 'package:tom_core_secrets/tom_core_secrets.dart';
 
 /// A [TomSecretsProvider] over Azure Key Vault.
-class TomAzureKeyVaultSecretsProvider implements TomSecretsProvider {
+class TomAzureKeyVaultSecretsProvider implements TomWritableSecretsProvider {
   /// The configuration key the provider's settings are read from.
   static const String configurationKey = 'secrets.azure';
 
@@ -38,6 +38,7 @@ class TomAzureKeyVaultSecretsProvider implements TomSecretsProvider {
     required this.credential,
     this.apiVersion = '7.4',
     this.name = 'azure',
+    this.writer = 'tom',
     http.Client? httpClient,
   }) : _http = httpClient ?? TomResilientClient(http.Client());
 
@@ -136,18 +137,128 @@ class TomAzureKeyVaultSecretsProvider implements TomSecretsProvider {
     );
   }
 
-  /// Calls the vault's REST API at [resource] and answers the decoded body.
-  /// Public so a test or a tool can set secrets through the same client.
+  /// Who this provider writes as: every secret it writes is tagged
+  /// [TomWritableSecretsProvider.writerLabel] with it.
+  @override
+  final String writer;
+
+  /// A secret name Key Vault takes.
+  static final RegExp secretName = RegExp(r'^[0-9a-zA-Z-]{1,127}$');
+
+  /// Sets [value] as the new current version of the secret [path], creating
+  /// it when there is none, its tags [labels] with the writer tag. A map of
+  /// fields is stored as JSON. Answers the new version.
+  @override
+  Future<TomSecretWritten> putSecret(
+    String path,
+    Object value, {
+    Map<String, String> labels = const {},
+  }) async {
+    if (!secretName.hasMatch(path)) {
+      throw TomSecretsException(
+        'secrets.write.invalid',
+        'A Key Vault secret name is 1 to 127 of letters, digits and -, not '
+            '"$path".',
+        parameters: {'provider': name, 'path': path},
+      );
+    }
+    final text = value is String
+        ? value
+        : value is Map<String, String>
+        ? jsonEncode(value)
+        : throw TomSecretsException(
+            'secrets.write.invalid',
+            'A secret value is a String or a Map<String, String>.',
+            parameters: {'provider': name, 'path': path},
+          );
+    final body = await call(
+      'PUT',
+      'secrets/$path',
+      body: {'value': text, 'tags': tomWriterLabels(labels, writer)},
+      path: path,
+      write: true,
+    );
+    final id = body['id'];
+    return TomSecretWritten(
+      path,
+      version: id is String ? id.substring(id.lastIndexOf('/') + 1) : null,
+    );
+  }
+
+  /// Deletes the secret [path]. Key Vault keeps a deleted secret
+  /// recoverable for its retention period (soft delete), and its name taken
+  /// until it is purged.
+  @override
+  Future<bool> deleteSecret(String path) async {
+    try {
+      await call('DELETE', 'secrets/$path', path: path, write: true);
+      return true;
+    } on TomSecretsException catch (e) {
+      if (e.key == 'secrets.write.not_found') return false;
+      rethrow;
+    }
+  }
+
+  /// The secrets whose tags hold every entry of [labels] and whose name
+  /// starts with [prefix]; every page (`nextLink`).
+  @override
+  Future<List<TomSecretListing>> listSecrets({
+    Map<String, String> labels = const {},
+    String prefix = '',
+  }) async {
+    final out = <TomSecretListing>[];
+    String? next = 'secrets';
+    while (next != null) {
+      final page = await call('GET', next, write: true);
+      for (final item in (page['value'] as List? ?? const [])) {
+        if (item is! Map) continue;
+        final id = '${item['id']}';
+        final secret = id.substring(id.lastIndexOf('/') + 1);
+        final tags = {
+          for (final e in ((item['tags'] as Map?) ?? const {}).entries)
+            '${e.key}': '${e.value}',
+        };
+        if (!secret.startsWith(prefix) || !tomLabelsMatch(tags, labels)) {
+          continue;
+        }
+        final attributes = item['attributes'];
+        final updated = attributes is Map ? attributes['updated'] : null;
+        out.add(
+          TomSecretListing(
+            path: secret,
+            labels: tags,
+            updated: updated is num
+                ? DateTime.fromMillisecondsSinceEpoch(
+                    updated.toInt() * 1000,
+                    isUtc: true,
+                  )
+                : null,
+          ),
+        );
+      }
+      final link = page['nextLink'];
+      next = link is String && link.isNotEmpty ? link : null;
+    }
+    return out;
+  }
+
+  /// Calls the vault's REST API at [resource] (relative to the vault, or an
+  /// absolute `nextLink`) and answers the decoded body. Public so a test or
+  /// a tool can set secrets through the same client. Failures are keyed for
+  /// a read, or with [write] for a write (`secrets.write.denied` for a 403).
   Future<Map<String, Object?>> call(
     String method,
     String resource, {
     Map<String, Object?>? body,
     String? path,
+    bool write = false,
   }) async {
+    final operation = write ? 'write' : 'fetch';
     for (var attempt = 0; ; attempt++) {
-      final uri = vaultUri
-          .resolve(resource)
-          .replace(queryParameters: {'api-version': apiVersion});
+      final target = vaultUri.resolve(resource);
+      final uri = target.replace(
+        queryParameters: {...target.queryParameters, 'api-version': apiVersion},
+      );
       final String token;
       try {
         token = await credential.token(_http);
@@ -171,7 +282,7 @@ class TomAzureKeyVaultSecretsProvider implements TomSecretsProvider {
         response = await http.Response.fromStream(await _http.send(request));
       } on Object catch (e) {
         throw TomSecretsException(
-          'secrets.fetch.failed',
+          'secrets.$operation.failed',
           'Key Vault at $vaultUri could not be reached: $e',
           parameters: {'provider': name, 'path': ?path},
           rootException: e,
@@ -183,16 +294,18 @@ class TomAzureKeyVaultSecretsProvider implements TomSecretsProvider {
       }
       if (response.statusCode == 404) {
         throw TomSecretsException(
-          'secrets.fetch.not_found',
+          'secrets.$operation.not_found',
           'Key Vault holds no secret ${path ?? resource}.',
           parameters: {'provider': name, 'path': ?path},
         );
       }
       if (response.statusCode >= 300) {
         throw TomSecretsException(
-          'secrets.fetch.failed',
+          write && (response.statusCode == 403 || response.statusCode == 401)
+              ? 'secrets.write.denied'
+              : 'secrets.$operation.failed',
           'Key Vault answered ${path ?? resource} with '
-              '${response.statusCode}.',
+          '${response.statusCode}.',
           parameters: {
             'provider': name,
             'path': ?path,

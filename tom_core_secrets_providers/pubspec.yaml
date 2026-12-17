@@ -1,12 +1,9 @@
 name: tom_core_secrets_providers
 description: >-
-  Secret stores as secrets providers for Tom servers — configuration values
-  written as secret:<provider>:<path>#<field> references, resolved at start
-  and refreshed on rotation. One library per provider: AWS Secrets Manager
-  (aws.dart), Azure Key Vault (azure.dart), HashiCorp Vault (vault.dart), and
-  Google Cloud KMS as a key-encryption key (gcp.dart). Each implements
-  tom_core_secrets, without the server.
-version: 1.2.0
+  Secret stores as Tom secrets providers, read and written: AWS Secrets
+  Manager and Parameter Store, Azure Key Vault, GCP Secret Manager and KMS,
+  Kubernetes Secrets, HashiCorp Vault.
+version: 1.3.0
 
 repository: https://github.com/al-the-bear/tom_core_extensions
 homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_secrets_providers

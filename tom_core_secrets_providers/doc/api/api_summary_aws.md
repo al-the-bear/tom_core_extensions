@@ -1,7 +1,8 @@
 # Tom Core Secrets Providers AWS API Reference: tom_core_secrets_providers/aws.dart
 
-AWS Secrets Manager as a secrets provider for Tom servers, and AWS KMS as a
-key-encryption key for field encryption: the provider and the KMS key. One
+AWS Secrets Manager and Systems Manager Parameter Store as secrets providers
+for Tom servers — both writable — and AWS KMS as a key-encryption key for field
+encryption. One
 library, `package:tom_core_secrets_providers/aws.dart`.
 
 For the reference syntax, configuration, credentials, signing, the KMS key's
@@ -20,6 +21,7 @@ for `TomAwsCredentials`, `TomAwsCredentialsSource` and `TomAwsV4Signer`,
 - [Class Hierarchy](#class-hierarchy)
 - [Classes](#classes)
   - [TomAwsSecretsProvider](#tomawssecretsprovider)
+  - [TomAwsParameterStoreProvider](#tomawsparameterstoreprovider)
   - [TomAwsKmsKeyEncryptionKey](#tomawskmskeyencryptionkey)
 
 ## Overview
@@ -29,6 +31,8 @@ Source: `lib/src/aws/`.
 | File | Declares |
 | ---- | -------- |
 | `aws/aws_secrets_provider.dart` | `TomAwsSecretsProvider` |
+| `aws/aws_parameter_store_provider.dart` | `TomAwsParameterStoreProvider` |
+| `aws/aws_json_api.dart` | the JSON 1.1 call both providers share (internal, not exported) |
 | `aws/aws_kms_key.dart` | `TomAwsKmsKeyEncryptionKey` |
 
 The provider is registered with `TomSecrets.register` and answers every
@@ -42,8 +46,9 @@ credentials.
 ## Class Hierarchy
 
 ```text
-TomSecretsProvider  (tom_core_secrets)
-    └── TomAwsSecretsProvider  (implements)
+TomWritableSecretsProvider  (tom_core_secrets)
+    ├── TomAwsSecretsProvider  (implements)
+    └── TomAwsParameterStoreProvider  (implements)
 
 TomKeyEncryptionKey  (tom_core_secrets)
     └── TomAwsKmsKeyEncryptionKey  (implements)
@@ -55,7 +60,7 @@ TomKeyEncryptionKey  (tom_core_secrets)
 
 A `TomSecretsProvider` over AWS Secrets Manager.
 
-- **Implements:** `TomSecretsProvider` (from `tom_core_secrets`)
+- **Implements:** `TomWritableSecretsProvider` (from `tom_core_secrets`)
 
 #### Constructors
 
@@ -65,6 +70,8 @@ TomAwsSecretsProvider({
   required this.credentials,
   Uri? endpoint,
   this.name = 'aws',
+  this.writer = 'tom',
+  this.recoveryWindowDays,
   http.Client? httpClient,
   DateTime Function()? clock,
 })
@@ -103,13 +110,63 @@ factory TomAwsSecretsProvider.fromConfiguration({
 | `credentials` | `TomAwsCredentialsSource` | Where each request's credentials come from. |
 | `endpoint` | `Uri` | The Secrets Manager endpoint. |
 | `name` | `String` | The provider name references use; `aws` by default. |
+| `writer` | `String` | Who it writes as (the `tom-writer` tag). |
+| `recoveryWindowDays` | `int?` | How long a deleted secret stays recoverable; `null` deletes at once. |
 
 #### Methods
 
 | Method | Signature | Description |
 | ------ | --------- | ----------- |
 | `fetch` | `Future<TomSecretPayload> fetch(TomSecretReference reference)` | The whole secret at the reference's path (`path` below); `GetSecretValue` for the secret id `path`: the `SecretString`, else the `SecretBinary` decoded as UTF-8, with the `VersionId` as the payload version. Throws `secrets.aws.binary_not_text` for a binary that is not text, `secrets.fetch.failed` for an answer with neither. |
-| `call` | `Future<Map<String, Object?>> call(String action, Map<String, Object?> request, {String? path})` | Calls the Secrets Manager action `action` with `request`, signed with SigV4, and answers the decoded body. `path` names the secret in a failure. Throws `secrets.fetch.not_found` for a `ResourceNotFoundException`, `secrets.fetch.failed` for an unreachable endpoint or any other status `>= 300`, carrying AWS's error type and message. Public so a test or a tool administers secrets through the same signed client. |
+| `call` | `Future<Map<String, Object?>> call(String action, Map<String, Object?> request, {String? path, bool write = false})` | Calls the Secrets Manager action `action` with `request`, signed with SigV4, and answers the decoded body. `path` names the secret in a failure. Throws `secrets.fetch.not_found` for a `ResourceNotFoundException`, `secrets.fetch.failed` for an unreachable endpoint or any other status `>= 300`, carrying AWS's error type and message; with `write`, `secrets.write.not_found`, `.denied` (`AccessDeniedException`, 403) and `.failed`. Public so a test or a tool administers secrets through the same signed client. |
+| `putSecret` | `Future<TomSecretWritten> putSecret(String path, Object value, {Map<String, String> labels = const {}})` | The new current version (`PutSecretValue`, or `CreateSecret` with tags; tags kept in step); labels with the writer's. See [writing_secrets.md](../writing_secrets.md). |
+| `deleteSecret` | `Future<bool> deleteSecret(String path)` | Deletes it; whether there was one. |
+| `listSecrets` | `Future<List<TomSecretListing>> listSecrets({Map<String, String> labels = const {}, String prefix = ''})` | By labels and prefix, every page. |
+
+| `close` | `Future<void> close()` | Closes the HTTP client. |
+
+### TomAwsParameterStoreProvider
+
+A `TomSecretsProvider` over Systems Manager Parameter Store: references
+`secret:ssm:<parameter name>[#<field>]`, read with decryption; written as
+`SecureString`.
+
+- **Implements:** `TomWritableSecretsProvider` (from `tom_core_secrets`)
+
+```dart
+TomAwsParameterStoreProvider({
+  required this.region,
+  required this.credentials,
+  Uri? endpoint,
+  this.name = 'ssm',
+  this.writer = 'tom',
+  this.kmsKeyId,
+  http.Client? httpClient,
+  DateTime Function()? clock,
+})
+factory TomAwsParameterStoreProvider.fromConfiguration({
+  TomSecretsConfiguration? config,
+  Map<String, String>? environment,
+})
+```
+
+`endpoint` defaults to `https://ssm.<region>.amazonaws.com/`.
+`fromConfiguration` reads `secrets.ssm` (`region`, `accessKeyId`,
+`secretAccessKey`, `sessionToken`, `endpoint`), falling back to `AWS_REGION` /
+`AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
+`AWS_SESSION_TOKEN`, `AWS_ENDPOINT_URL_SSM`; throws
+`secrets.ssm.config.missing_region` or `.missing_credentials`.
+
+| Member | Signature | Description |
+| ------ | --------- | ----------- |
+| `configurationKey` | `static const String` | `secrets.ssm`. |
+| `region` · `credentials` · `endpoint` · `name` · `writer` | | As for `TomAwsSecretsProvider`. |
+| `kmsKeyId` | `String?` | The KMS key a written `SecureString` is encrypted with; `null`: `aws/ssm`. |
+| `fetch` | `Future<TomSecretPayload> fetch(TomSecretReference reference)` | `GetParameter` with decryption; the version is the parameter's version number. |
+| `call` | `Future<Map<String, Object?>> call(String action, Map<String, Object?> request, {String? path, bool write = false})` | The `AmazonSSM.<action>` call, keyed as `TomAwsSecretsProvider.call`. |
+| `putSecret` | `Future<TomSecretWritten> putSecret(String path, Object value, {Map<String, String> labels = const {}})` | The new current version (`PutParameter` as `SecureString`; tags kept in step); labels with the writer's. See [writing_secrets.md](../writing_secrets.md). |
+| `deleteSecret` | `Future<bool> deleteSecret(String path)` | Deletes it; whether there was one. |
+| `listSecrets` | `Future<List<TomSecretListing>> listSecrets({Map<String, String> labels = const {}, String prefix = ''})` | By labels and prefix, every page. |
 | `close` | `Future<void> close()` | Closes the HTTP client. |
 
 ### TomAwsKmsKeyEncryptionKey
