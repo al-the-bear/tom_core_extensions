@@ -5,6 +5,10 @@
 # `dart test --tags nats`, removes it. A run in which every test skipped (the
 # server never answered) is a failure, not a pass.
 set -euo pipefail
+# The Docker check: the CLI not found, or its daemon not answering, said as such
+# (and a docker off PATH, e.g. under a Dock-launched editor, found and used).
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../basics/tom_test_support/tool/docker_check.sh"
+tom_docker_check || exit 1
 cd "$(dirname "$0")/.."
 NAME=tom-core-message-bus-nats-test
 PORT="${NATS_TEST_PORT:-14222}"

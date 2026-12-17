@@ -9,6 +9,10 @@
 # answers "Unable to find active vault". The image is built for x86-64 and starts in about
 # a minute under emulation on Apple silicon.
 set -euo pipefail
+# The Docker check: the CLI not found, or its daemon not answering, said as such
+# (and a docker off PATH, e.g. under a Dock-launched editor, found and used).
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../basics/tom_test_support/tool/docker_check.sh"
+tom_docker_check || exit 1
 cd "$(dirname "$0")/.."
 NAME=tom-core-secrets-azure-test
 PORT="${AZURE_TEST_PORT:-18443}"

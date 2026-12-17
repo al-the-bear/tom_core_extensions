@@ -6,6 +6,10 @@
 # reports itself up, runs `dart test --tags azure`, removes it. A run in which
 # every test skipped (the emulator never came up) is a failure, not a pass.
 set -euo pipefail
+# The Docker check: the CLI not found, or its daemon not answering, said as such
+# (and a docker off PATH, e.g. under a Dock-launched editor, found and used).
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../basics/tom_test_support/tool/docker_check.sh"
+tom_docker_check || exit 1
 cd "$(dirname "$0")/.."
 export AZURE_SB_AMQP_PORT="${AZURE_SB_AMQP_PORT:-15672}"
 export AZURE_SB_HTTP_PORT="${AZURE_SB_HTTP_PORT:-15300}"
