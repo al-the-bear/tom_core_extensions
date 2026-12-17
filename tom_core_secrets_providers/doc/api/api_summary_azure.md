@@ -18,10 +18,6 @@ for the framework side (`TomSecrets`, `TomSecretsProvider`, `TomSecretPayload`,
 - [Overview](#overview)
 - [Class Hierarchy](#class-hierarchy)
 - [Classes](#classes)
-  - [TomAzureCredential](#tomazurecredential)
-  - [TomAzureClientSecretCredential](#tomazureclientsecretcredential)
-  - [TomAzureManagedIdentityCredential](#tomazuremanagedidentitycredential)
-  - [TomAzureStaticTokenCredential](#tomazurestatictokencredential)
   - [TomAzureKeyVaultSecretsProvider](#tomazurekeyvaultsecretsprovider)
   - [TomAzureKeyVaultKeyEncryptionKey](#tomazurekeyvaultkeyencryptionkey)
 - [Global Functions and Constants](#global-functions-and-constants)
@@ -33,7 +29,7 @@ Source: `lib/src/azure/`.
 | File | Declares |
 | ---- | -------- |
 | `azure/azure_key_vault_key.dart` | `TomAzureKeyVaultKeyEncryptionKey` |
-| `azure/azure_secrets_provider.dart` | `tomAzureKeyVaultScope`, `tomAzureKeyVaultResource`, `TomAzureCredential`, `TomAzureClientSecretCredential`, `TomAzureManagedIdentityCredential`, `TomAzureStaticTokenCredential`, `TomAzureKeyVaultSecretsProvider` |
+| `azure/azure_secrets_provider.dart` | `TomAzureKeyVaultSecretsProvider` |
 
 The provider is registered with `TomSecrets.register` and answers every
 reference `secret:azure:<name>[/<version>][#<field>]`.
@@ -41,22 +37,18 @@ reference `secret:azure:<name>[/<version>][#<field>]`.
 the key kind `azure-keyvault` and reaches the vault through the provider's
 `call`.
 
-The service-principal and managed-identity credentials share a private caching
-base: a fetched token is kept until five minutes before it expires (half its
-lifetime when that is ten minutes or less), and `invalidate` drops it. Each
-implements `fetchToken`, which fetches without the cache; `token` and
-`invalidate` (see [TomAzureCredential](#tomazurecredential)) come from that
-base — `token` answers the cached token while it is fresh and calls
-`fetchToken` otherwise, wrapping any failure in `secrets.azure.token_failed`.
+The bearer token comes from a `TomAzureCredential` of
+`tom_core_cloud_credentials` — `TomAzureClientSecretCredential`,
+`TomAzureManagedIdentityCredential`, `TomAzureStaticTokenCredential`, with
+`tomAzureKeyVaultScope` and `tomAzureKeyVaultResource` — which `azure.dart`
+re-exports, so a server names them through this library. They are documented
+in that package's API summary (`api_summary_cloud_credentials.md`). A token
+that cannot be obtained (`cloud_credentials.azure.token_failed`) reaches the
+caller as `secrets.azure.token_failed`.
 
 ## Class Hierarchy
 
 ```text
-TomAzureCredential  (abstract)
-    ├── TomAzureClientSecretCredential     (through the private caching base)
-    ├── TomAzureManagedIdentityCredential  (through the private caching base)
-    └── TomAzureStaticTokenCredential      (implements)
-
 TomSecretsProvider  (tom_core_secrets)
     └── TomAzureKeyVaultSecretsProvider  (implements)
 
@@ -66,110 +58,7 @@ TomKeyEncryptionKey  (tom_core_secrets)
 
 ## Classes
 
-### TomAzureCredential
-
-Obtains the bearer token Key Vault requests carry.
-
-```dart
-abstract class TomAzureCredential {
-  Future<String> token(http.Client client);
-  void invalidate();
-}
-```
-
-#### Methods
-
-| Method | Signature | Description |
-| ------ | --------- | ----------- |
-| `token` | `Future<String> token(http.Client client)` | A token valid for Key Vault, from cache while it is fresh; `client` is the provider's, for the token request. |
-| `invalidate` | `void invalidate()` | Drops a cached token, so the next `token` fetches a new one — called after Key Vault answered `401`. |
-
-### TomAzureClientSecretCredential
-
-A service principal: a client id and client secret in a tenant, exchanged for a
-token with the client-credentials grant at
-`<authorityHost><tenantId>/oauth2/v2.0/token`, scope `tomAzureKeyVaultScope`.
-
-- **Implements:** `TomAzureCredential`
-
-#### Constructors
-
-```dart
-TomAzureClientSecretCredential({
-  required this.tenantId,
-  required this.clientId,
-  required this.clientSecret,
-  Uri? authorityHost,
-  DateTime Function()? clock,
-})
-```
-
-`authorityHost` defaults to `https://login.microsoftonline.com/`; `clock` to
-`DateTime.now`, for the cache.
-
-#### Properties
-
-| Property | Type | Description |
-| -------- | ---- | ----------- |
-| `tenantId` | `String` | The directory (tenant) id. |
-| `clientId` | `String` | The application (client) id. |
-| `clientSecret` | `String` | The client secret. |
-| `authorityHost` | `Uri` | Where tokens are requested — Entra ID's public cloud, or a sovereign cloud's host. |
-
-#### Methods
-
-| Method | Signature | Description |
-| ------ | --------- | ----------- |
-| `fetchToken` | `Future<(String, Duration)> fetchToken(http.Client client)` | Requests a token and answers it with its lifetime, from `expires_in` or `expires_on`, thirty minutes when the answer carries neither. |
-
-### TomAzureManagedIdentityCredential
-
-The managed identity of the host the server runs on. With an identity header —
-App Service, Functions, Container Apps — it asks `endpoint` with
-`api-version=2019-08-01` and `X-IDENTITY-HEADER`; without one it asks the
-instance metadata endpoint with `api-version=2018-02-01` and `Metadata: true`.
-The resource is `tomAzureKeyVaultResource`.
-
-- **Implements:** `TomAzureCredential`
-
-#### Constructors
-
-```dart
-TomAzureManagedIdentityCredential({
-  this.clientId,
-  Uri? endpoint,
-  String? identityHeader,
-  Map<String, String> environment = const {},
-  DateTime Function()? clock,
-})
-```
-
-`identityHeader` defaults to `environment['IDENTITY_HEADER']`; `endpoint` to
-`environment['IDENTITY_ENDPOINT']` when that is set, else
-`http://169.254.169.254/metadata/identity/oauth2/token`.
-
-#### Properties
-
-| Property | Type | Description |
-| -------- | ---- | ----------- |
-| `clientId` | `String?` | The user-assigned identity's client id, or `null` for the system-assigned one. |
-| `endpoint` | `Uri` | Where tokens are requested. |
-| `identityHeader` | `String?` | The App Service identity header, or `null` on a VM. |
-
-#### Methods
-
-| Method | Signature | Description |
-| ------ | --------- | ----------- |
-| `fetchToken` | `Future<(String, Duration)> fetchToken(http.Client client)` | Requests a token from the identity endpoint and answers it with its lifetime. |
-
-### TomAzureStaticTokenCredential
-
-A token obtained elsewhere — a developer's `az account get-access-token`, or a
-test.
-
-- **Implements:** `TomAzureCredential`
-
-#### Constructors
+### Constructors
 
 ```dart
 TomAzureStaticTokenCredential(this.value)
@@ -311,12 +200,5 @@ Both throw `secrets.kek.failed` when the vault cannot be reached or refuses.
 
 ## Global Functions and Constants
 
-```dart
-const String tomAzureKeyVaultScope = 'https://vault.azure.net/.default';
-const String tomAzureKeyVaultResource = 'https://vault.azure.net';
-```
-
-| Name | Signature | Description |
-| ---- | --------- | ----------- |
-| `tomAzureKeyVaultScope` | `const String tomAzureKeyVaultScope` | The scope a Key Vault token is requested for with the client-credentials grant. |
-| `tomAzureKeyVaultResource` | `const String tomAzureKeyVaultResource` | The resource a managed-identity token is requested for. |
+None. `tomAzureKeyVaultScope` and `tomAzureKeyVaultResource` are
+`tom_core_cloud_credentials`', re-exported.

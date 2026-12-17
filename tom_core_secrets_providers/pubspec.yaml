@@ -6,7 +6,7 @@ description: >-
   (aws.dart), Azure Key Vault (azure.dart), HashiCorp Vault (vault.dart), and
   Google Cloud KMS as a key-encryption key (gcp.dart). Each implements
   tom_core_secrets, without the server.
-version: 1.1.0
+version: 1.2.0
 
 repository: https://github.com/al-the-bear/tom_core_extensions
 homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_secrets_providers
@@ -21,7 +21,8 @@ dependencies:
   tom_core_kernel:
     path: ../../core/tom_core_kernel
   # AWS Signature Version 4 and the credential sources (aws.dart), the
-  # metadata server's token (gcp.dart).
+  # Entra ID credentials (azure.dart, re-exported), the metadata server's
+  # token (gcp.dart).
   tom_core_cloud_credentials:
     path: ../../core/tom_core_cloud_credentials
   # The provider interface every library implements (TomSecretsProvider), the

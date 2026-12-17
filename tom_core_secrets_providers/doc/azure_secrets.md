@@ -159,7 +159,12 @@ refresh after the start runs under the configured policies. A client passed as
 
 ## Credentials
 
-A `TomAzureCredential` answers a token for Key Vault and can drop it.
+A `TomAzureCredential` answers a token for Key Vault and can drop it. The
+credentials are `tom_core_cloud_credentials`' (its Azure credentials, for any
+Azure API: `scope` and `resource` default to Key Vault's); `azure.dart`
+re-exports them, so a server names them through this library. Their own
+failure, `cloud_credentials.azure.token_failed`, reaches the provider's caller
+as `secrets.azure.token_failed`.
 
 ### A service principal
 

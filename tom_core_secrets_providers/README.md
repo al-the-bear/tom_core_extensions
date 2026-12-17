@@ -1,6 +1,6 @@
 # tom_core_secrets_providers
 
-Published on pub.dev as [`tom_core_secrets_providers` 1.1.0](https://pub.dev/packages/tom_core_secrets_providers).
+Published on pub.dev as [`tom_core_secrets_providers` 1.2.0](https://pub.dev/packages/tom_core_secrets_providers).
 
 > **Attribution.** The Tom Framework is developed by Peter Nicolai Alexis Kyaw.
 > These packages are BSD-3-Clause licensed and published on pub.dev.
@@ -34,7 +34,7 @@ Add it from pub.dev:
 ```yaml
 dependencies:
   tom_core_server: ^1.13.0
-  tom_core_secrets_providers: ^1.1.0
+  tom_core_secrets_providers: ^1.2.0
 ```
 
 Dart SDK `^3.10.0`. A server imports the library of the provider it registers;
@@ -207,7 +207,7 @@ no Azure SDK in between.
 | Type | What it does |
 | ---- | ------------ |
 | `TomAzureKeyVaultSecretsProvider` | The `TomSecretsProvider` over Key Vault: `fetch` reads `secrets/<name>[/<version>]`, answers the value with the version taken from the secret's id, and retries once with a fresh token after a `401`. `fromConfiguration` builds one from `secrets.azure`, falling back to the variables Azure's SDKs read. |
-| `TomAzureCredential` | Where the bearer token comes from — `token` and `invalidate`. |
+| `TomAzureCredential` | Where the bearer token comes from — `token` and `invalidate`. The credential types are `tom_core_cloud_credentials`', re-exported by `azure.dart`. |
 | `TomAzureClientSecretCredential` | A service principal: tenant id, client id and client secret exchanged at Entra ID's token endpoint. |
 | `TomAzureManagedIdentityCredential` | The host's managed identity: the App Service / Container Apps identity endpoint when `IDENTITY_ENDPOINT` and `IDENTITY_HEADER` are set, the instance metadata endpoint otherwise; system-assigned, or user-assigned by client id. |
 | `TomAzureStaticTokenCredential` | A token obtained elsewhere — `az account get-access-token`, or a test. |
@@ -516,7 +516,7 @@ the field-encryption side in
 
 ## Status
 
-Version **1.1.0**. `dart test` runs the unit suites, which drive each cloud
+Version **1.2.0**. `dart test` runs the unit suites, which drive each cloud
 provider against `MockClient` stand-ins, and the three examples. The tests tagged
 `emulator` run against each provider's emulator and skip themselves when it does
 not answer; `tool/run_aws_emulator_tests.sh`, `tool/run_azure_emulator_tests.sh`

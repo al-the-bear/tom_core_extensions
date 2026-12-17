@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0
+
+- **The Azure credentials moved to `tom_core_cloud_credentials`** (1.4.0):
+  `TomAzureCredential`, `TomAzureClientSecretCredential`,
+  `TomAzureManagedIdentityCredential`, `TomAzureStaticTokenCredential`,
+  `tomAzureKeyVaultScope` and `tomAzureKeyVaultResource` are that package's,
+  re-exported by `azure.dart` unchanged in name. A token that cannot be
+  obtained is still `secrets.azure.token_failed` to the provider's caller
+  (the credential itself raises `cloud_credentials.azure.token_failed`).
+
 ## 1.1.0
 
 - **Google Cloud KMS as a key-encryption key** (`gcp.dart`):

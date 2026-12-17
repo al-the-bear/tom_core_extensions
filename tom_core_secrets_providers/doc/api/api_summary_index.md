@@ -20,7 +20,7 @@ omitted.
 | Module Reference | Module Guide | Description |
 | ---------------- | ------------ | ----------- |
 | [AWS](api_summary_aws.md) | [Guide](../aws_secrets.md) | AWS Secrets Manager as a secrets provider, and AWS KMS as a key-encryption key. |
-| [Azure](api_summary_azure.md) | [Guide](../azure_secrets.md) | Azure Key Vault as a secrets provider, its credentials, and a Key Vault key as a key-encryption key. |
+| [Azure](api_summary_azure.md) | [Guide](../azure_secrets.md) | Azure Key Vault as a secrets provider (its credentials re-exported from `tom_core_cloud_credentials`), and a Key Vault key as a key-encryption key. |
 | [GCP](api_summary_gcp.md) | [Guide](../gcp_kms.md) | Google Cloud KMS as a key-encryption key. |
 | [Vault](api_summary_vault.md) | [Guide](../vault_secrets.md) | HashiCorp Vault as a secrets provider, its auth methods, and a Transit key as a key-encryption key. |
 
@@ -39,10 +39,6 @@ omitted.
 
 | Class | Description | Link |
 | ----- | ----------- | ---- |
-| `TomAzureCredential` | Obtains the bearer token Key Vault requests carry. | [→](api_summary_azure.md#tomazurecredential) |
-| `TomAzureClientSecretCredential` | A service principal: client id and secret in a tenant, exchanged for a token. | [→](api_summary_azure.md#tomazureclientsecretcredential) |
-| `TomAzureManagedIdentityCredential` | The managed identity of the host the server runs on. | [→](api_summary_azure.md#tomazuremanagedidentitycredential) |
-| `TomAzureStaticTokenCredential` | A token obtained elsewhere. | [→](api_summary_azure.md#tomazurestatictokencredential) |
 | `TomAzureKeyVaultSecretsProvider` | A `TomSecretsProvider` over the Azure Key Vault REST API. | [→](api_summary_azure.md#tomazurekeyvaultsecretsprovider) |
 | `TomAzureKeyVaultKeyEncryptionKey` | A key-encryption key whose key never leaves Key Vault. | [→](api_summary_azure.md#tomazurekeyvaultkeyencryptionkey) |
 
@@ -50,8 +46,6 @@ omitted.
 
 | Variable | Type | Description | Link |
 | -------- | ---- | ----------- | ---- |
-| `tomAzureKeyVaultScope` | `String` | The scope a Key Vault token is requested for with the client-credentials grant. | [→](api_summary_azure.md#global-functions-and-constants) |
-| `tomAzureKeyVaultResource` | `String` | The resource a managed-identity token is requested for. | [→](api_summary_azure.md#global-functions-and-constants) |
 
 ## GCP Module
 
@@ -85,12 +79,8 @@ omitted.
 | ----- | ------ |
 | `TomAwsKmsKeyEncryptionKey` | AWS |
 | `TomAwsSecretsProvider` | AWS |
-| `TomAzureClientSecretCredential` | Azure |
-| `TomAzureCredential` | Azure |
 | `TomAzureKeyVaultKeyEncryptionKey` | Azure |
 | `TomAzureKeyVaultSecretsProvider` | Azure |
-| `TomAzureManagedIdentityCredential` | Azure |
-| `TomAzureStaticTokenCredential` | Azure |
 | `TomGcpKmsKeyEncryptionKey` | GCP |
 | `TomVaultAppRoleAuth` | Vault |
 | `TomVaultAuth` | Vault |
@@ -102,5 +92,3 @@ omitted.
 
 | Variable | Module |
 | -------- | ------ |
-| `tomAzureKeyVaultResource` | Azure |
-| `tomAzureKeyVaultScope` | Azure |

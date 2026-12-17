@@ -158,60 +158,25 @@ void main() {
   });
 
   group('credentials', () {
-    test('a token is reused until shortly before it expires', () async {
-      var now = DateTime.utc(2026);
-      var fetched = 0;
-      final credential = TomAzureClientSecretCredential(
-        tenantId: 't',
-        clientId: 'c',
-        clientSecret: 's',
-        clock: () => now,
-      );
-      final client = MockClient((_) async {
-        fetched++;
-        return _json({'access_token': 'tok-$fetched', 'expires_in': 3600});
-      });
-      expect(await credential.token(client), 'tok-1');
-      now = now.add(const Duration(minutes: 50));
-      expect(await credential.token(client), 'tok-1');
-      now = now.add(const Duration(minutes: 6));
-      expect(await credential.token(client), 'tok-2');
-    });
-
-    test('a managed identity asks the instance metadata endpoint, or App '
-        "Service's", () async {
-      late http.Request seen;
-      final client = MockClient((request) async {
-        seen = request;
-        return _json({'access_token': 'mi', 'expires_on': '9999999999'});
-      });
-      await TomAzureManagedIdentityCredential(clientId: 'uai').token(client);
-      expect(seen.url.host, '169.254.169.254');
-      expect(seen.headers['metadata'], 'true');
-      expect(seen.url.queryParameters['resource'], tomAzureKeyVaultResource);
-      expect(seen.url.queryParameters['client_id'], 'uai');
-      await TomAzureManagedIdentityCredential(
-        environment: {
-          'IDENTITY_ENDPOINT': 'http://localhost:42356/msi/token',
-          'IDENTITY_HEADER': 'h',
-        },
-      ).token(client);
-      expect(seen.url.port, 42356);
-      expect(seen.headers['x-identity-header'], 'h');
-      expect(seen.url.queryParameters['api-version'], '2019-08-01');
-    });
-
+    // The credentials themselves are tom_core_cloud_credentials' (its
+    // azure_credentials_test.dart); here only how the provider reports them.
     test('a refused or unreachable token endpoint is token_failed', () async {
-      final refused = MockClient((_) async => _json({}, 400));
-      await expectLater(
-        TomAzureManagedIdentityCredential().token(refused),
-        _refused('secrets.azure.token_failed'),
-      );
-      final down = MockClient((_) async => throw const FormatException('x'));
-      await expectLater(
-        TomAzureManagedIdentityCredential().token(down),
-        _refused('secrets.azure.token_failed'),
-      );
+      // The credential's own failure (cloud_credentials.azure.token_failed)
+      // reaches the caller as the provider's key.
+      for (final client in [
+        MockClient((_) async => _json({}, 400)),
+        MockClient((_) async => throw const FormatException('x')),
+      ]) {
+        final provider = TomAzureKeyVaultSecretsProvider(
+          vaultUri: Uri.parse('https://v.vault.azure.net/'),
+          credential: TomAzureManagedIdentityCredential(),
+          httpClient: client,
+        );
+        await expectLater(
+          provider.fetch(const TomSecretReference('azure', 'db')),
+          _refused('secrets.azure.token_failed'),
+        );
+      }
     });
   });
 }

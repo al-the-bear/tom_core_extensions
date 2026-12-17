@@ -6,5 +6,14 @@
 /// is read from Key Vault when the boot calls `TomSecrets.load`.
 library;
 
+export 'package:tom_core_cloud_credentials/tom_core_cloud_credentials.dart'
+    show
+        TomAzureClientSecretCredential,
+        TomAzureCredential,
+        TomAzureManagedIdentityCredential,
+        TomAzureStaticTokenCredential,
+        tomAzureKeyVaultResource,
+        tomAzureKeyVaultScope;
+
 export 'src/azure/azure_secrets_provider.dart';
 export 'src/azure/azure_key_vault_key.dart';
