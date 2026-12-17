@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_core_relay
+
+project_id: TCRELAY
+natures: [tom-framework]
+
+tom_reflection_generator:
+  generate_for:
+    # The test reflection root: the relay's service, its implementation and
+    # its configuration class with the server surface they reach. Emits
+    # test/reflection_root.reflection.dart, whose initializeReflection() the
+    # server suites call first.
+    - test/reflection_root.dart
+    # The example's root. Emits example/example_reflection.reflection.dart.
+    - example/example_reflection.dart
+  # The package's reflection segment: the annotated relay service, its
+  # implementation and the configuration class, which a program's own
+  # reflection root links against once it imports the package.
+  reflection_segment: true

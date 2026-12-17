@@ -1,0 +1,4 @@
+# The server suites start a relay in the test's process on a free loopback
+# port; the framework's registries (beans, rate limits, authenticators) are
+# per process, so suite files run one at a time.
+concurrency: 1
