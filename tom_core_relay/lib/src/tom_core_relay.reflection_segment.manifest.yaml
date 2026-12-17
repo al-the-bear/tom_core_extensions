@@ -6,7 +6,7 @@ package: 'tom_core_relay'
 segment: 'lib/src/tom_core_relay.reflection_segment.dart'
 generatorVersion: '2.1.1'
 runtimeVersion: '1.2.1'
-sourcesHash: '9a183d288622bbdd2b9b2dfe4fad660a9ce0e6d4c2ada7743c3ebe1f9f705401'
+sourcesHash: 'f157327dce3a0ccae135924d5c02c7b8eae689dad2d163d64cfcd5879802ad96'
 foreignDeclarationsHash: '6d88f3da59928e91f82b19b23519d6d3e44f13d5147af64102760f9be6c63c17'
 foreignDeclarations:
   'constant dart:core#override': 'e0dee0a13fbfc247471ded0bdbc68388b1fe429f70be5bfc9ae9469dad8fcb52'
