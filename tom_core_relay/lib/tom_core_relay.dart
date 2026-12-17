@@ -5,10 +5,33 @@
 /// WebSocket rendezvous (pairing under a nameplate and ticket, links under a
 /// link id), the store-and-forward mailbox with the recipient's proof, and
 /// the reverse tunnel of servers behind NAT. Start one with
-/// `TomRelayApp.start`; the clients are `package:tom_core_relay/client.dart`.
+/// `TomRelayApp.start`; the clients are package `tom_core_relay_client`.
 library;
 
-export 'src/recipient_proof.dart';
+// What the server shares with its clients — the recipient proof interface,
+// the built-in proof and the tunnel's wire format — is the client package's;
+// re-exported so a server names it through this barrel.
+// not-exported: client.dart — the deprecated re-export of
+// tom_core_relay_client, a library of its own.
+export 'package:tom_core_relay_client/tom_core_relay_client.dart'
+    show
+        TomRelayClaimRefused,
+        TomRelayHybridKeyProof,
+        TomRelayRecipientProof,
+        tomRelayAuthority,
+        tomRelayProofText,
+        tomRelayProofToken,
+        tomRelayTunnelClose,
+        tomRelayTunnelData,
+        tomRelayTunnelDemux,
+        tomRelayTunnelMux,
+        tomRelayTunnelNotRegistered,
+        tomRelayTunnelOpen,
+        tomRelayTunnelRefused,
+        tomRelayTunnelRegisterOp,
+        tomRelayTunnelServerOp,
+        tomRelayTunnelTooMany;
+
 export 'src/server/mailbox.dart';
 export 'src/server/recipient_proofs.dart';
 export 'src/server/relay_app.dart';
@@ -22,4 +45,3 @@ export 'src/server/relay_service.dart';
 export 'src/server/relay_state.dart';
 export 'src/server/rendezvous.dart';
 export 'src/server/tunnels.dart';
-export 'src/tunnel_wire.dart';

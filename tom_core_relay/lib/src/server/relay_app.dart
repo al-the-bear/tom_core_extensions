@@ -12,7 +12,7 @@ import 'dart:io';
 
 import 'package:tom_core_server/tom_core_server.dart';
 
-import '../recipient_proof.dart';
+import 'package:tom_core_relay_client/tom_core_relay_client.dart';
 import 'relay_authenticators.dart';
 import 'relay_config.dart';
 import 'relay_health.dart';

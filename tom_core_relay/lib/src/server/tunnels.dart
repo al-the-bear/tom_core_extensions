@@ -18,7 +18,7 @@ import 'dart:convert';
 
 import 'package:tom_core_server/tom_core_server.dart';
 
-import '../tunnel_wire.dart';
+import 'package:tom_core_relay_client/tom_core_relay_client.dart';
 
 /// A registration accepted: the `server` it is for, and the `announcement`
 /// every device of the server receives first (its `op` is

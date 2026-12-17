@@ -10,7 +10,7 @@ detail.
 | [relay.md](relay.md) | The wire, the configuration, the limits and blocks, the rendezvous, the mailbox and the recipient's proof, the reverse tunnel, the clients, health and metrics, compatibility with the Tom Secrets Manager's relay, verification |
 | [api/api_summary_index.md](api/api_summary_index.md) | The API reference index |
 | [api/api_summary_relay.md](api/api_summary_relay.md) | The server library: every public member, with signatures |
-| [api/api_summary_client.md](api/api_summary_client.md) | The client library and the shared proof and tunnel wire: every public member, with signatures |
+| [`tom_core_relay_client`'s API summary](../../tom_core_relay_client/doc/api/api_summary_client.md) | The clients, a package of their own, and the shared proof and tunnel wire: every public member, with signatures |
 
 **Elsewhere in the workspace:**
 

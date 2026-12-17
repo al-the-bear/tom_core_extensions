@@ -15,7 +15,7 @@ import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
 import 'package:tom_core_server/tom_core_server.dart';
 
-import '../recipient_proof.dart';
+import 'package:tom_core_relay_client/tom_core_relay_client.dart';
 import 'mailbox.dart';
 import 'recipient_proofs.dart';
 import 'relay_config.dart';

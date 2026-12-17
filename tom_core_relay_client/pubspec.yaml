@@ -1,0 +1,28 @@
+name: tom_core_relay_client
+description: >-
+  The clients of a tom_core_relay relay, without the server: pairing, links
+  and the mailbox paced under the relay's limits, the reverse tunnel's device
+  and server ends with the end-to-end stream, and the recipient's proof. No
+  tom_core_server in its dependency closure, so phone and desktop apps take it.
+version: 0.1.0
+
+repository: https://github.com/al-the-bear/tom_core_extensions
+homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_relay_client
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  # The tunnel's end-to-end stream (Noise NK, X25519 + ML-KEM-768), the
+  # pairing and link sessions and the built-in recipient proof (a key-slot
+  # envelope to a hybrid key).
+  tom_secure_link:
+    path: ../../basics/tom_secure_link
+  # The mailbox's HTTP calls.
+  http: ^1.6.0
+  # SHA-256 of the mailbox's ids and proofs.
+  crypto: ^3.0.6
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.28.0

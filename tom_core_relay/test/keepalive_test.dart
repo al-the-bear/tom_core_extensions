@@ -15,7 +15,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:test/test.dart';
-import 'package:tom_core_relay/client.dart';
+import 'package:tom_core_relay_client/tom_core_relay_client.dart';
 import 'package:tom_core_relay/tom_core_relay.dart';
 
 import 'relay_harness.dart';

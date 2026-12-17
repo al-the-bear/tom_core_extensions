@@ -34,7 +34,7 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:tom_secure_link/tom_secure_link.dart';
 
-import '../recipient_proof.dart';
+import 'recipient_proof.dart';
 import 'relay_pacer.dart';
 
 /// Why a relay request failed, for an application to say in its own words.

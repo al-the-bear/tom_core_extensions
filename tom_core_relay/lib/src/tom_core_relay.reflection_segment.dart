@@ -28,17 +28,17 @@ import 'package:tom_core_kernel_base/src/tombase/observable/tom_observable_enum.
 import 'package:tom_core_kernel_base/src/tombase/observable/tom_observable_objects.dart' as prefix18;
 import 'package:tom_core_kernel_base/src/tombase/reflection/reflection.dart' as prefix19;
 import 'package:tom_core_kernel_base/src/tombase/security/access_controls.dart' as prefix20;
-import 'package:tom_core_relay/src/recipient_proof.dart' as prefix21;
-import 'package:tom_core_relay/src/server/mailbox.dart' as prefix22;
-import 'package:tom_core_relay/src/server/recipient_proofs.dart' as prefix23;
-import 'package:tom_core_relay/src/server/relay_authenticators.dart' as prefix24;
-import 'package:tom_core_relay/src/server/relay_config.dart' as prefix25;
-import 'package:tom_core_relay/src/server/relay_limits.dart' as prefix26;
-import 'package:tom_core_relay/src/server/relay_server.dart' as prefix27;
-import 'package:tom_core_relay/src/server/relay_service.dart' as prefix28;
-import 'package:tom_core_relay/src/server/relay_state.dart' as prefix29;
-import 'package:tom_core_relay/src/server/rendezvous.dart' as prefix30;
-import 'package:tom_core_relay/src/server/tunnels.dart' as prefix31;
+import 'package:tom_core_relay/src/server/mailbox.dart' as prefix21;
+import 'package:tom_core_relay/src/server/recipient_proofs.dart' as prefix22;
+import 'package:tom_core_relay/src/server/relay_authenticators.dart' as prefix23;
+import 'package:tom_core_relay/src/server/relay_config.dart' as prefix24;
+import 'package:tom_core_relay/src/server/relay_limits.dart' as prefix25;
+import 'package:tom_core_relay/src/server/relay_server.dart' as prefix26;
+import 'package:tom_core_relay/src/server/relay_service.dart' as prefix27;
+import 'package:tom_core_relay/src/server/relay_state.dart' as prefix28;
+import 'package:tom_core_relay/src/server/rendezvous.dart' as prefix29;
+import 'package:tom_core_relay/src/server/tunnels.dart' as prefix30;
+import 'package:tom_core_relay_client/src/recipient_proof.dart' as prefix31;
 import 'package:tom_core_server/src/tomserver/audit/audit_anchor_monitor.dart' as prefix32;
 import 'package:tom_core_server/src/tomserver/audit/merkle_audit_endpoints.dart' as prefix33;
 import 'package:tom_core_server/src/tomserver/audit/merkle_log_sql.dart' as prefix34;
@@ -135,7 +135,7 @@ const reflectionSegmentName = 'tom_core_relay';
 final reflectionSegment = <r.Reflection, r.ReflectorData>{
   const prefix19.TomReflector(): r.ReflectorData(
     <m.TypeMirror>[
-      r.NonGenericClassMirrorImpl<prefix27.TomRelayServer>(
+      r.NonGenericClassMirrorImpl<prefix26.TomRelayServer>(
         r'TomRelayServer',
         r'.TomRelayServer',
         134217735,
@@ -147,14 +147,14 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         4,
         {},
         {},
-        {r'': (bool b) => (state) => b ? prefix27.TomRelayServer(state) : null},
+        {r'': (bool b) => (state) => b ? prefix26.TomRelayServer(state) : null},
         0,
         0,
         const <int>[1],
         const <Object>[prefix19.tomReflector, prefix4.tomComponent],
         null
       ),
-      r.NonGenericClassMirrorImpl<prefix28.TomRelayService>(
+      r.NonGenericClassMirrorImpl<prefix27.TomRelayService>(
         r'TomRelayService',
         r'.TomRelayService',
         134218247,
@@ -176,7 +176,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         ],
         null
       ),
-      r.NonGenericClassMirrorImpl<prefix28.TomRelayServerConfiguration>(
+      r.NonGenericClassMirrorImpl<prefix27.TomRelayServerConfiguration>(
         r'TomRelayServerConfiguration',
         r'.TomRelayServerConfiguration',
         134217735,
@@ -189,7 +189,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         {},
         {},
         {
-          r'': (bool b) => (args) => b ? prefix28.TomRelayServerConfiguration(args) : null
+          r'': (bool b) => (args) => b ? prefix27.TomRelayServerConfiguration(args) : null
         },
         1,
         2,
@@ -197,7 +197,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const <Object>[prefix19.tomReflector],
         null
       ),
-      r.NonGenericClassMirrorImpl<prefix29.TomRelayState>(
+      r.NonGenericClassMirrorImpl<prefix28.TomRelayState>(
         r'TomRelayState',
         r'.TomRelayState',
         134217735,
@@ -212,7 +212,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         ],
         const <int>[42],
         4,
-        {r'isRelayPath': () => prefix29.TomRelayState.isRelayPath},
+        {r'isRelayPath': () => prefix28.TomRelayState.isRelayPath},
         {},
         {
           r'': (bool b) => (
@@ -221,11 +221,11 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
               clock,
               blockStore,
               mailboxStore,
-              proof = const prefix21.TomRelayHybridKeyProof(),
+              proof = const prefix31.TomRelayHybridKeyProof(),
               isRecipient,
-              registrar = const prefix31.TomRelayTokenTunnelRegistrar()
+              registrar = const prefix30.TomRelayTokenTunnelRegistrar()
             }
-          ) => b ? prefix29.TomRelayState(
+          ) => b ? prefix28.TomRelayState(
             config,
             blockStore: blockStore,
             clock: clock,
@@ -558,7 +558,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const <int>[31, 32, 33],
         const prefix19.TomReflector(),
         const <Object>[
-          const prefix20.TomRoleAccess(const [prefix24.TomRelayRoles.instance]),
+          const prefix20.TomRoleAccess(const [prefix23.TomRelayRoles.instance]),
           const prefix72.TomEndpoint(
             methods: const [prefix5.TomHttpMethod.put],
             uri: '/mailbox/{recipient}/{itemId}',
@@ -598,7 +598,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const <int>[36, 37],
         const prefix19.TomReflector(),
         const <Object>[
-          const prefix20.TomRoleAccess(const [prefix24.TomRelayRoles.recipient]),
+          const prefix20.TomRoleAccess(const [prefix23.TomRelayRoles.recipient]),
           const prefix72.TomEndpoint(
             methods: const [prefix5.TomHttpMethod.get],
             uri: '/mailbox/{recipient}',
@@ -618,7 +618,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const <int>[38, 39, 40],
         const prefix19.TomReflector(),
         const <Object>[
-          const prefix20.TomRoleAccess(const [prefix24.TomRelayRoles.recipient]),
+          const prefix20.TomRoleAccess(const [prefix23.TomRelayRoles.recipient]),
           const prefix72.TomEndpoint(
             methods: const [prefix5.TomHttpMethod.get],
             uri: '/mailbox/{recipient}/{itemId}',
@@ -638,7 +638,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const <int>[41, 42, 43],
         const prefix19.TomReflector(),
         const <Object>[
-          const prefix20.TomRoleAccess(const [prefix24.TomRelayRoles.recipient]),
+          const prefix20.TomRoleAccess(const [prefix23.TomRelayRoles.recipient]),
           const prefix72.TomEndpoint(
             methods: const [prefix5.TomHttpMethod.delete],
             uri: '/mailbox/{recipient}/{itemId}',
@@ -1669,7 +1669,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         34,
         const <int>[],
         const [],
-        const prefix21.TomRelayHybridKeyProof(),
+        const prefix31.TomRelayHybridKeyProof(),
         #proof
       ),
       r.ParameterMirrorImpl(
@@ -1695,7 +1695,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         36,
         const <int>[],
         const [],
-        const prefix31.TomRelayTokenTunnelRegistrar(),
+        const prefix30.TomRelayTokenTunnelRegistrar(),
         #registrar
       ),
       r.ParameterMirrorImpl(
@@ -1791,22 +1791,22 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
       )
     ],
     <Type>[
-      prefix27.TomRelayServer,
-      prefix28.TomRelayService,
-      prefix28.TomRelayServerConfiguration,
-      prefix29.TomRelayState,
+      prefix26.TomRelayServer,
+      prefix27.TomRelayService,
+      prefix27.TomRelayServerConfiguration,
+      prefix28.TomRelayState,
       const m.TypeValue<Map<String, dynamic>>().type,
       Map,
-      prefix25.TomRelayConfig,
+      prefix24.TomRelayConfig,
       const m.TypeValue<DateTime Function()>().type,
       prefix97.TomRateLimits,
-      const m.TypeValue<List<prefix26.TomRelayLimit>>().type,
+      const m.TypeValue<List<prefix25.TomRelayLimit>>().type,
       List,
-      prefix26.TomRelayLimit,
-      prefix30.TomRelayRendezvous,
-      prefix31.TomRelayTunnels,
-      prefix22.TomRelayMailbox,
-      prefix23.TomRelayProofs,
+      prefix25.TomRelayLimit,
+      prefix29.TomRelayRendezvous,
+      prefix30.TomRelayTunnels,
+      prefix21.TomRelayMailbox,
+      prefix22.TomRelayProofs,
       prefix3.Response,
       const m.TypeValue<prefix0.Future<prefix3.Response>>().type,
       prefix0.Future,
@@ -1825,9 +1825,9 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
       const m.TypeValue<DateTime Function()>().type,
       prefix96.TomAddressBlockStore,
       prefix79.TomBlobStore,
-      prefix21.TomRelayRecipientProof,
+      prefix31.TomRelayRecipientProof,
       const m.TypeValue<bool Function(String)>().type,
-      prefix31.TomRelayTunnelRegistrar
+      prefix30.TomRelayTunnelRegistrar
     ],
     4,
     {

@@ -1,0 +1,16 @@
+include: package:lints/recommended.yaml
+
+linter:
+  rules:
+    # Every public member carries a doc comment; the lint makes `dart analyze`
+    # the ratchet rather than a later coverage sweep.
+    public_member_api_docs: true
+    comment_references: true
+
+analyzer:
+  errors:
+    # This package takes workspace packages by relative path, the workspace's
+    # development mode (`_agent_guidelines/dart/project_republishing.md`).
+    # It reaches pub.dev from the staged copy `_bin/publishing/` builds, which
+    # writes every path dependency as a version.
+    invalid_dependency: ignore

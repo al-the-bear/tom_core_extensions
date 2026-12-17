@@ -19,10 +19,11 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:tom_core_kernel/tom_core_kernel.dart' show tomLog;
+import 'dart:developer' as developer;
+
 import 'package:tom_secure_link/tom_secure_link.dart';
 
-import '../tunnel_wire.dart';
+import 'tunnel_wire.dart';
 import 'relay_client.dart';
 import 'relay_pacer.dart';
 import 'tunnel_session.dart';
@@ -389,5 +390,14 @@ final class TomRelayTunnelHost {
     if (w != null && !w.isCompleted) w.complete();
   }
 
-  static void _log(String message) => tomLog.info(message);
+  static void _log(String message) => tomRelayClientLog(message);
 }
+
+/// Where the tunnel's ends report what they get past (a relay that went
+/// away, a stream refused): `dart:developer`'s log under the name
+/// `tom_core_relay_client` unless replaced. A Tom server sets it to its own
+/// logger, e.g. `tomRelayClientLog = tomLog.info`.
+void Function(String message) tomRelayClientLog = _developerLog;
+
+void _developerLog(String message) =>
+    developer.log(message, name: 'tom_core_relay_client');

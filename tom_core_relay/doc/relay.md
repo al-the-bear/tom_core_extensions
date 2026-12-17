@@ -185,7 +185,9 @@ other's handshakes.
 
 ## The clients
 
-`package:tom_core_relay/client.dart` has the clients, without the server:
+The clients are package `tom_core_relay_client`, whose dependency closure holds
+no `tom_core_server` (a phone or desktop app takes it); `package:tom_core_relay/client.dart`
+re-exports it, deprecated. It has:
 
 - `TomRelayClient`: `host()` / `join(nameplate)` for a pairing, `link(id)`,
   `put`, and `list` / `fetch` / `delete` with a fresh proof each

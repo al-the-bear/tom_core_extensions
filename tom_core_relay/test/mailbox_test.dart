@@ -7,7 +7,8 @@ import 'dart:typed_data';
 
 import 'package:shelf/shelf.dart';
 import 'package:test/test.dart';
-import 'package:tom_core_relay/client.dart' show TomRelayHybridRecipientKey;
+import 'package:tom_core_relay_client/tom_core_relay_client.dart'
+    show TomRelayHybridRecipientKey;
 import 'package:tom_core_server/tom_core_server.dart';
 import 'package:tom_secure_link/tom_secure_link.dart';
 import 'package:tom_core_relay/tom_core_relay.dart';

@@ -1,6 +1,6 @@
-# Tom Core Relay API Reference: the clients
+# Tom Core Relay Client API Reference
 
-The client library, `package:tom_core_relay/client.dart`, without the server: the relay client with its pacer, the tunnel's device and host sides with the end-to-end stream, and the shared recipient proof and tunnel wire (also exported by the server library). How they work together: [relay.md](../relay.md).
+The library `package:tom_core_relay_client/tom_core_relay_client.dart`, without the server (no `tom_core_server` in the package's closure): the relay client with its pacer, the tunnel's device and host sides with the end-to-end stream, and the recipient proof and tunnel wire the relay shares (`tom_core_relay` re-exports those). How they work together: `tom_core_relay`'s [relay.md](../../../tom_core_relay/doc/relay.md).
 
 ## Table of Contents
 
@@ -30,10 +30,10 @@ The client library, `package:tom_core_relay/client.dart`, without the server: th
 
 | File | Declares |
 | --- | --- |
-| `lib/src/client/relay_client.dart` | `TomRelayFailure`, `TomRelayClientException`, `TomRelayUpgradeRefused`, `TomRelayChannelConnection`, `TomRelayMailboxEntry`, `TomRelayRecipientKey`, `TomRelayHybridRecipientKey`, `tomRelayClientTicketLetters`, `TomRelayClient`, `tomRelayWebSocket` |
-| `lib/src/client/relay_pacer.dart` | `TomRelayBudget`, `tomRelayClientBudgets`, `tomRelayLongestWait`, `TomRelayBudgetSpent`, `TomRelayPacer`, `tomRelayRetryAfter` |
-| `lib/src/client/tunnel_session.dart` | `tomRelayTunnelProtocolName`, `tomRelayTunnelMaxFrame`, `tomRelayTunnelMaxPlaintext`, `TomRelayTunnelException`, `TomRelayTunnelSession` |
-| `lib/src/client/tunnel_clients.dart` | `tomRelayTunnelRelayAddress`, `TomRelayTunnelUnavailable`, `TomRelayTunnelDevice`, `TomRelayTunnelHost` |
+| `lib/src/relay_client.dart` | `TomRelayFailure`, `TomRelayClientException`, `TomRelayUpgradeRefused`, `TomRelayChannelConnection`, `TomRelayMailboxEntry`, `TomRelayRecipientKey`, `TomRelayHybridRecipientKey`, `tomRelayClientTicketLetters`, `TomRelayClient`, `tomRelayWebSocket` |
+| `lib/src/relay_pacer.dart` | `TomRelayBudget`, `tomRelayClientBudgets`, `tomRelayLongestWait`, `TomRelayBudgetSpent`, `TomRelayPacer`, `tomRelayRetryAfter` |
+| `lib/src/tunnel_session.dart` | `tomRelayTunnelProtocolName`, `tomRelayTunnelMaxFrame`, `tomRelayTunnelMaxPlaintext`, `TomRelayTunnelException`, `TomRelayTunnelSession` |
+| `lib/src/tunnel_clients.dart` | `tomRelayTunnelRelayAddress`, `TomRelayTunnelUnavailable`, `TomRelayTunnelDevice`, `TomRelayTunnelHost`, `tomRelayClientLog` |
 | `lib/src/recipient_proof.dart` | `TomRelayClaimRefused`, `TomRelayRecipientProof`, `tomRelayProofText`, `tomRelayProofToken`, `tomRelayAuthority`, `TomRelayHybridKeyProof` |
 | `lib/src/tunnel_wire.dart` | `tomRelayTunnelOpen`, `tomRelayTunnelData`, `tomRelayTunnelClose`, `tomRelayTunnelNotRegistered`, `tomRelayTunnelRefused`, `tomRelayTunnelTooMany`, `tomRelayTunnelRegisterOp`, `tomRelayTunnelServerOp`, `tomRelayTunnelMux`, `tomRelayTunnelDemux` |
 
@@ -414,6 +414,7 @@ const TomRelayHybridKeyProof()
 | `tomRelayTunnelProtocolName` | constant | The Noise protocol name of the tunnel stream by default. |
 | `tomRelayTunnelMaxFrame` | constant | The largest frame of the stream (its 4-byte length excluded). |
 | `tomRelayTunnelMaxPlaintext` | constant | The largest plaintext of one transport message. |
+| `tomRelayClientLog` | variable | Where the tunnel's ends report what they get past (a relay gone, a stream refused): `dart:developer`'s log under `tom_core_relay_client` unless replaced (a server sets its own logger). |
 | `tomRelayTunnelRelayAddress` | function | The address a relay is named by in a registration: `scheme://authority` in lower case, without the default port. |
 | `tomRelayProofText` | function | The proof text: `<version> <relay> <recipient> <token>`, the relay named by its authority as the client reached it (`tomRelayAuthority`). |
 | `tomRelayProofToken` | function | The token of a proof `text` when it is a `version` proof naming the relay reached at the authority `relay` and the mailbox `recipient`, else null. |

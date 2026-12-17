@@ -12,7 +12,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:tom_core_relay/client.dart';
+import 'package:tom_core_relay_client/tom_core_relay_client.dart';
 import 'package:tom_core_relay/tom_core_relay.dart';
 import 'package:tom_core_server/tom_core_server.dart';
 import 'package:tom_secure_link/tom_secure_link.dart';

@@ -3,7 +3,7 @@ description: >-
   A relay for Tom servers and their clients: WebSocket rendezvous, a
   store-and-forward mailbox with recipient proof, a reverse tunnel for servers
   behind NAT, and the paced clients.
-version: 0.1.0
+version: 0.2.0
 
 repository: https://github.com/al-the-bear/tom_core_extensions
 homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_relay
@@ -27,6 +27,10 @@ dependencies:
     path: ../../core/tom_core_kernel_base
   # The reflection segment's runtime.
   tom_reflection: ^1.2.0
+  # The relay's clients, and what the server shares with them: the recipient
+  # proof interface and the built-in proof, the tunnel's wire format.
+  tom_core_relay_client:
+    path: ../tom_core_relay_client
   # The tunnel's end-to-end stream (Noise NK, X25519 + ML-KEM-768) and the
   # built-in recipient proof (a key-slot envelope to a hybrid key).
   tom_secure_link:

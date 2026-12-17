@@ -1,6 +1,6 @@
 # Tom Core Relay API Reference: the server
 
-The server library, `package:tom_core_relay/tom_core_relay.dart`: the relay's settings, the rendezvous, the mailbox and the recipient's proof, the tunnels, the limits, the authenticators, the annotated service with its implementation and configuration class, health, metrics and the app. It also exports the shared `recipient_proof.dart` and `tunnel_wire.dart`, summarised in [api_summary_client.md](api_summary_client.md). How they work together: [relay.md](../relay.md).
+The server library, `package:tom_core_relay/tom_core_relay.dart`: the relay's settings, the rendezvous, the mailbox and the recipient's proof, the tunnels, the limits, the authenticators, the annotated service with its implementation and configuration class, health, metrics and the app. It also re-exports what it shares with its clients — the recipient proof (`TomRelayRecipientProof`, `TomRelayClaimRefused`, `TomRelayHybridKeyProof`, the proof text functions) and the tunnel wire format — from package `tom_core_relay_client`, summarised in its [api_summary_client.md](../../../tom_core_relay_client/doc/api/api_summary_client.md).
 
 ## Table of Contents
 
