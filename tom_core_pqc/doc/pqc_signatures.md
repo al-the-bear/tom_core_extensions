@@ -25,7 +25,7 @@ registers the same two again and changes nothing.
 ## The Algorithms
 
 | Class | Name | Verifies with |
-| ----- | ---- | ------------- |
+| --- | --- | --- |
 | `TomMlDsa65Signature` | `ml-dsa-65` | tom_pqc's `MlDsa65.verify` (FIPS 204, mldsa-native) |
 | `TomMlDsa65Ed25519Signature` | `ml-dsa-65-ed25519` | tom_pqc's `MlDsa65Ed25519.verify` (RFC 10073) |
 
@@ -51,7 +51,7 @@ signs a server's audit anchors and the signed tree heads of its Merkle log
 verification checks:
 
 | Class | Algorithm | Over |
-| ----- | --------- | ---- |
+| --- | --- | --- |
 | `TomMlDsa65Signer` | `ml-dsa-65` | an `MlDsa65KeyPair` (`TomMlDsa65Signer.generate()` for a fresh one) |
 | `TomMlDsa65Ed25519Signer` | `ml-dsa-65-ed25519` | an `MlDsa65Ed25519KeyPair` (`await TomMlDsa65Ed25519Signer.generate()`) |
 

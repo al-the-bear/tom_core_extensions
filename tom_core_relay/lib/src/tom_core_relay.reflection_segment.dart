@@ -53,67 +53,68 @@ import 'package:tom_core_server/src/tomserver/authentication/oauth_identity.dart
 import 'package:tom_core_server/src/tomserver/authentication/oauth_tokens.dart' as prefix43;
 import 'package:tom_core_server/src/tomserver/authentication/saml_endpoints.dart' as prefix44;
 import 'package:tom_core_server/src/tomserver/authentication/scim_endpoints.dart' as prefix45;
-import 'package:tom_core_server/src/tomserver/authentication/sql_api_key_store.dart' as prefix46;
-import 'package:tom_core_server/src/tomserver/authentication/sql_oauth_state_store.dart' as prefix47;
-import 'package:tom_core_server/src/tomserver/authentication/sql_scim_store.dart' as prefix48;
-import 'package:tom_core_server/src/tomserver/authentication/two_factor.dart' as prefix49;
-import 'package:tom_core_server/src/tomserver/authentication/two_factor_delivered_code.dart' as prefix50;
-import 'package:tom_core_server/src/tomserver/authentication/two_factor_enrolment.dart' as prefix51;
-import 'package:tom_core_server/src/tomserver/authentication/two_factor_webauthn.dart' as prefix52;
-import 'package:tom_core_server/src/tomserver/authorization/graded_authorization.dart' as prefix53;
-import 'package:tom_core_server/src/tomserver/authorization/principal_delegation.dart' as prefix54;
-import 'package:tom_core_server/src/tomserver/authorization/principal_resource_grant.dart' as prefix55;
-import 'package:tom_core_server/src/tomserver/authorization/quorum_endpoints.dart' as prefix56;
-import 'package:tom_core_server/src/tomserver/authorization/quorum_sql.dart' as prefix57;
-import 'package:tom_core_server/src/tomserver/cache/sql_invalidation_channel.dart' as prefix58;
-import 'package:tom_core_server/src/tomserver/configuration/base_server_configuration.dart' as prefix59;
-import 'package:tom_core_server/src/tomserver/configuration/feature_flags_server.dart' as prefix60;
-import 'package:tom_core_server/src/tomserver/datasources/datasource_initialization.dart' as prefix61;
-import 'package:tom_core_server/src/tomserver/datasources/mariadb_datasource.dart' as prefix62;
-import 'package:tom_core_server/src/tomserver/datasources/postgres_datasource.dart' as prefix63;
-import 'package:tom_core_server/src/tomserver/datasources/queries.dart' as prefix64;
-import 'package:tom_core_server/src/tomserver/datasources/sql_datasource.dart' as prefix65;
-import 'package:tom_core_server/src/tomserver/db_migration/framework_convergence.dart' as prefix66;
-import 'package:tom_core_server/src/tomserver/db_migration/mariadb_migration_adapter.dart' as prefix67;
-import 'package:tom_core_server/src/tomserver/db_migration/postgres_migration_adapter.dart' as prefix68;
-import 'package:tom_core_server/src/tomserver/db_migration/sql_migration_adaptor.dart' as prefix69;
-import 'package:tom_core_server/src/tomserver/db_migration/sqlite_migration_adapter.dart' as prefix70;
-import 'package:tom_core_server/src/tomserver/endpoints/endpoint_annotation.dart' as prefix71;
-import 'package:tom_core_server/src/tomserver/endpoints/file_endpoint.dart' as prefix72;
-import 'package:tom_core_server/src/tomserver/endpoints/idempotency.dart' as prefix73;
-import 'package:tom_core_server/src/tomserver/endpoints/openapi_document_endpoint.dart' as prefix74;
-import 'package:tom_core_server/src/tomserver/endpoints/web_socket_endpoint.dart' as prefix75;
-import 'package:tom_core_server/src/tomserver/export/export_register_sql.dart' as prefix76;
-import 'package:tom_core_server/src/tomserver/file_storage/blob_ledger_sql.dart' as prefix77;
-import 'package:tom_core_server/src/tomserver/file_storage/blob_store.dart' as prefix78;
-import 'package:tom_core_server/src/tomserver/file_storage/blob_store_backends.dart' as prefix79;
-import 'package:tom_core_server/src/tomserver/file_storage/database_blob_store.dart' as prefix80;
-import 'package:tom_core_server/src/tomserver/healthcheck/health_check.dart' as prefix81;
-import 'package:tom_core_server/src/tomserver/messaging/delivery_report_endpoint.dart' as prefix82;
-import 'package:tom_core_server/src/tomserver/messaging/inbox.dart' as prefix83;
-import 'package:tom_core_server/src/tomserver/messaging/sql_delivery_report_store.dart' as prefix84;
-import 'package:tom_core_server/src/tomserver/messaging/sql_suppression_list.dart' as prefix85;
-import 'package:tom_core_server/src/tomserver/notifications/notification_preferences_endpoint.dart' as prefix86;
-import 'package:tom_core_server/src/tomserver/object_persistence/crud_repository.dart' as prefix87;
-import 'package:tom_core_server/src/tomserver/object_persistence/entity_lifecycle.dart' as prefix88;
-import 'package:tom_core_server/src/tomserver/object_persistence/field_encryption.dart' as prefix89;
-import 'package:tom_core_server/src/tomserver/object_persistence/mariadb_repository.dart' as prefix90;
-import 'package:tom_core_server/src/tomserver/preferences/preference_default.dart' as prefix91;
-import 'package:tom_core_server/src/tomserver/preferences/user_preference.dart' as prefix92;
-import 'package:tom_core_server/src/tomserver/preferences/user_preferences_endpoints.dart' as prefix93;
-import 'package:tom_core_server/src/tomserver/privacy/subject_keys.dart' as prefix94;
-import 'package:tom_core_server/src/tomserver/ratelimit/address_blocks.dart' as prefix95;
-import 'package:tom_core_server/src/tomserver/ratelimit/rate_limit.dart' as prefix96;
-import 'package:tom_core_server/src/tomserver/ratelimit/sql_address_block_store.dart' as prefix97;
-import 'package:tom_core_server/src/tomserver/ratelimit/sql_rate_limiter.dart' as prefix98;
-import 'package:tom_core_server/src/tomserver/scheduling/sql_job_store.dart' as prefix99;
-import 'package:tom_core_server/src/tomserver/scheduling/sql_lease_lock.dart' as prefix100;
-import 'package:tom_core_server/src/tomserver/scheduling/sql_scheduler_nodes.dart' as prefix101;
-import 'package:tom_core_server/src/tomserver/sync/sync.dart' as prefix102;
-import 'package:tom_core_server/src/tomserver/sync/sync_endpoint.dart' as prefix103;
-import 'package:tom_core_server/src/tomserver/tenancy/tenant_registry.dart' as prefix104;
-import 'package:tom_core_server/src/tomserver/transactions/saga.dart' as prefix105;
-import 'package:tom_core_server/src/tomserver/transactions/transaction_recovery.dart' as prefix106;
+import 'package:tom_core_server/src/tomserver/authentication/server_identity_endpoints.dart' as prefix46;
+import 'package:tom_core_server/src/tomserver/authentication/sql_api_key_store.dart' as prefix47;
+import 'package:tom_core_server/src/tomserver/authentication/sql_oauth_state_store.dart' as prefix48;
+import 'package:tom_core_server/src/tomserver/authentication/sql_scim_store.dart' as prefix49;
+import 'package:tom_core_server/src/tomserver/authentication/two_factor.dart' as prefix50;
+import 'package:tom_core_server/src/tomserver/authentication/two_factor_delivered_code.dart' as prefix51;
+import 'package:tom_core_server/src/tomserver/authentication/two_factor_enrolment.dart' as prefix52;
+import 'package:tom_core_server/src/tomserver/authentication/two_factor_webauthn.dart' as prefix53;
+import 'package:tom_core_server/src/tomserver/authorization/graded_authorization.dart' as prefix54;
+import 'package:tom_core_server/src/tomserver/authorization/principal_delegation.dart' as prefix55;
+import 'package:tom_core_server/src/tomserver/authorization/principal_resource_grant.dart' as prefix56;
+import 'package:tom_core_server/src/tomserver/authorization/quorum_endpoints.dart' as prefix57;
+import 'package:tom_core_server/src/tomserver/authorization/quorum_sql.dart' as prefix58;
+import 'package:tom_core_server/src/tomserver/cache/sql_invalidation_channel.dart' as prefix59;
+import 'package:tom_core_server/src/tomserver/configuration/base_server_configuration.dart' as prefix60;
+import 'package:tom_core_server/src/tomserver/configuration/feature_flags_server.dart' as prefix61;
+import 'package:tom_core_server/src/tomserver/datasources/datasource_initialization.dart' as prefix62;
+import 'package:tom_core_server/src/tomserver/datasources/mariadb_datasource.dart' as prefix63;
+import 'package:tom_core_server/src/tomserver/datasources/postgres_datasource.dart' as prefix64;
+import 'package:tom_core_server/src/tomserver/datasources/queries.dart' as prefix65;
+import 'package:tom_core_server/src/tomserver/datasources/sql_datasource.dart' as prefix66;
+import 'package:tom_core_server/src/tomserver/db_migration/framework_convergence.dart' as prefix67;
+import 'package:tom_core_server/src/tomserver/db_migration/mariadb_migration_adapter.dart' as prefix68;
+import 'package:tom_core_server/src/tomserver/db_migration/postgres_migration_adapter.dart' as prefix69;
+import 'package:tom_core_server/src/tomserver/db_migration/sql_migration_adaptor.dart' as prefix70;
+import 'package:tom_core_server/src/tomserver/db_migration/sqlite_migration_adapter.dart' as prefix71;
+import 'package:tom_core_server/src/tomserver/endpoints/endpoint_annotation.dart' as prefix72;
+import 'package:tom_core_server/src/tomserver/endpoints/file_endpoint.dart' as prefix73;
+import 'package:tom_core_server/src/tomserver/endpoints/idempotency.dart' as prefix74;
+import 'package:tom_core_server/src/tomserver/endpoints/openapi_document_endpoint.dart' as prefix75;
+import 'package:tom_core_server/src/tomserver/endpoints/web_socket_endpoint.dart' as prefix76;
+import 'package:tom_core_server/src/tomserver/export/export_register_sql.dart' as prefix77;
+import 'package:tom_core_server/src/tomserver/file_storage/blob_ledger_sql.dart' as prefix78;
+import 'package:tom_core_server/src/tomserver/file_storage/blob_store.dart' as prefix79;
+import 'package:tom_core_server/src/tomserver/file_storage/blob_store_backends.dart' as prefix80;
+import 'package:tom_core_server/src/tomserver/file_storage/database_blob_store.dart' as prefix81;
+import 'package:tom_core_server/src/tomserver/healthcheck/health_check.dart' as prefix82;
+import 'package:tom_core_server/src/tomserver/messaging/delivery_report_endpoint.dart' as prefix83;
+import 'package:tom_core_server/src/tomserver/messaging/inbox.dart' as prefix84;
+import 'package:tom_core_server/src/tomserver/messaging/sql_delivery_report_store.dart' as prefix85;
+import 'package:tom_core_server/src/tomserver/messaging/sql_suppression_list.dart' as prefix86;
+import 'package:tom_core_server/src/tomserver/notifications/notification_preferences_endpoint.dart' as prefix87;
+import 'package:tom_core_server/src/tomserver/object_persistence/crud_repository.dart' as prefix88;
+import 'package:tom_core_server/src/tomserver/object_persistence/entity_lifecycle.dart' as prefix89;
+import 'package:tom_core_server/src/tomserver/object_persistence/field_encryption.dart' as prefix90;
+import 'package:tom_core_server/src/tomserver/object_persistence/mariadb_repository.dart' as prefix91;
+import 'package:tom_core_server/src/tomserver/preferences/preference_default.dart' as prefix92;
+import 'package:tom_core_server/src/tomserver/preferences/user_preference.dart' as prefix93;
+import 'package:tom_core_server/src/tomserver/preferences/user_preferences_endpoints.dart' as prefix94;
+import 'package:tom_core_server/src/tomserver/privacy/subject_keys.dart' as prefix95;
+import 'package:tom_core_server/src/tomserver/ratelimit/address_blocks.dart' as prefix96;
+import 'package:tom_core_server/src/tomserver/ratelimit/rate_limit.dart' as prefix97;
+import 'package:tom_core_server/src/tomserver/ratelimit/sql_address_block_store.dart' as prefix98;
+import 'package:tom_core_server/src/tomserver/ratelimit/sql_rate_limiter.dart' as prefix99;
+import 'package:tom_core_server/src/tomserver/scheduling/sql_job_store.dart' as prefix100;
+import 'package:tom_core_server/src/tomserver/scheduling/sql_lease_lock.dart' as prefix101;
+import 'package:tom_core_server/src/tomserver/scheduling/sql_scheduler_nodes.dart' as prefix102;
+import 'package:tom_core_server/src/tomserver/sync/sync.dart' as prefix103;
+import 'package:tom_core_server/src/tomserver/sync/sync_endpoint.dart' as prefix104;
+import 'package:tom_core_server/src/tomserver/tenancy/tenant_registry.dart' as prefix105;
+import 'package:tom_core_server/src/tomserver/transactions/saga.dart' as prefix106;
+import 'package:tom_core_server/src/tomserver/transactions/transaction_recovery.dart' as prefix107;
 
 // ignore_for_file: camel_case_types
 // ignore_for_file: implementation_imports
@@ -171,7 +172,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const <int>[],
         const <Object>[
           prefix19.tomReflector,
-          const prefix71.TomService(version: 1)
+          const prefix72.TomService(version: 1)
         ],
         null
       ),
@@ -508,7 +509,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const prefix19.TomReflector(),
         const <Object>[
           const prefix20.TomPublicAccess(),
-          const prefix71.TomEndpoint(
+          const prefix72.TomEndpoint(
             methods: const [prefix5.TomHttpMethod.post],
             uri: '/pair',
             consumes: prefix15.TomMimeType.octetStream,
@@ -528,7 +529,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const prefix19.TomReflector(),
         const <Object>[
           const prefix20.TomPublicAccess(),
-          const prefix75.TomWebSocketEndpoint(uri: '/pair/{nameplate}')
+          const prefix76.TomWebSocketEndpoint(uri: '/pair/{nameplate}')
         ]
       ),
       r.MethodMirrorImpl(
@@ -543,7 +544,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const prefix19.TomReflector(),
         const <Object>[
           const prefix20.TomPublicAccess(),
-          const prefix75.TomWebSocketEndpoint(uri: '/link/{linkId}')
+          const prefix76.TomWebSocketEndpoint(uri: '/link/{linkId}')
         ]
       ),
       r.MethodMirrorImpl(
@@ -558,7 +559,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const prefix19.TomReflector(),
         const <Object>[
           const prefix20.TomRoleAccess(const [prefix24.TomRelayRoles.instance]),
-          const prefix71.TomEndpoint(
+          const prefix72.TomEndpoint(
             methods: const [prefix5.TomHttpMethod.put],
             uri: '/mailbox/{recipient}/{itemId}',
             consumes: prefix15.TomMimeType.octetStream,
@@ -578,7 +579,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const prefix19.TomReflector(),
         const <Object>[
           const prefix20.TomPublicAccess(),
-          const prefix71.TomEndpoint(
+          const prefix72.TomEndpoint(
             methods: const [prefix5.TomHttpMethod.post],
             uri: '/mailbox/{recipient}/challenge',
             consumes: prefix15.TomMimeType.octetStream,
@@ -598,7 +599,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const prefix19.TomReflector(),
         const <Object>[
           const prefix20.TomRoleAccess(const [prefix24.TomRelayRoles.recipient]),
-          const prefix71.TomEndpoint(
+          const prefix72.TomEndpoint(
             methods: const [prefix5.TomHttpMethod.get],
             uri: '/mailbox/{recipient}',
             consumes: prefix15.TomMimeType.octetStream,
@@ -618,7 +619,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const prefix19.TomReflector(),
         const <Object>[
           const prefix20.TomRoleAccess(const [prefix24.TomRelayRoles.recipient]),
-          const prefix71.TomEndpoint(
+          const prefix72.TomEndpoint(
             methods: const [prefix5.TomHttpMethod.get],
             uri: '/mailbox/{recipient}/{itemId}',
             consumes: prefix15.TomMimeType.octetStream,
@@ -638,7 +639,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const prefix19.TomReflector(),
         const <Object>[
           const prefix20.TomRoleAccess(const [prefix24.TomRelayRoles.recipient]),
-          const prefix71.TomEndpoint(
+          const prefix72.TomEndpoint(
             methods: const [prefix5.TomHttpMethod.delete],
             uri: '/mailbox/{recipient}/{itemId}',
             consumes: prefix15.TomMimeType.octetStream,
@@ -658,7 +659,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const prefix19.TomReflector(),
         const <Object>[
           const prefix20.TomPublicAccess(),
-          const prefix75.TomWebSocketEndpoint(uri: '/tunnel/{server}')
+          const prefix76.TomWebSocketEndpoint(uri: '/tunnel/{server}')
         ]
       ),
       r.MethodMirrorImpl(
@@ -673,7 +674,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
         const prefix19.TomReflector(),
         const <Object>[
           const prefix20.TomPublicAccess(),
-          const prefix75.TomWebSocketEndpoint(uri: '/tunnel/{server}/serve')
+          const prefix76.TomWebSocketEndpoint(uri: '/tunnel/{server}/serve')
         ]
       ),
       r.MethodMirrorImpl(
@@ -1798,7 +1799,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
       Map,
       prefix25.TomRelayConfig,
       const m.TypeValue<DateTime Function()>().type,
-      prefix96.TomRateLimits,
+      prefix97.TomRateLimits,
       const m.TypeValue<List<prefix26.TomRelayLimit>>().type,
       List,
       prefix26.TomRelayLimit,
@@ -1815,15 +1816,15 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
       String,
       bool,
       prefix1.Middleware,
-      prefix95.TomAddressBlocks,
+      prefix96.TomAddressBlocks,
       prefix2.Request,
-      prefix75.TomWebSocketConnection,
+      prefix76.TomWebSocketConnection,
       const m.TypeValue<List<String>>().type,
       List,
       const m.TypeValue<bool Function(List<String>)>().type,
       const m.TypeValue<DateTime Function()>().type,
-      prefix95.TomAddressBlockStore,
-      prefix78.TomBlobStore,
+      prefix96.TomAddressBlockStore,
+      prefix79.TomBlobStore,
       prefix21.TomRelayRecipientProof,
       const m.TypeValue<bool Function(String)>().type,
       prefix31.TomRelayTunnelRegistrar
@@ -1905,9 +1906,9 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
     ],
     [],
     externalTypes: <Type>[
-      Object, prefix59.TomBaseServerConfiguration, Map, List, prefix0.Future,
-      String, bool, prefix2.Request, prefix75.TomWebSocketConnection,
-      prefix78.TomBlobStore
+      Object, prefix60.TomBaseServerConfiguration, Map, List, prefix0.Future,
+      String, bool, prefix2.Request, prefix76.TomWebSocketConnection,
+      prefix79.TomBlobStore
     ]
   )
 };

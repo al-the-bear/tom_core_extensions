@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+- **The server's identity key, post-quantum:** `TomPqcServerIdentity` (the
+  kernel's `TomServerIdentityAlgorithm`: the composite ML-DSA-65 + Ed25519
+  key, ML-KEM-768 + X25519 one-time keys; `install()` sets
+  `TomServerIdentityAlgorithms.installed`) and `TomPqcServerIdentityCrypto`
+  (the client's `TomServerIdentityCrypto`), with `TomPqcIdentitySigningKey`
+  and `TomPqcOneTimeKey`. The Tom Secrets Manager's key files, proofs,
+  statements, pin files and sealed claims read and verify byte for byte;
+  the suite checks its vectors. Depends on `tom_core_kernel` and
+  `tom_crypto` ^1.13.0.
+
 ## 0.2.0
 
 - **Signers**: `TomMlDsa65Signer` and `TomMlDsa65Ed25519Signer`, tom_crypto

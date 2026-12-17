@@ -23,7 +23,7 @@ and building, see [pqc_signatures.md](../pqc_signatures.md).
 Source: `lib/src/`.
 
 | File | Declares |
-| ---- | -------- |
+| --- | --- |
 | `pqc_signatures.dart` | `TomMlDsa65Signature`, `TomMlDsa65Ed25519Signature`, `TomMlDsa65Signer`, `TomMlDsa65Ed25519Signer`, `TomPqcSignatures` |
 
 ## Class Hierarchy
@@ -49,7 +49,7 @@ Installs the post-quantum algorithms.
 #### Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `install` | `static void install()` | Registers `TomMlDsa65Signature` and `TomMlDsa65Ed25519Signature` with `TomSignatures`; calling it again changes nothing. |
 
 ### TomMlDsa65Signature
@@ -68,13 +68,13 @@ const TomMlDsa65Signature()
 #### Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `name` | `String` | *(override, getter)* `ml-dsa-65` (`TomSignatures.mlDsa65`). |
 
 #### Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `verify` | `Future<bool> verify(Uint8List publicKey, Uint8List message, Uint8List signature)` | *(override)* Whether `signature` is a valid ML-DSA-65 signature of `message` under `publicKey`; malformed input is `false`. |
 
 ### TomMlDsa65Ed25519Signature
@@ -94,13 +94,13 @@ const TomMlDsa65Ed25519Signature()
 #### Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `name` | `String` | *(override, getter)* `ml-dsa-65-ed25519` (`TomSignatures.mlDsa65Ed25519`). |
 
 #### Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `verify` | `Future<bool> verify(Uint8List publicKey, Uint8List message, Uint8List signature)` | *(override)* Whether both halves of `signature` verify `message` under `publicKey`; malformed input is `false`. |
 
 ### TomMlDsa65Signer
@@ -119,7 +119,7 @@ factory TomMlDsa65Signer.generate()
 #### Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `keyPair` | `MlDsa65KeyPair` | The key pair; not disposed by the signer (final). |
 | `algorithm` | `String` | *(override, getter)* `ml-dsa-65`. |
 | `publicKey` | `Uint8List` | *(override, getter)* The key pair's public key. |
@@ -127,7 +127,7 @@ factory TomMlDsa65Signer.generate()
 #### Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `sign` | `Future<Uint8List> sign(Uint8List message)` | *(override)* The ML-DSA-65 signature of `message`. |
 
 ### TomMlDsa65Ed25519Signer
@@ -147,7 +147,7 @@ static Future<TomMlDsa65Ed25519Signer> generate()
 #### Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `keyPair` | `MlDsa65Ed25519KeyPair` | The key pair; not disposed by the signer (final). |
 | `algorithm` | `String` | *(override, getter)* `ml-dsa-65-ed25519`. |
 | `publicKey` | `Uint8List` | *(override, getter)* The key pair's public key. |
@@ -155,5 +155,5 @@ static Future<TomMlDsa65Ed25519Signer> generate()
 #### Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `sign` | `Future<Uint8List> sign(Uint8List message)` | *(override)* The composite signature of `message`. |

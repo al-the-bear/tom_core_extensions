@@ -6,3 +6,4 @@
 library;
 
 export 'src/pqc_signatures.dart';
+export 'src/server_identity.dart';
