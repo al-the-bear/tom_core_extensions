@@ -19,3 +19,5 @@ registry and its `TomSignatureAlgorithm` contract are tom_crypto's.
 | `TomPqcSignatures` | Registers both algorithms with `TomSignatures`. | [→](api_summary_pqc_signatures.md#tompqcsignatures) |
 | `TomMlDsa65Signature` | ML-DSA-65 as a `TomSignatureAlgorithm`. | [→](api_summary_pqc_signatures.md#tommldsa65signature) |
 | `TomMlDsa65Ed25519Signature` | The composite ML-DSA-65 + Ed25519 as a `TomSignatureAlgorithm`. | [→](api_summary_pqc_signatures.md#tommldsa65ed25519signature) |
+| `TomMlDsa65Signer` | An ML-DSA-65 `TomSigner`. | [→](api_summary_pqc_signatures.md#tommldsa65signer) |
+| `TomMlDsa65Ed25519Signer` | A composite ML-DSA-65 + Ed25519 `TomSigner`. | [→](api_summary_pqc_signatures.md#tommldsa65ed25519signer) |

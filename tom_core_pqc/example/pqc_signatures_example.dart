@@ -49,4 +49,16 @@ Future<void> main() async {
   );
   print('ml-dsa-65-ed25519: valid: $valid, Ed25519 half changed: $refused');
   if (!valid || refused) throw StateError('the composite check failed');
+
+  // The signing side: a TomSigner, as an audit anchor signer takes one.
+  final signer = await TomMlDsa65Ed25519Signer.generate();
+  final signed = await signer.sign(message);
+  final bySigner = await TomSignatures.verify(
+    signer.algorithm,
+    signer.publicKey,
+    message,
+    signed,
+  );
+  print('${signer.algorithm} signer: valid: $bySigner');
+  if (!bySigner) throw StateError('the signer check failed');
 }

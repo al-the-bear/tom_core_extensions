@@ -1,6 +1,6 @@
 # tom_core_pqc
 
-Published on pub.dev as [`tom_core_pqc` 0.1.0](https://pub.dev/packages/tom_core_pqc).
+Published on pub.dev as [`tom_core_pqc` 0.2.0](https://pub.dev/packages/tom_core_pqc).
 
 > **Attribution.** The Tom Framework is developed by Peter Nicolai Alexis Kyaw.
 > These packages are BSD-3-Clause licensed and published on pub.dev.
@@ -43,7 +43,7 @@ them.
 ```yaml
 dependencies:
   tom_core_server: ^1.22.0
-  tom_core_pqc: ^0.1.0
+  tom_core_pqc: ^0.2.0
 ```
 
 **Building.** `dart run` and `dart test` run the build hook themselves; a C
@@ -59,6 +59,7 @@ bundle whole.
 | `TomPqcSignatures` | `install()` registers both algorithms; calling it again changes nothing |
 | `TomMlDsa65Signature` | ML-DSA-65 as a `TomSignatureAlgorithm` |
 | `TomMlDsa65Ed25519Signature` | The composite as a `TomSignatureAlgorithm` |
+| `TomMlDsa65Signer` · `TomMlDsa65Ed25519Signer` | The signing side as tom_crypto `TomSigner`s: what signs a server's audit anchors and Merkle tree heads (`TomKeyAuditAnchorSigner`) |
 
 Both verify with an empty context string, since the messages a Tom server has
 devices sign carry their own domain label. A malformed key or signature is an

@@ -50,6 +50,54 @@ class TomMlDsa65Ed25519Signature implements TomSignatureAlgorithm {
   ) => MlDsa65Ed25519.verify(message, signature, publicKey);
 }
 
+/// An ML-DSA-65 [TomSigner] over a key pair; signs with an empty context, as
+/// [TomMlDsa65Signature] verifies.
+class TomMlDsa65Signer implements TomSigner {
+  /// A signer over [keyPair], which it does not dispose.
+  TomMlDsa65Signer(this.keyPair);
+
+  /// A signer over a fresh key pair.
+  factory TomMlDsa65Signer.generate() =>
+      TomMlDsa65Signer(MlDsa65.generateKeyPair());
+
+  /// The key pair.
+  final MlDsa65KeyPair keyPair;
+
+  @override
+  String get algorithm => TomSignatures.mlDsa65;
+
+  @override
+  Uint8List get publicKey => keyPair.publicKey;
+
+  @override
+  Future<Uint8List> sign(Uint8List message) async =>
+      MlDsa65.sign(message, keyPair.secretKey);
+}
+
+/// A composite ML-DSA-65 + Ed25519 [TomSigner] over a key pair; signs with an
+/// empty context, as [TomMlDsa65Ed25519Signature] verifies.
+class TomMlDsa65Ed25519Signer implements TomSigner {
+  /// A signer over [keyPair], which it does not dispose.
+  TomMlDsa65Ed25519Signer(this.keyPair);
+
+  /// A signer over a fresh key pair.
+  static Future<TomMlDsa65Ed25519Signer> generate() async =>
+      TomMlDsa65Ed25519Signer(await MlDsa65Ed25519.generateKeyPair());
+
+  /// The key pair.
+  final MlDsa65Ed25519KeyPair keyPair;
+
+  @override
+  String get algorithm => TomSignatures.mlDsa65Ed25519;
+
+  @override
+  Uint8List get publicKey => keyPair.publicKey;
+
+  @override
+  Future<Uint8List> sign(Uint8List message) =>
+      MlDsa65Ed25519.sign(message, keyPair.secretKey);
+}
+
 /// Installs the post-quantum algorithms.
 abstract final class TomPqcSignatures {
   /// Registers [TomMlDsa65Signature] and [TomMlDsa65Ed25519Signature] with

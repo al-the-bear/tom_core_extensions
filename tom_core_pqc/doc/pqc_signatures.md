@@ -8,6 +8,7 @@ post-quantum keys.
 
 - [The Registry](#the-registry)
 - [The Algorithms](#the-algorithms)
+- [The Signers](#the-signers)
 - [In a Server](#in-a-server)
 - [Building](#building)
 - [Verification](#verification)
@@ -41,6 +42,30 @@ signed request — so a signature made for anything else never verifies.
 
 **Malformed input** — a key or a signature of the wrong length — is an invalid
 signature, never an error.
+
+## The Signers
+
+The private side of the two algorithms, as tom_crypto `TomSigner`s — what
+signs a server's audit anchors and the signed tree heads of its Merkle log
+(`TomKeyAuditAnchorSigner`), or any other message a `TomSignatures`
+verification checks:
+
+| Class | Algorithm | Over |
+| ----- | --------- | ---- |
+| `TomMlDsa65Signer` | `ml-dsa-65` | an `MlDsa65KeyPair` (`TomMlDsa65Signer.generate()` for a fresh one) |
+| `TomMlDsa65Ed25519Signer` | `ml-dsa-65-ed25519` | an `MlDsa65Ed25519KeyPair` (`await TomMlDsa65Ed25519Signer.generate()`) |
+
+Both sign with the empty context the algorithms verify with; neither disposes
+the key pair it was given.
+
+```dart
+TomPqcSignatures.install();
+final signer = TomKeyAuditAnchorSigner(
+  await TomMlDsa65Ed25519Signer.generate(),
+  keyId: 'audit-pq-1',
+);
+final verifier = TomKeyAuditAnchorVerifier({'audit-pq-1': signer.publicKey});
+```
 
 ## In a Server
 
@@ -88,6 +113,9 @@ tenant claim set (PQC-03), another key's signature refused for each (PQC-04),
 a composite with its ML-DSA-65 half wrong, its Ed25519 half wrong, or its
 ML-DSA-65 half taken from another composite refused (PQC-05), and an ML-DSA-65
 key refused while the algorithms are not installed (PQC-06).
+`test/pqc_signers_test.dart` has each signer sign what the registry verifies
+and nothing else, sign tom_core_server audit anchors (`verifyAgainstAnchor`
+matched) and its Merkle log's signed tree heads, refused under another key.
 `test/example_test.dart` runs the example.
 
 ```bash

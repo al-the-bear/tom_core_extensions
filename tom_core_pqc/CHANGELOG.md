@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- **Signers**: `TomMlDsa65Signer` and `TomMlDsa65Ed25519Signer`, tom_crypto
+  1.11.0 `TomSigner`s over ML-DSA-65 and composite key pairs — what signs
+  tom_core_server's audit anchors and Merkle log tree heads
+  (`TomKeyAuditAnchorSigner`). tom_crypto ^1.11.0.
+
 ## 0.1.0
 
 - **Post-quantum device signatures for Tom servers.**

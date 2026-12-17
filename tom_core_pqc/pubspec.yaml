@@ -5,7 +5,7 @@ description: >-
   so tom_core_server's device-key sign-in and signed requests accept them.
   tom_pqc compiles its C code through a build hook, so a program using this
   package is built with `dart build cli`.
-version: 0.1.0
+version: 0.2.0
 
 repository: https://github.com/al-the-bear/tom_core_extensions
 homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_pqc
@@ -15,7 +15,7 @@ environment:
 
 dependencies:
   # The registry the algorithms are installed in.
-  tom_crypto: ^1.10.0
+  tom_crypto: ^1.11.0
   # ML-DSA-65 (mldsa-native, vendored C, compiled by a build hook) and the
   # composite ML-DSA-65 + Ed25519. Its hook is why this package is not part of
   # tom_crypto or tom_core_server.
