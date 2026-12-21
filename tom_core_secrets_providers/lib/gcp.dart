@@ -8,3 +8,5 @@ library;
 
 export 'src/gcp/gcp_kms_key.dart';
 export 'src/gcp/gcp_secret_manager_provider.dart';
+export 'src/gcp/gcp_kms_key_importer.dart';
+export 'key_import.dart';

@@ -8,3 +8,5 @@ library;
 
 export 'src/vault/vault_secrets_provider.dart';
 export 'src/vault/vault_transit_key.dart';
+export 'src/vault/vault_transit_key_importer.dart';
+export 'key_import.dart';

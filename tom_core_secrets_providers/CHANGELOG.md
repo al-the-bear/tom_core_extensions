@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.4.0
+
+- **Key import** (`key_import.dart`, re-exported by `aws.dart`, `azure.dart`,
+  `gcp.dart`, `vault.dart`): `TomKeyImporter` with `TomImportKeyType`
+  (AES-256, RSA 2048/3072/4096, EC P-256/P-384) and `TomImportedKey`, and the
+  importers `TomAwsKmsKeyImporter` (`RSA_AES_KEY_WRAP_SHA_256`, or
+  `RSAES_OAEP_SHA_256` for AES and EC keys), `TomVaultTransitKeyImporter`,
+  `TomGcpKmsKeyImporter` (an import job, `RSA_OAEP_3072_SHA256_AES_256`) and
+  `TomAzureManagedHsmKeyImporter` (BYOK). The key is wrapped in memory for the
+  service's import key and never sent in clear; failures
+  `secrets.key_import.*`.
+- **Tenant keys:** `TomTenantKeyGeneration.generate` generates a key, imports
+  it, answers it as recovery shares (5, any 3) and keeps only its fingerprint;
+  `importFile` imports the key of an encrypted PKCS #8 or PKCS #12 file.
+- Depends on `tom_crypto` ^1.14.0 and `pointycastle` ^4.0.0.
+
 ## 1.3.0
 
 - **Google Cloud Secret Manager** (`gcp.dart`): `TomGcpSecretManagerProvider`,

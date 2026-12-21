@@ -13,3 +13,5 @@ library;
 export 'src/aws/aws_parameter_store_provider.dart';
 export 'src/aws/aws_secrets_provider.dart';
 export 'src/aws/aws_kms_key.dart';
+export 'src/aws/aws_kms_key_importer.dart';
+export 'key_import.dart';

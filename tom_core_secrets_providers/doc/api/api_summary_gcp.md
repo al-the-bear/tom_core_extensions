@@ -16,6 +16,7 @@ For how it wraps, its credentials, settings and error keys, see
 - [Classes](#classes)
   - [TomGcpSecretManagerProvider](#tomgcpsecretmanagerprovider)
   - [TomGcpKmsKeyEncryptionKey](#tomgcpkmskeyencryptionkey)
+  - [TomGcpKmsKeyImporter](#tomgcpkmskeyimporter)
 - [Typedefs](#typedefs)
 
 ## Overview
@@ -23,8 +24,9 @@ For how it wraps, its credentials, settings and error keys, see
 Source: `lib/src/gcp/`.
 
 | File | Declares |
-| ---- | -------- |
+| --- | --- |
 | `gcp/gcp_kms_key.dart` | `TomGcpTokenSource`, `TomGcpKmsKeyEncryptionKey` |
+| `gcp/gcp_kms_key_importer.dart` | `TomGcpKmsKeyImporter` |
 | `gcp/gcp_secret_manager_provider.dart` | `TomGcpSecretManagerProvider` |
 
 `TomGcpKmsKeyEncryptionKey` is registered in `TomKeyEncryptionKeyKinds` as the
@@ -38,6 +40,9 @@ TomWritableSecretsProvider  (tom_core_secrets)
 
 TomKeyEncryptionKey  (tom_core_secrets)
     └── TomGcpKmsKeyEncryptionKey
+
+TomKeyImporter  (key_import.dart)
+    └── TomGcpKmsKeyImporter  (implements)
 ```
 
 ## Classes
@@ -66,7 +71,7 @@ factory TomGcpSecretManagerProvider.fromConfiguration({
 ```
 
 | Member | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `configurationKey` · `defaultEndpoint` | static | `secrets.gcp`; `https://secretmanager.googleapis.com/`. |
 | `labelKey` · `labelValue` · `secretId` | `static final RegExp` | What Secret Manager takes. |
 | `project` · `token` · `endpoint` · `name` · `writer` | | The settings. |
@@ -102,7 +107,7 @@ resource name (`projects/<p>/locations/<l>/keyRings/<r>/cryptoKeys/<k>`).
 #### Static Members
 
 | Member | Description |
-| ------ | ----------- |
+| --- | --- |
 | `kind` | `'gcp-kms'`, the `fieldEncryption.keys` kind. |
 | `defaultEndpoint` | `https://cloudkms.googleapis.com/`. |
 | `keyNamePattern` | The crypto key resource name's pattern. |
@@ -112,7 +117,7 @@ resource name (`projects/<p>/locations/<l>/keyRings/<r>/cryptoKeys/<k>`).
 #### Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `id` | `String` | The key's id, as the keyring records it (override). |
 | `keyName` | `String` | The crypto key that wraps. |
 | `token` | `TomGcpTokenSource` | Where the bearer token comes from. |
@@ -121,14 +126,61 @@ resource name (`projects/<p>/locations/<l>/keyRings/<r>/cryptoKeys/<k>`).
 #### Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `wrap` | `Future<List<int>> wrap(List<int> dataKey, {required String keyId})` | *(override)* `encrypt` with the id as the associated data; answers the ciphertext. |
 | `unwrap` | `Future<List<int>> unwrap(List<int> wrapped, {required String keyId})` | *(override)* `decrypt` with the id as the associated data; another id is refused by Cloud KMS. |
 | `call` | `Future<Map<String, Object?>> call(String method, Map<String, Object?> request)` | One call of the crypto key's `method`; throws `secrets.kek.failed` for anything but a success, with the status and Google's message. |
 | `close` | `Future<void> close()` | Closes the HTTP client. |
 
+### TomGcpKmsKeyImporter
+
+A `TomKeyImporter` into Google Cloud KMS under `keyRing`
+(`projects/<p>/locations/<l>/keyRings/<r>`): an import job
+`tom-import-<name>` with `RSA_OAEP_3072_SHA256_AES_256`, waited for until it is
+`ACTIVE`; a crypto key `<name>` without a first version (`importOnly`); the
+material, wrapped in memory for the job's public key, imported as its version
+(`cryptoKeyVersions:import`, field `wrappedKey`). Requests carry a bearer token
+from `token`. It also re-exports `key_import.dart`: `TomKeyImporter`, `TomImportKeyType`, `TomImportedKey`, `TomTenantKeyGeneration`, `TomGeneratedTenantKey` ([API](api_summary_key_import.md)).
+
+- **Implements:** `TomKeyImporter`
+
+#### Constructors
+
+```dart
+TomGcpKmsKeyImporter({
+  required this.keyRing,
+  required this.token,
+  this.protectionLevel = 'SOFTWARE',
+  Uri? endpoint,
+  http.Client? httpClient,
+  this.pollInterval = const Duration(seconds: 2),
+  this.activationTimeout = const Duration(minutes: 5),
+})
+```
+
+#### Properties
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `keyRing` | `String` | The key ring the keys are created in. |
+| `token` | `TomGcpTokenSource` | Where the bearer token comes from, asked for every request. |
+| `protectionLevel` | `String` | `SOFTWARE` or `HSM`. |
+| `endpoint` | `Uri` | The Cloud KMS endpoint. |
+| `pollInterval` | `Duration` | How often a pending import job is looked at. |
+| `activationTimeout` | `Duration` | How long an import job may take to become active. |
+| `service` | `String` | `gcp-kms`. |
+| `supportedTypes` | `Set<TomImportKeyType>` | Every type. |
+
+#### Methods
+
+| Method | Signature | Description |
+| --- | --- | --- |
+| `importKey` | `Future<TomImportedKey> importKey(String name, TomProtectedValue material, {TomImportKeyType? type})` | Imports `material` as the crypto key `name` (`GOOGLE_SYMMETRIC_ENCRYPTION`, `RSA_SIGN_PSS_<bits>_SHA256`, `EC_SIGN_P256_SHA256`, `EC_SIGN_P384_SHA384`); answers its resource name and version. Throws `secrets.key_import.failed` for a job that does not become active, a refusal or an unreachable endpoint. |
+| `call` | `Future<Map<String, Object?>> call(String method, String resource, {Map<String, String>? query, Map<String, Object?>? body})` | Calls `v1/<resource>` with the bearer token — for a test or a tool. |
+| `close` | `Future<void> close()` | Closes the HTTP client. |
+
 ## Typedefs
 
 | Typedef | Definition | Description |
-| ------- | ---------- | ----------- |
+| --- | --- | --- |
 | `TomGcpTokenSource` | `Future<String> Function()` | An OAuth 2.0 access token for Google Cloud, asked before each request. |

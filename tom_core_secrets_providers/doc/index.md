@@ -6,8 +6,10 @@ a provider; the pages below carry the detail, one guide and one API summary per
 provider library.
 
 | Document | Covers |
-| -------- | ------ |
-| [api/api_summary_index.md](api/api_summary_index.md) | The index of the five API summaries: every public type and constant by library, and alphabetically |
+| --- | --- |
+| [api/api_summary_index.md](api/api_summary_index.md) | The index of the six API summaries: every public type and constant by library, and alphabetically |
+| [key_import.md](key_import.md) | `key_import.dart` and the importers of `aws.dart`, `vault.dart`, `gcp.dart`, `azure.dart`: importing a key into AWS KMS, Vault Transit, Google Cloud KMS and Azure Managed HSM wrapped for the service's import key, a tenant key generated, imported, split into recovery shares and forgotten, a key from a passphrase-protected file, the permissions, the error keys and the tests |
+| [api/api_summary_key_import.md](api/api_summary_key_import.md) | `key_import.dart`: `TomKeyImporter`, `TomImportKeyType`, `TomImportedKey`, `TomTenantKeyGeneration`, `TomGeneratedTenantKey` |
 | [writing_secrets.md](writing_secrets.md) | Writing for synchronisation: what each writable provider does for a put, a delete and a listing, labels and the writer's label, what is checked before sending, the `secrets.write.*` keys, and how it is tested (fakes, LocalStack) |
 | [aws_secrets.md](aws_secrets.md) | `aws.dart`: The reference syntax for secret names and ARNs, the configuration keys and their environment fallbacks, the resilient HTTP client and its destination policy, credentials and roles, request signing, refresh and rotation, the KMS key-encryption key for field encryption (`TomAwsKmsKeyEncryptionKey`), the error keys, and running the emulator suite |
 | [api/api_summary_aws.md](api/api_summary_aws.md) | `aws.dart`: Every public type and member, with signatures — Secrets Manager, Parameter Store (`TomAwsParameterStoreProvider`), KMS |
@@ -24,7 +26,7 @@ provider library.
 **Elsewhere in the workspace:**
 
 | Document | Covers |
-| -------- | ------ |
+| --- | --- |
 | [`tom_core_secrets/doc/secrets.md`](../../../core/tom_core_secrets/doc/secrets.md) | The secrets port: secret references, rotation, the provider interface and the settings a provider reads, the key-encryption key and its kinds, the error keys |
 | [`tom_core_server/doc/configuration.md`](../../../core/tom_core_server/doc/configuration.md#secret-references) | Secret references in a server's configuration sources, their precedence and the boot order |
 | [`tom_core_server/doc/configuration.md`](../../../core/tom_core_server/doc/configuration.md#outgoing-http-calls) § Outgoing HTTP Calls | The `httpClient` key: the timeout, retry, circuit-breaker and bulkhead policies of the provider's calls, overall and per destination |

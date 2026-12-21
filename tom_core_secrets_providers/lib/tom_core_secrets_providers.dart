@@ -14,5 +14,6 @@ library;
 export 'aws.dart';
 export 'azure.dart';
 export 'gcp.dart';
+export 'key_import.dart';
 export 'kubernetes.dart';
 export 'vault.dart';

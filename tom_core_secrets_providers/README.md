@@ -1,6 +1,6 @@
 # tom_core_secrets_providers
 
-Published on pub.dev as [`tom_core_secrets_providers` 1.3.0](https://pub.dev/packages/tom_core_secrets_providers).
+Published on pub.dev as [`tom_core_secrets_providers` 1.4.0](https://pub.dev/packages/tom_core_secrets_providers).
 
 > **Attribution.** The Tom Framework is developed by Peter Nicolai Alexis Kyaw.
 > These packages are BSD-3-Clause licensed and published on pub.dev.
@@ -10,7 +10,7 @@ written as `secret:<provider>:<path>#<field>` references, resolved at boot and
 refreshed on rotation. One library per provider:
 
 | Library | Provider | Registered as |
-| ------- | -------- | ------------- |
+| --- | --- | --- |
 | `package:tom_core_secrets_providers/aws.dart` | AWS Secrets Manager — `TomAwsSecretsProvider`; Systems Manager Parameter Store — `TomAwsParameterStoreProvider` | `aws`, `ssm` |
 | `package:tom_core_secrets_providers/azure.dart` | Azure Key Vault — `TomAzureKeyVaultSecretsProvider` | `azure` |
 | `package:tom_core_secrets_providers/gcp.dart` | Google Cloud Secret Manager — `TomGcpSecretManagerProvider`; Cloud KMS as a key-encryption key — `TomGcpKmsKeyEncryptionKey` | `gcp` |
@@ -40,7 +40,7 @@ Add it from pub.dev:
 ```yaml
 dependencies:
   tom_core_server: ^1.13.0
-  tom_core_secrets_providers: ^1.3.0
+  tom_core_secrets_providers: ^1.4.0
 ```
 
 Dart SDK `^3.10.0`. A server imports the library of the provider it registers;
@@ -81,7 +81,7 @@ instance or task role.
 ### Features
 
 | Type | What it does |
-| ---- | ------------ |
+| --- | --- |
 | `TomAwsSecretsProvider` | The `TomSecretsProvider` over Secrets Manager: `fetch` calls `GetSecretValue` for a secret id, answers its `SecretString`, or its `SecretBinary` when that is UTF-8 text, with the `VersionId`. `fromConfiguration` builds one from `secrets.aws`, falling back to the standard `AWS_*` variables. `call` is the signed client for any Secrets Manager action. Writable: `PutSecretValue` / `CreateSecret` with tags, `DeleteSecret`, `ListSecrets`. |
 | `TomAwsParameterStoreProvider` | Parameter Store as a provider, `secret:ssm:<name>[#<field>]`: `GetParameter` with decryption, the parameter's version; written as `SecureString` with tags; `fromConfiguration` from `secrets.ssm`. |
 | `TomAwsCredentialsSource` | `tom_core_cloud_credentials`' `Future<TomAwsCredentials> Function()`, defined beside `TomAwsV4Signer` — where each request's credentials come from. |
@@ -124,7 +124,7 @@ final provider = TomAwsSecretsProvider(
 ### Example
 
 | Example | Demonstrates |
-| ------- | ------------ |
+| --- | --- |
 | [`example/aws_secrets_example.dart`](example/aws_secrets_example.dart) | A signed `GetSecretValue`, a member of a JSON secret loaded through `TomSecrets`, and a rotation reaching a watcher on refresh — against an in-process stand-in for Secrets Manager, so it runs anywhere |
 
 ```bash
@@ -140,7 +140,7 @@ configuration resources; each setting falls back to the standard AWS variables
 when an `environment` map is passed:
 
 | Setting | Variable | Meaning |
-| ------- | -------- | ------- |
+| --- | --- | --- |
 | `region` | `AWS_REGION`, then `AWS_DEFAULT_REGION` | The region the secrets live in. Required. |
 | `accessKeyId` | `AWS_ACCESS_KEY_ID` | Required for the configured form. |
 | `secretAccessKey` | `AWS_SECRET_ACCESS_KEY` | Required for the configured form. |
@@ -173,7 +173,7 @@ key, so a boot that wants it at load applies it first — see
 ### Further documentation
 
 | Document | Covers |
-| -------- | ------ |
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of this package's documentation |
 | [doc/aws_secrets.md](doc/aws_secrets.md) | The reference syntax, configuration, credentials and roles, signing, refresh, the KMS key-encryption key, the error keys and the emulator suite |
 | [doc/api/api_summary_aws.md](doc/api/api_summary_aws.md) | Every public type and member |
@@ -214,7 +214,7 @@ no Azure SDK in between.
 ### Features
 
 | Type | What it does |
-| ---- | ------------ |
+| --- | --- |
 | `TomAzureKeyVaultSecretsProvider` | The `TomSecretsProvider` over Key Vault: `fetch` reads `secrets/<name>[/<version>]`, answers the value with the version taken from the secret's id, and retries once with a fresh token after a `401`. `fromConfiguration` builds one from `secrets.azure`, falling back to the variables Azure's SDKs read. Writable: `PUT secrets/<name>` with tags, `DELETE` (soft delete), the listing by tags. |
 | `TomAzureCredential` | Where the bearer token comes from — `token` and `invalidate`. The credential types are `tom_core_cloud_credentials`', re-exported by `azure.dart`. |
 | `TomAzureClientSecretCredential` | A service principal: tenant id, client id and client secret exchanged at Entra ID's token endpoint. |
@@ -261,7 +261,7 @@ final provider = TomAzureKeyVaultSecretsProvider(
 ### Example
 
 | Example | Demonstrates |
-| ------- | ------------ |
+| --- | --- |
 | [`example/azure_secrets_example.dart`](example/azure_secrets_example.dart) | A service principal's token, a field of a JSON secret loaded through `TomSecrets`, and a new version reaching a watcher on refresh while the cached token is reused — against in-process stand-ins for Entra ID and Key Vault, so it runs anywhere |
 
 ```bash
@@ -277,7 +277,7 @@ key of the configuration resources; each setting but `managedIdentity` falls
 back to an environment variable when an `environment` map is passed:
 
 | Setting | Variable | Meaning |
-| ------- | -------- | ------- |
+| --- | --- | --- |
 | `vaultUri` | `AZURE_KEYVAULT_URL` | The vault, `https://<name>.vault.azure.net/`. Required. |
 | `managedIdentity` | — | `true` uses the host's managed identity. |
 | `tenantId` · `clientId` · `clientSecret` | `AZURE_TENANT_ID` · `AZURE_CLIENT_ID` · `AZURE_CLIENT_SECRET` | A service principal. With `managedIdentity`, `clientId` selects a user-assigned identity. |
@@ -305,7 +305,7 @@ key, so a boot that wants it at load applies it first — see
 ### Further documentation
 
 | Document | Covers |
-| -------- | ------ |
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of this package's documentation |
 | [doc/azure_secrets.md](doc/azure_secrets.md) | The reference syntax, configuration, the three credentials and token caching, refresh, the Key Vault key-encryption key, the error keys and the emulator suite |
 | [doc/api/api_summary_azure.md](doc/api/api_summary_azure.md) | Every public type and member |
@@ -398,7 +398,7 @@ secret id exchanged for a token that is renewed by logging in again).
 ### Features
 
 | Type | What it does |
-| ---- | ------------ |
+| --- | --- |
 | `TomVaultSecretsProvider` | The `TomSecretsProvider` over Vault: `fetch` reads a path through `GET /v1/<path>`, understands KV version 1 and 2, sends the namespace header, and retries once with a fresh token after a `403`. `fromConfiguration` builds one from `secrets.vault`, falling back to Vault's own environment variables. |
 | `TomVaultAuth` | How the provider obtains its token — `token` and `invalidate`. |
 | `TomVaultTokenAuth` | A fixed token. |
@@ -446,7 +446,7 @@ final provider = TomVaultSecretsProvider(
 ### Example
 
 | Example | Demonstrates |
-| ------- | ------------ |
+| --- | --- |
 | [`example/vault_secrets_example.dart`](example/vault_secrets_example.dart) | Building the provider from configuration, loading two fields of one KV v2 entry, and a rotation reaching a watcher on refresh — against an in-process stand-in for Vault, so it runs anywhere |
 
 ```bash
@@ -462,7 +462,7 @@ the configuration resources; each setting falls back to an environment
 variable when an `environment` map is passed:
 
 | Setting | Variable | Meaning |
-| ------- | -------- | ------- |
+| --- | --- | --- |
 | `address` | `VAULT_ADDR` | Where Vault answers. Required. |
 | `token` | `VAULT_TOKEN` | A fixed token. |
 | `roleId` · `secretId` | `VAULT_ROLE_ID` · `VAULT_SECRET_ID` | AppRole; preferred over a token when both are given. |
@@ -494,7 +494,7 @@ key, so a boot that wants it at load applies it first — see
 ### Further documentation
 
 | Document | Covers |
-| -------- | ------ |
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of this package's documentation |
 | [doc/vault_secrets.md](doc/vault_secrets.md) | The reference syntax, configuration, the two auth methods, namespaces, refresh, the Transit key-encryption key, the error keys and the emulator suite |
 | [doc/api/api_summary_vault.md](doc/api/api_summary_vault.md) | Every public type and member |
@@ -520,7 +520,7 @@ of this package adds a key that never leaves its service, as a `kind` of
 `fieldEncryption.keys` entry:
 
 | Kind | Class | Library | Wraps with | Settings |
-| ---- | ----- | ------- | ---------- | -------- |
+| --- | --- | --- | --- | --- |
 | `aws-kms` | `TomAwsKmsKeyEncryptionKey` | `aws.dart` | KMS `Encrypt` / `Decrypt`, encryption context `{"tom-data-key": <id>}` | `kmsKeyId` (required), `region`, `endpoint` |
 | `vault-transit` | `TomVaultTransitKeyEncryptionKey` | `vault.dart` | Transit `encrypt` / `decrypt`, associated data `tom-data-key:<id>` | `keyName` (required), `mount` (default `transit`) |
 | `azure-keyvault` | `TomAzureKeyVaultKeyEncryptionKey` | `azure.dart` | Key Vault `wrapkey` / `unwrapkey`, the id framed into the wrapped bytes | `keyName` (required), `keyVersion`, `algorithm` (default `RSA-OAEP-256`) |
@@ -564,25 +564,64 @@ permissions and the tests are in each provider's guide —
 the field-encryption side in
 [`tom_core_server/doc/object_persistence.md`](../../core/tom_core_server/doc/object_persistence.md#keys-held-by-a-key-management-service).
 
+## Key import and tenant keys
+
+A key a key service is to hold is imported through the service's **wrapped
+import** (`key_import.dart`, re-exported by `aws.dart`, `azure.dart`,
+`gcp.dart` and `vault.dart`): the importer fetches the service's import key and
+wraps the key for it in memory — `tom_crypto`'s `TomRsaAesKeyWrap`, PKCS #11's
+`CKM_RSA_AES_KEY_WRAP` — so it never travels in clear. The key is a
+`TomProtectedValue` throughout; an AES-256 key, or an RSA or EC private key in
+PKCS #8.
+
+| Service | Importer | Library |
+| --- | --- | --- |
+| AWS KMS | `TomAwsKmsKeyImporter` (`CreateKey` `EXTERNAL`, `GetParametersForImport`, `ImportKeyMaterial`, alias) | `aws.dart` |
+| Vault Transit | `TomVaultTransitKeyImporter` (`wrapping_key`, `keys/<name>/import`) | `vault.dart` |
+| Google Cloud KMS | `TomGcpKmsKeyImporter` (an import job, `cryptoKeyVersions:import`) | `gcp.dart` |
+| Azure Managed HSM | `TomAzureManagedHsmKeyImporter` (BYOK under a key-exchange key) | `azure.dart` |
+
+`TomTenantKeyGeneration.generate(importer, name)` generates a tenant's AES-256
+key, imports it, answers it once as five recovery shares of which any three
+restore it (`TomRecoveryShare` text with a four-word check code), keeps only its
+fingerprint and forgets the key; `TomTenantKeyGeneration.importFile` imports the
+key of an encrypted PKCS #8 or PKCS #12 file, its passphrase used once.
+
+```dart
+import 'package:tom_core_secrets_providers/vault.dart';
+
+final generated = await TomTenantKeyGeneration.generate(
+  TomVaultTransitKeyImporter(vault: vaultProvider),
+  'tenant-acme',
+);
+// generated.shares → one per keeper; generated.fingerprint → kept
+```
+
+The import per service, its permissions, the error keys
+(`secrets.key_import.*`) and the tests: [doc/key_import.md](doc/key_import.md).
+
 ## Dependencies
 
 | Dependency | Kind | For |
-| ---------- | ---- | --- |
+| --- | --- | --- |
 | `tom_core_secrets` | runtime | `TomSecretsProvider`, `TomSecretPayload`, `TomSecretsException`, `TomSecretsConfiguration` (the settings a provider reads), `TomKeyEncryptionKey` and `TomKeyEncryptionKeyKinds.register` (the key-encryption keys) |
 | `tom_core_cloud_credentials` | runtime | the SigV4 signer `TomAwsV4Signer` with `TomAwsCredentials` and `TomAwsCredentialsSource` (`aws.dart`); the Azure credentials (`azure.dart`, re-exported); the Google metadata and service-account tokens (`gcp.dart`) |
 | `tom_core_kernel` | runtime | `TomResilientClient`, the default client |
 | `http` | runtime | the Secrets Manager, Parameter Store, KMS, Key Vault, Secret Manager, Kubernetes and Vault HTTP APIs |
 | `crypto` | runtime | SHA-256 and HMAC for SigV4 (`aws.dart`) |
+| `tom_crypto` | runtime | `TomProtectedValue`, the key wrap of the imports (`TomRsaAesKeyWrap`), the recovery shares (`TomShamir`) and the key files (`TomKeyFiles`) (`key_import.dart`) |
+| `pointycastle` | runtime | RSA-OAEP of AWS KMS's direct import form (`aws.dart`) |
 | `test`, `lints` | dev | the suites |
 | `tom_core_server` | dev | the key-encryption-key contract test, which installs each key into the server's field encryption (`test/support/key_encryption_key_contract.dart`) |
 
 ## Status
 
-Version **1.3.0**. `dart test` runs the unit suites, which drive each cloud
+Version **1.4.0**. `dart test` runs the unit suites, which drive each cloud
 provider against `MockClient` stand-ins — fakes of each API for the writes —
 and the three examples. The tests tagged
 `emulator` run against each provider's emulator and skip themselves when it does
 not answer; `tool/run_aws_emulator_tests.sh`, `tool/run_azure_emulator_tests.sh`
 and `tool/run_vault_emulator_tests.sh` start one in Docker, run that provider's
 emulator tests, and fail when every one of them skipped; the AWS one runs
-Secrets Manager, Parameter Store and KMS, the writes included.
+Secrets Manager, Parameter Store and KMS, the writes and the key import
+included, the Vault one the Transit key import too.
