@@ -7,6 +7,14 @@ field-level encryption (the kind `gcp-kms`), or any program that keeps a
 data key wrapped, can keep its key in Cloud KMS. There is no Google secrets
 provider in this package.
 
+## A tenant's own key
+
+The same key kind serves a tenant that brings its own key: `tom_core_server`'s
+`TomTenantKeyEncryption` builds the tenant's key from a `TomTenantKekReference`
+of kind `gcp-kms` whose settings are the key's resource settings — no credential; the key service
+is reached with the installation's identity, which the tenant grants wrap and
+unwrap on its key. See [`tom_core_server/doc/authentication.md`](../../../core/tom_core_server/doc/authentication.md#a-tenants-own-key-encryption-key).
+
 ## How it wraps
 
 A data key is wrapped with the crypto key's REST method `encrypt` and
@@ -61,7 +69,7 @@ fieldEncryption:
 ```
 
 | Setting | Required | Meaning |
-| ------- | -------- | ------- |
+| --- | --- | --- |
 | `keyName` | yes | the crypto key's resource name |
 | `endpoint` | no | a regional or private endpoint, or a test's fake; default `https://cloudkms.googleapis.com/` |
 
@@ -71,7 +79,7 @@ fieldEncryption:
 ## Error keys
 
 | Key | When |
-| --- | ---- |
+| --- | --- |
 | `secrets.kek.config.invalid` | no `keyName`, or one that is not a crypto key's resource name |
 | `secrets.kek.failed` | no token, Cloud KMS unreachable, or it refused the call (the status and Google's message are in the text): a refused token (`UNAUTHENTICATED`), no permission (`PERMISSION_DENIED`), another data key id (`INVALID_ARGUMENT`) |
 

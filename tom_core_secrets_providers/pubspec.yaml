@@ -29,6 +29,8 @@ dependencies:
     path: ../../core/tom_core_secrets
 
 dev_dependencies:
+  # Signing with a tenant's key in the tenant-key scenario.
+  dart_jsonwebtoken: ^3.1.1
   lints: ^6.0.0
   test: ^1.25.6
   # The key-encryption-key contract test installs each key into the server's

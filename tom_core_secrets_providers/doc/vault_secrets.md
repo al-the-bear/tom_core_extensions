@@ -37,7 +37,7 @@ prints and its documentation uses — so the provider sends `GET /v1/<path>` and
 nothing is translated:
 
 | Reference | Reads |
-| --------- | ----- |
+| --- | --- |
 | `secret:vault:secret/data/billing#jwt` | field `jwt` of the KV version 2 entry `billing`, engine mounted at `secret/` |
 | `secret:vault:legacy/billing#jwt` | field `jwt` of the KV version 1 entry `billing`, engine mounted at `legacy/` |
 | `secret:vault:database/creds/reporting#password` | field `password` of the credentials the database engine issues for the role `reporting` |
@@ -112,7 +112,7 @@ secrets:
 ```
 
 | Setting | Variable | Default | Meaning |
-| ------- | -------- | ------- | ------- |
+| --- | --- | --- | --- |
 | `address` | `VAULT_ADDR` | — | Where Vault answers. Without it the provider is refused, `secrets.vault.config.missing_address`. |
 | `roleId` · `secretId` | `VAULT_ROLE_ID` · `VAULT_SECRET_ID` | — | AppRole. When both are present they win over a token. |
 | `appRoleMount` | `VAULT_APPROLE_MOUNT` | `approle` | Where the AppRole method is mounted. |
@@ -246,7 +246,7 @@ fieldEncryption:
 ```
 
 | Setting | Default | Meaning |
-| ------- | ------- | ------- |
+| --- | --- | --- |
 | `keyName` | required | The Transit key that wraps. Without it the entry is refused, `secrets.kek.config.invalid`. |
 | `mount` | `transit` | Where the Transit engine is mounted. |
 
@@ -260,9 +260,20 @@ encrypted (down to its `min_decryption_version`), so a Transit rotation needs no
 `fieldEncryption.keys`.
 
 | Key | When |
-| --- | ---- |
+| --- | --- |
 | `secrets.kek.config.invalid` | The entry has no `keyName`. |
 | `secrets.kek.failed` | Vault could not be reached, or refused the call — no such key or mount, a policy that denies it, or a wrapped key that does not decrypt under the asked data key id. |
+
+### A tenant's own key
+
+The same key kind serves a tenant that brings its own key: `tom_core_server`'s
+`TomTenantKeyEncryption` builds the tenant's key from a `TomTenantKekReference`
+of kind `vault-transit` whose settings are `{keyName}` — no credential; the key service
+is reached with the installation's identity, which the tenant grants wrap and
+unwrap on its key. See [`tom_core_server/doc/authentication.md`](../../../core/tom_core_server/doc/authentication.md#a-tenants-own-key-encryption-key).
+In `test/vault/vault_tenant_key_encryption_emulator_test.dart` against the emulator the tenant's keys sign while the key is
+usable and stop, reported as `tenant_kek.revoked`, once deleting the Transit key refuses it;
+`transit/keys/<name>/rotate` followed by `rewrap(tenant)` re-wraps under the new version (`vault:v2:`).
 
 ## Error keys
 
@@ -270,7 +281,7 @@ Every failure is a `TomSecretsException`; its message names the path, never a
 secret's value.
 
 | Key | When |
-| --- | ---- |
+| --- | --- |
 | `secrets.vault.config.missing_address` | `fromConfiguration` found neither `secrets.vault.address` nor `VAULT_ADDR`. |
 | `secrets.vault.config.missing_credentials` | `fromConfiguration` found neither an AppRole pair nor a token. |
 | `secrets.vault.login_failed` | Vault answered the AppRole login without a client token. |
@@ -293,7 +304,7 @@ The framework adds its own around them — `secrets.field.required`,
 ## Verification
 
 | Suite | Settles |
-| ----- | ------- |
+| --- | --- |
 | `test/vault/vault_secrets_provider_test.dart` | `fromConfiguration`'s settings, environment fallbacks, AppRole preference and refusals; the token and namespace headers on `/v1/<path>`; a refused AppRole token replaced by one new login; an unreachable Vault failing by key without the secret. Runs against `MockClient`. |
 | `test/vault/example_test.dart` | Runs `example/vault_secrets_example.dart` and requires exit 0. |
 | `test/vault/vault_emulator_test.dart` | Tagged `emulator`. Against a real Vault: a KV version 2 field with its version, references resolved through `TomSecrets`, a rotation reaching a watcher, a KV version 1 entry, `not_found` for an absent path, an AppRole login reading what its policy allows and refused what it does not, and a wrong secret id unable to log in. Skips itself when no Vault answers. |

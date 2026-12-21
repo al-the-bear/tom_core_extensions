@@ -32,7 +32,7 @@ secret:aws:<secret name or ARN>[#<field>]
 ```
 
 | Reference | Reads |
-| --------- | ----- |
+| --- | --- |
 | `secret:aws:prod/billing#password` | member `password` of the JSON object the secret `prod/billing` holds |
 | `secret:aws:prod/jwt-key` | the whole `SecretString` of `prod/jwt-key` |
 | `secret:aws:arn:aws:secretsmanager:eu-west-1:123456789012:secret:prod/billing-AbCdEf#user` | member `user`, by ARN — the colons of an ARN belong to the path |
@@ -105,7 +105,7 @@ secrets:
 ```
 
 | Setting | Variables | Default | Meaning |
-| ------- | --------- | ------- | ------- |
+| --- | --- | --- | --- |
 | `region` | `AWS_REGION`, `AWS_DEFAULT_REGION` | — | The region. Without it the provider is refused, `secrets.aws.config.missing_region`. |
 | `accessKeyId` | `AWS_ACCESS_KEY_ID` | — | The access key id. |
 | `secretAccessKey` | `AWS_SECRET_ACCESS_KEY` | — | The secret access key. Without both keys the provider is refused, `secrets.aws.config.missing_credentials`. |
@@ -236,7 +236,7 @@ fieldEncryption:
 ```
 
 | Setting | Default | Meaning |
-| ------- | ------- | ------- |
+| --- | --- | --- |
 | `kmsKeyId` | required | The KMS key that wraps: a key id, an ARN or an alias such as `alias/field-keys`. Without it the entry is refused, `secrets.kek.config.invalid`. |
 | `region` | the provider's region (`secrets.aws.region`, `AWS_REGION`, `AWS_DEFAULT_REGION`) | The region the KMS key lives in. |
 | `endpoint` | `AWS_ENDPOINT_URL_KMS`, else `https://kms.<region>.amazonaws.com/` | A VPC endpoint, or an emulator. |
@@ -256,9 +256,20 @@ automatic key rotation needs no `rewrap`; moving to another KMS key is a
 key-encryption-key rotation in `fieldEncryption.keys`.
 
 | Key | When |
-| --- | ---- |
+| --- | --- |
 | `secrets.kek.config.invalid` | The entry has no `kmsKeyId`. |
 | `secrets.kek.failed` | KMS could not be reached, or refused the call — a key it does not hold, access denied, or a wrapped key that does not decrypt under the asked data key id (encryption context mismatch); the message carries KMS's error type. |
+
+### A tenant's own key
+
+The same key kind serves a tenant that brings its own key: `tom_core_server`'s
+`TomTenantKeyEncryption` builds the tenant's key from a `TomTenantKekReference`
+of kind `aws-kms` whose settings are `{kmsKeyId, region}` — no credential; the key service
+is reached with the installation's identity, which the tenant grants wrap and
+unwrap on its key. See [`tom_core_server/doc/authentication.md`](../../../core/tom_core_server/doc/authentication.md#a-tenants-own-key-encryption-key).
+In `test/aws/aws_tenant_key_encryption_emulator_test.dart` against the emulator the tenant's keys sign while the key is
+usable and stop, reported as `tenant_kek.revoked`, once `DisableKey` refuses it;
+a tenant moving to a new KMS key re-wraps with `rewrap(tenant, to:)`.
 
 ## Parameter Store
 
@@ -286,7 +297,7 @@ Every failure is a `TomSecretsException`; its message names the secret id and
 carries AWS's own explanation of a refusal, never a secret's value.
 
 | Key | When |
-| --- | ---- |
+| --- | --- |
 | `secrets.aws.config.missing_region` | `fromConfiguration` found no region. |
 | `secrets.aws.config.missing_credentials` | `fromConfiguration` found no access key id or secret access key. |
 | `secrets.aws.binary_not_text` | The secret is `SecretBinary` that is not UTF-8 text. |
@@ -312,7 +323,7 @@ The framework adds its own around them — `secrets.field.required`,
 ## Verification
 
 | Suite | Settles |
-| ----- | ------- |
+| --- | --- |
 | `test/aws/aws_secrets_provider_test.dart` | `fromConfiguration`'s settings, the environment fallbacks and its refusals; a SigV4-signed `GetSecretValue` for the secret id; `ResourceNotFoundException` mapped to `not_found` and other refusals to `failed`; a binary secret that is not text refused by key. Runs against `MockClient`. |
 | `test/aws/example_test.dart` | Runs `example/aws_secrets_example.dart` and requires exit 0. |
 | `test/aws/aws_emulator_test.dart` | Tagged `emulator`. Against LocalStack: a plain secret with its version, a member of a JSON secret resolved through `TomSecrets`, a binary secret that is text, a rotation reaching a watcher, and `not_found` for an absent secret. Skips itself when LocalStack does not answer. |

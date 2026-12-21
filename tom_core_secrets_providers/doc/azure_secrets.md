@@ -34,7 +34,7 @@ secret:azure:<name>[/<version>][#<field>]
 ```
 
 | Reference | Reads |
-| --------- | ----- |
+| --- | --- |
 | `secret:azure:smtp-password` | the current version of the secret `smtp-password` |
 | `secret:azure:smtp-password/4f0c…` | that version, and no other |
 | `secret:azure:db#password` | member `password` of the JSON object the secret `db` holds |
@@ -109,7 +109,7 @@ secrets:
 ```
 
 | Setting | Variable | Meaning |
-| ------- | -------- | ------- |
+| --- | --- | --- |
 | `vaultUri` | `AZURE_KEYVAULT_URL` | The vault. Without it the provider is refused, `secrets.azure.config.missing_vault`. |
 | `managedIdentity` | — | When `true` (a YAML boolean), the host's managed identity is used, whatever else is set. |
 | `clientId` | `AZURE_CLIENT_ID` | The service principal's application id; with `managedIdentity`, the client id of a user-assigned identity. |
@@ -134,7 +134,7 @@ bulkhead per destination. Three destinations are involved, each with its own
 circuit:
 
 | Destination | Calls | Retried |
-| ----------- | ----- | ------- |
+| --- | --- | --- |
 | The vault, `https://<name>.vault.azure.net` | `GET` of a secret | yes, after a connection failure, a timeout or a `429`/`502`/`503`/`504` |
 | Entra ID, `https://login.microsoftonline.com` (or `authorityHost`) | the service principal's token `POST` | no |
 | The managed identity endpoint, `IDENTITY_ENDPOINT` or `http://169.254.169.254` | the identity's token `GET` | yes |
@@ -181,7 +181,7 @@ sovereign cloud's is given.
 for the resource `tomAzureKeyVaultResource` (`https://vault.azure.net`):
 
 | Where | Detected by | Request |
-| ----- | ----------- | ------- |
+| --- | --- | --- |
 | App Service, Functions, Container Apps | `IDENTITY_HEADER` set (or `identityHeader` passed) | `GET <IDENTITY_ENDPOINT>?api-version=2019-08-01&resource=…` with `X-IDENTITY-HEADER` |
 | A VM, a scale set, AKS with the metadata endpoint | otherwise | `GET http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=…` with `Metadata: true` |
 
@@ -262,7 +262,7 @@ fieldEncryption:
 ```
 
 | Setting | Default | Meaning |
-| ------- | ------- | ------- |
+| --- | --- | --- |
 | `keyName` | required | The vault key that wraps. Without it the entry is refused, `secrets.kek.config.invalid`. |
 | `keyVersion` | the key's current version, read from the vault once | The key version that wraps. |
 | `algorithm` | `RSA-OAEP-256` | The wrapping algorithm, one of `TomAzureKeyVaultKeyEncryptionKey.algorithms`: `RSA-OAEP-256` or `RSA-OAEP` for an RSA key, `A256KW` for an AES key on a Managed HSM. Another is refused, `secrets.kek.config.invalid`. |
@@ -288,9 +288,20 @@ The identity needs the key operations `wrapKey` and `unwrapKey` (the
 permissions), and reading the key (`get`) when `keyVersion` is not set.
 
 | Key | When |
-| --- | ---- |
+| --- | --- |
 | `secrets.kek.config.invalid` | The entry has no `keyName`, or names an algorithm not in `algorithms`. |
 | `secrets.kek.failed` | Key Vault could not be reached or refused the call — a key it does not hold, an operation the identity may not perform; a wrapped key that names no key version; a frame that records another data key id; or a data key id too long to frame. |
+
+### A tenant's own key
+
+The same key kind serves a tenant that brings its own key: `tom_core_server`'s
+`TomTenantKeyEncryption` builds the tenant's key from a `TomTenantKekReference`
+of kind `azure-keyvault` whose settings are `{keyName}` — no credential; the key service
+is reached with the installation's identity, which the tenant grants wrap and
+unwrap on its key. See [`tom_core_server/doc/authentication.md`](../../../core/tom_core_server/doc/authentication.md#a-tenants-own-key-encryption-key).
+In `test/azure/azure_tenant_key_encryption_emulator_test.dart` against the emulator the tenant's keys sign while the key is
+usable and stop, reported as `tenant_kek.revoked`, once deleting the key refuses it;
+a new key version followed by `rewrap(tenant)` re-wraps under it.
 
 ## Writing
 
@@ -306,7 +317,7 @@ Every failure is a `TomSecretsException`; its message names the secret, never
 its value.
 
 | Key | When |
-| --- | ---- |
+| --- | --- |
 | `secrets.azure.config.missing_vault` | `fromConfiguration` found neither `secrets.azure.vaultUri` nor `AZURE_KEYVAULT_URL`. |
 | `secrets.azure.config.missing_credentials` | `fromConfiguration` found neither `managedIdentity: true` nor a complete service principal. |
 | `secrets.azure.token_failed` | The token endpoint refused, answered without a token, or could not be reached (parameter `status` when it answered). |
@@ -331,7 +342,7 @@ The framework adds its own around them — `secrets.field.required`,
 ## Verification
 
 | Suite | Settles |
-| ----- | ------- |
+| --- | --- |
 | `test/azure/azure_secrets_provider_test.dart` | `fromConfiguration` with a service principal from the configuration, from the Azure variables, and a managed identity on request, and its refusals; a fetch reading the value and the version from the id with a bearer; `404` as `not_found` and other failures as `failed`; a `401` dropping the token and retrying once; a token reused until shortly before it expires; a managed identity asking the instance metadata endpoint or App Service's; a refused or unreachable token endpoint as `token_failed`. Runs against `MockClient`. |
 | `test/azure/example_test.dart` | Runs `example/azure_secrets_example.dart` and requires exit 0. |
 | `test/azure/azure_emulator_test.dart` | Tagged `emulator`. Against Lowkey Vault: a plain secret read with a managed-identity token, fields of a JSON secret resolved through `TomSecrets`, a new version reaching a watcher while a pinned version does not move, `not_found` for an absent secret, and a missing identity endpoint refused as `token_failed`. Skips itself when the emulator does not answer. |
