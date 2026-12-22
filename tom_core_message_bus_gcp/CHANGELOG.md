@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- **Breaking:** `TomPubSubMessageBus.metadataServer` is
+  `tom_core_cloud_credentials`' `TomGoogleMetadataCredential` (^1.2.0) as a
+  token source; the bus has no metadata-server code of its own. A failure is a
+  `TomCloudCredentialException` — `cloud_credentials.gcp_metadata.unreachable`,
+  `.refused` or `.malformed` — instead of `message_bus.pubsub.no_token`, which
+  is gone. `environment` names another metadata server in `GCE_METADATA_HOST`.
+
 ## 0.2.0
 
 - **Breaking:** `TomPubSubMessageBus.serviceAccountCredential` returns a

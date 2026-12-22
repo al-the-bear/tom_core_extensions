@@ -9,11 +9,17 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
+import 'package:tom_core_cloud_credentials/tom_core_cloud_credentials.dart'
+    show TomCloudCredentialException;
 import 'package:tom_core_message_bus/tom_core_message_bus.dart';
 import 'package:tom_core_message_bus_gcp/tom_core_message_bus_gcp.dart';
 
 Matcher _keyed(String key) =>
     throwsA(isA<TomBusException>().having((e) => e.key, 'key', key));
+
+Matcher _credentialKeyed(String key) => throwsA(
+  isA<TomCloudCredentialException>().having((e) => e.key, 'key', key),
+);
 
 TomPubSubMessageBus _bus(MockClient client, {TomGcpTokenSource? token}) =>
     TomPubSubMessageBus(projectId: 'p', token: token, httpClient: client);
@@ -181,30 +187,109 @@ void main() {
     );
   });
 
-  test('GB-U10: the metadata server token is cached until a minute before it '
-      'expires; a refusal is keyed (message_bus.pubsub.no_token)', () async {
-    var now = DateTime.utc(2026, 11, 6, 12);
-    var asked = 0;
+  test(
+    'GB-U10: the metadata server token is cached until a minute before it '
+    'expires; a refusal is keyed (cloud_credentials.gcp_metadata.refused)',
+    () async {
+      var now = DateTime.utc(2026, 11, 6, 12);
+      var asked = 0;
+      final source = TomPubSubMessageBus.metadataServer(
+        clock: () => now,
+        httpClient: MockClient((request) async {
+          expect(request.headers['Metadata-Flavor'], 'Google');
+          expect(request.url.host, 'metadata.google.internal');
+          asked++;
+          return http.Response(
+            jsonEncode({'access_token': 't$asked', 'expires_in': 3600}),
+            200,
+          );
+        }),
+      );
+      expect(await source(), 't1');
+      now = now.add(const Duration(minutes: 58));
+      expect(await source(), 't1');
+      now = now.add(const Duration(minutes: 2));
+      expect(await source(), 't2');
+
+      final refused = TomPubSubMessageBus.metadataServer(
+        httpClient: MockClient((_) async => http.Response('', 404)),
+      );
+      await expectLater(
+        refused(),
+        _credentialKeyed('cloud_credentials.gcp_metadata.refused'),
+      );
+    },
+  );
+
+  test('GB-U11: against a fake metadata server named by GCE_METADATA_HOST, '
+      'the bus carries its token; an answer without one is malformed, a '
+      'server that is gone unreachable', () async {
+    var tokens = 0;
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    server.listen((request) async {
+      final path = request.uri.path;
+      if (request.headers.value('Metadata-Flavor') != 'Google') {
+        request.response.statusCode = 403;
+      } else if (path ==
+          '/computeMetadata/v1/instance/service-accounts/default/token') {
+        tokens++;
+        request.response.write(
+          jsonEncode({'access_token': 'meta-$tokens', 'expires_in': 3600}),
+        );
+      } else {
+        request.response.statusCode = 404;
+      }
+      await request.response.close();
+    });
+    final host = 'localhost:${server.port}';
     final source = TomPubSubMessageBus.metadataServer(
-      clock: () => now,
-      httpClient: MockClient((request) async {
-        expect(request.headers['Metadata-Flavor'], 'Google');
-        asked++;
+      environment: {'GCE_METADATA_HOST': host},
+    );
+
+    final sent = <String?>[];
+    final bus = _bus(
+      MockClient((request) async {
+        sent.add(request.headers['authorization']);
         return http.Response(
-          jsonEncode({'access_token': 't$asked', 'expires_in': 3600}),
+          jsonEncode({
+            'messageIds': ['1'],
+          }),
           200,
         );
       }),
+      token: source,
     );
-    expect(await source(), 't1');
-    now = now.add(const Duration(minutes: 58));
-    expect(await source(), 't1');
-    now = now.add(const Duration(minutes: 2));
-    expect(await source(), 't2');
+    await bus.publish('orders', 'x');
+    expect(sent, isNotEmpty);
+    expect(sent.toSet(), {'Bearer meta-1'});
+    expect(tokens, 1, reason: 'the token is cached');
+    await bus.close();
 
-    final refused = TomPubSubMessageBus.metadataServer(
-      httpClient: MockClient((_) async => http.Response('', 404)),
+    final malformedServer = await HttpServer.bind(
+      InternetAddress.loopbackIPv4,
+      0,
     );
-    await expectLater(refused(), _keyed('message_bus.pubsub.no_token'));
+    addTearDown(() => malformedServer.close(force: true));
+    malformedServer.listen((request) async {
+      request.response.write('{}');
+      await request.response.close();
+    });
+    await expectLater(
+      TomPubSubMessageBus.metadataServer(
+        environment: {'GCE_METADATA_HOST': 'localhost:${malformedServer.port}'},
+      )(),
+      _credentialKeyed('cloud_credentials.gcp_metadata.malformed'),
+    );
+
+    final gone = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    final port = gone.port;
+    await gone.close();
+    await expectLater(
+      TomPubSubMessageBus.metadataServer(
+        environment: {'GCE_METADATA_HOST': 'localhost:$port'},
+      )(),
+      _credentialKeyed('cloud_credentials.gcp_metadata.unreachable'),
+    );
   });
 }

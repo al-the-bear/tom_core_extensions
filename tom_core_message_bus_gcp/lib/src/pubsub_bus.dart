@@ -9,7 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:tom_core_kernel/tom_core_kernel.dart';
 import 'package:tom_core_message_bus/tom_core_message_bus.dart';
 import 'package:tom_core_cloud_credentials/tom_core_cloud_credentials.dart'
-    show TomGoogleServiceAccountCredential;
+    show TomGoogleMetadataCredential, TomGoogleServiceAccountCredential;
 
 /// Supplies the OAuth access token a Pub/Sub request carries — called for
 /// every request; a source caches its token and mints a fresh one before it
@@ -119,41 +119,25 @@ class TomPubSubMessageBus implements TomMessageBus {
 
   /// A token source asking the metadata server of the Compute Engine, GKE or
   /// Cloud Run host for the default service account's token, cached until a
-  /// minute before it expires.
+  /// minute before it expires: [TomGoogleMetadataCredential]'s, from
+  /// `tom_core_cloud_credentials`.
+  ///
+  /// The metadata server is `metadata.google.internal`, or the host
+  /// `GCE_METADATA_HOST` names in [environment] (an emulator, a test). Its
+  /// call throws a `TomCloudCredentialException`:
+  /// `cloud_credentials.gcp_metadata.unreachable` (transient) when the server
+  /// cannot be reached, `cloud_credentials.gcp_metadata.refused` when it
+  /// answers with an error status, `cloud_credentials.gcp_metadata.malformed`
+  /// when its answer carries no token.
   static TomGcpTokenSource metadataServer({
     http.Client? httpClient,
     DateTime Function()? clock,
-  }) {
-    final client = httpClient ?? http.Client();
-    final now = clock ?? DateTime.now;
-    String? token;
-    DateTime? expires;
-    return () async {
-      final until = expires;
-      if (token != null && until != null && now().isBefore(until)) {
-        return token!;
-      }
-      final response = await client.get(
-        Uri.parse(
-          'http://metadata.google.internal/computeMetadata/v1/instance/'
-          'service-accounts/default/token',
-        ),
-        headers: const {'Metadata-Flavor': 'Google'},
-      );
-      if (response.statusCode != 200) {
-        throw TomBusException(
-          'message_bus.pubsub.no_token',
-          'The metadata server answered ${response.statusCode} for a token.',
-          parameters: {'status': response.statusCode},
-        );
-      }
-      final json = jsonDecode(response.body) as Map;
-      token = json['access_token']! as String;
-      final seconds = (json['expires_in'] as num?)?.toInt() ?? 300;
-      expires = now().add(Duration(seconds: max(0, seconds - 60)));
-      return token!;
-    };
-  }
+    Map<String, String> environment = const {},
+  }) => TomGoogleMetadataCredential(
+    httpClient: httpClient,
+    clock: clock,
+    environment: environment,
+  ).source;
 
   /// The project the topics and subscriptions live in.
   final String projectId;

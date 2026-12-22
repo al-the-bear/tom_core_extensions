@@ -11,7 +11,7 @@ redelivery in place, and ordering per key. It passes the bus's conformance
 suite, the ordering test included, against the Pub/Sub emulator.
 
 | Library | Holds |
-| ------- | ----- |
+| --- | --- |
 | `package:tom_core_message_bus_gcp/tom_core_message_bus_gcp.dart` | `TomPubSubMessageBus`, `TomGcpTokenSource`, `PubSubError` |
 
 ## Overview
@@ -46,7 +46,7 @@ over one at a time, so the bus declares **ordering per key**.
 ```yaml
 dependencies:
   tom_core_message_bus: ^0.1.0
-  tom_core_message_bus_gcp: ^0.2.0
+  tom_core_message_bus_gcp: ^0.3.0
 ```
 
 Dart SDK `^3.10.0`. The bus needs a Google Cloud project with the Pub/Sub API,
@@ -55,10 +55,10 @@ or the Pub/Sub emulator.
 ## Features
 
 | Feature | What it does |
-| ------- | ------------ |
+| --- | --- |
 | `TomPubSubMessageBus(projectId:, token:, ...)` | A bus in a project, with a token source (none for the emulator) and the global endpoint unless another is given. |
 | `TomPubSubMessageBus.serviceAccount` | A bus authenticated with a service-account key file, in the key's project unless another is named. |
-| `TomPubSubMessageBus.metadataServer` | A token source asking the host's metadata server, its token cached until a minute before it expires. |
+| `TomPubSubMessageBus.metadataServer` | A token source asking the host's metadata server (`TomGoogleMetadataCredential`), its token cached until a minute before it expires. |
 | A topic per topic | A Pub/Sub topic, `<namePrefix>-<topic>-<hash>`, created on first use; one that exists is taken. |
 | A subscription per group | `<namePrefix>-<topic>-<group>-<hash>`, with message ordering enabled and an ack deadline of `ackDeadline` (60 s). |
 | A subscription per ephemeral group | A subscription of the bus's own, deleted when its last consumer cancels. |
@@ -136,7 +136,7 @@ dart run example/gcp_message_bus_example.dart
 ## Documentation
 
 | Document | Covers |
-| -------- | ------ |
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of this package's documentation |
 | [doc/gcp_message_bus.md](doc/gcp_message_bus.md) | Constructing the bus, authentication, the REST API, the mapping onto Pub/Sub, groups, settling and dead letters, ordering per key, the error keys and running the suite |
 | [doc/api/api_summary_gcp_message_bus.md](doc/api/api_summary_gcp_message_bus.md) | Every public member, with signatures |
@@ -145,7 +145,7 @@ dart run example/gcp_message_bus_example.dart
 ## Dependencies
 
 | Dependency | Kind | For |
-| ---------- | ---- | --- |
+| --- | --- | --- |
 | `http` | runtime | The requests to Pub/Sub and the metadata server |
 | `tom_core_message_bus` | runtime | `TomMessageBus`, `TomBusMessage`, `TomBusCodec`, `TomBusTrace`, `tomDispatch`, `tomDeadLetter`, `tomCheckSubscription`, `TomBusException` |
 | `tom_core_kernel` | runtime | `TomResilientClient` and `tomLog` |
@@ -155,7 +155,7 @@ dart run example/gcp_message_bus_example.dart
 
 ## Status
 
-Version **0.2.0**. `dart test` runs the offline unit suite
+Version **0.3.0**. `dart test` runs the offline unit suite
 (`test/gcp_bus_test.dart`, against a mock client); the tests tagged `gcp` — the
 bus's conformance suite, the relay test and the example — skip themselves
 without an endpoint. `tool/run_gcp_tests.sh` starts the Pub/Sub emulator in

@@ -49,7 +49,7 @@ final bus = TomPubSubMessageBus(
 ```
 
 | Parameter | Default | Meaning |
-| --------- | ------- | ------- |
+| --- | --- | --- |
 | `projectId` | — | The project the topics and subscriptions live in. |
 | `token` | none | The `TomGcpTokenSource` every request's access token comes from; without one no `Authorization` header is sent, which only the emulator accepts. |
 | `endpoint` | `https://pubsub.googleapis.com/` | The Pub/Sub endpoint; a regional one (`https://europe-west1-pubsub.googleapis.com/`) for ordered publishing, or the emulator. |
@@ -97,13 +97,20 @@ endpoint states. The project is `projectId` when given, else the key's
 ### The metadata server
 
 `metadataServer()` is a token source for a bus on Compute Engine, GKE or Cloud
-Run: it asks the host's metadata server
+Run: `tom_core_cloud_credentials`' `TomGoogleMetadataCredential`, which asks the
+host's metadata server
 (`http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token`,
 with `Metadata-Flavor: Google`) for the default service account's token, and
 caches it until a minute before the `expires_in` the server states (300
-seconds when it states none). An answer other than 200 is refused with
-`message_bus.pubsub.no_token`. `httpClient` and `clock` may be passed; without a
-client it makes a plain `http.Client` of its own.
+seconds when it states none). `environment` names another metadata server in
+`GCE_METADATA_HOST` (an emulator, a test); `httpClient` and `clock` may be
+passed; without a client it makes a plain `http.Client` of its own.
+
+Its call throws a `TomCloudCredentialException`:
+`cloud_credentials.gcp_metadata.unreachable` (transient) when the metadata
+server cannot be reached, `cloud_credentials.gcp_metadata.refused` when it
+answers with an error status, `cloud_credentials.gcp_metadata.malformed` when
+its answer carries no token.
 
 ### The emulator
 
@@ -126,7 +133,7 @@ the gRPC status name and Pub/Sub's message. It is public so a test or a tool
 administers the same resources through it.
 
 | Call | For |
-| ---- | --- |
+| --- | --- |
 | `PUT projects/<project>/topics/<id>` | Creating a topic; `ALREADY_EXISTS` (409) is taken as success |
 | `POST .../topics/<id>:publish` | Publishing a message and a dead letter |
 | `PUT projects/<project>/subscriptions/<id>` | Creating a subscription, with `topic`, `ackDeadlineSeconds` and `enableMessageOrdering`; 409 taken as success |
@@ -148,7 +155,7 @@ another policy.
 ## The Mapping onto Pub/Sub
 
 | Contract | Pub/Sub |
-| -------- | ------- |
+| --- | --- |
 | A topic | A topic, `<namePrefix>-<topic>-<hash>`, created on first use |
 | A consumer group | A subscription to it, `<namePrefix>-<topic>-<group>-<hash>`, with message ordering enabled |
 | An ephemeral group | A subscription of the bus's own, deleted when its last consumer cancels |
@@ -243,7 +250,7 @@ payload is decoded, the handler runs inside `TomBusTrace.delivering`, and the
 outcome is mapped onto Pub/Sub:
 
 | Outcome | What the consumer does |
-| ------- | ---------------------- |
+| --- | --- |
 | Acknowledged (the handler returned or called `ack`) | `acknowledge` |
 | Requeued (the handler threw or called `reject()`) below `maxDeliveries` | Waits `redeliveryDelay`, sets the ack deadline to `ackDeadline` again, and handles the message again, as the next attempt |
 | Requeued at attempt `maxDeliveries` | A dead letter with the reason `max-deliveries`, then `acknowledge` |
@@ -327,12 +334,11 @@ close.
 Every refusal is a `TomBusException`, with its key and parameters.
 
 | Key | Raised when | Parameters |
-| --- | ----------- | ---------- |
+| --- | --- | --- |
 | `message_bus.pubsub.topic_failed` | Pub/Sub did not create the topic and it does not exist, on `publish` or `subscribe` | `topic` |
 | `message_bus.pubsub.publish_failed` | Pub/Sub did not take the `publish` — a refused request, a call the resilient client refused | `topic`, `message` |
 | `message_bus.pubsub.consumer_failed` | The group's subscription could not be created | `topic`, `group` |
 | `message_bus.pubsub.no_project` | `serviceAccount` with a key that names no project and no `projectId` | — |
-| `message_bus.pubsub.no_token` | The metadata server answered a token request with a status other than 200 | `status` |
 
 The bus's own keys — `message_bus.closed`, `message_bus.subscribe.invalid`,
 `message_bus.delivery.already_settled`, `message_bus.payload.not_json`,
@@ -357,8 +363,8 @@ The bus's own keys — `message_bus.closed`, `message_bus.subscribe.invalid`,
 ## Verification
 
 | Suite | Settles |
-| ----- | ------- |
-| `test/gcp_bus_test.dart` | Offline, against a mock client playing Pub/Sub. GB-U1 topics and subscriptions named after their topic and group, kept apart by a hash, starting with a letter, ids within 255 characters; GB-U2 a message surviving its envelope, foreign data none; GB-U3 every request carrying the token, a keyed message its ordering key; GB-U4 a topic Pub/Sub has already taken as it is; GB-U5 a topic Pub/Sub does not create (`message_bus.pubsub.topic_failed`); GB-U6 a publish Pub/Sub refuses (`message_bus.pubsub.publish_failed`); GB-U7 a subscription Pub/Sub does not create (`message_bus.pubsub.consumer_failed`); GB-U8 a closed bus refusing to publish (`message_bus.closed`); GB-U9 a key file without a project needing one (`message_bus.pubsub.no_project`), the credential asking for `pubsubScope`; GB-U10 the metadata server's token cached until a minute before it expires, a refusal keyed `message_bus.pubsub.no_token`. |
+| --- | --- |
+| `test/gcp_bus_test.dart` | Offline, against a mock client playing Pub/Sub. GB-U1 topics and subscriptions named after their topic and group, kept apart by a hash, starting with a letter, ids within 255 characters; GB-U2 a message surviving its envelope, foreign data none; GB-U3 every request carrying the token, a keyed message its ordering key; GB-U4 a topic Pub/Sub has already taken as it is; GB-U5 a topic Pub/Sub does not create (`message_bus.pubsub.topic_failed`); GB-U6 a publish Pub/Sub refuses (`message_bus.pubsub.publish_failed`); GB-U7 a subscription Pub/Sub does not create (`message_bus.pubsub.consumer_failed`); GB-U8 a closed bus refusing to publish (`message_bus.closed`); GB-U9 a key file without a project needing one (`message_bus.pubsub.no_project`), the credential asking for `pubsubScope`; GB-U10 the metadata server's token cached until a minute before it expires, a refusal keyed `cloud_credentials.gcp_metadata.refused`; GB-U11 against a fake metadata server named by `GCE_METADATA_HOST`, the bus carrying its token, an answer without one `cloud_credentials.gcp_metadata.malformed`, a server that is gone `cloud_credentials.gcp_metadata.unreachable`. |
 | `test/gcp_conformance_test.dart` | Tagged `gcp`. The bus's conformance suite, MB-C1 to MB-C20, against the Pub/Sub emulator, MB-C18 included; GB-I1 a message queued on `TomBusRelay` reaching a Pub/Sub consumer once, under its id and key. Skips itself unless `TOM_PUBSUB_TEST_ENDPOINT` names an endpoint. |
 | `test/example_test.dart` | Tagged `gcp`. The example runs to the end against the endpoint. |
 
