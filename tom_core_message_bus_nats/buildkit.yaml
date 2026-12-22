@@ -3,3 +3,18 @@
 
 project_id: MBNATS
 natures: [tom-framework]
+
+# The adapter's `nats` suite (test/nats_conformance_test.dart and the other
+# `@Tags(['nats'])` files) against a NATS server with JetStream in a
+# container: `testkit :test --profile nats`. A run in which every test
+# skipped (the server never answered) fails.
+test-profiles:
+  nats:
+    services:
+      - image: nats:2.10-alpine
+        args: [-js, -m, "8222"]
+        ports: {"4222": 14222, "8222": 18222}
+        ready: {http: "http://127.0.0.1:18222/healthz?js-enabled-only=true", timeout: 60s}
+    env: {TOM_NATS_TEST_URL: "nats://127.0.0.1:14222"}
+    tags: [nats]
+    all-skipped: fail
