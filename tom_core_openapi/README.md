@@ -1,6 +1,6 @@
 # tom_core_openapi
 
-Published on pub.dev as [`tom_core_openapi` 0.2.0](https://pub.dev/packages/tom_core_openapi).
+Published on pub.dev as [`tom_core_openapi` 0.3.0](https://pub.dev/packages/tom_core_openapi).
 
 > **Attribution.** The Tom Framework is developed by Peter Nicolai Alexis Kyaw.
 > These packages are BSD-3-Clause licensed and published on pub.dev.
@@ -36,7 +36,7 @@ Add it from pub.dev, as a **`dev_dependency`** of the server whose document it w
 
 ```yaml
 dev_dependencies:
-  tom_core_openapi: ^0.2.0
+  tom_core_openapi: ^0.3.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ interpreter is `python3`, `py -3` on Windows, or whatever `TOM_PYTHON` names.
 ## Features
 
 | Type | What it does |
-| ---- | ------------ |
+| --- | --- |
 | `TomOpenApiDocumentGenerator` · `TomOpenApiInfo` | Builds the OpenAPI 3.1 document of every endpoint the router would mount — framework endpoints included — from the annotations and the reflection seed. Every authenticated operation accepts a bearer token (`bearerAuth`) or a service account's API key (`apiKeyAuth`, `X-API-Key`), and every operation states the `429` a rate limit answers, with `Retry-After`. Error bodies are offered as the framework envelope (`TomError`, `application/json`) and as an RFC 9457 problem document (the `'TomProblem'` component, `application/problem+json`); a versioned API's operations sit under their `/v<version>` segment. Deterministic, sorted output. |
 | `TomOpenApiSchemaBuilder` · `TomOpenApiDartType` | Turns Dart types into JSON Schema 2020-12 schemas that follow the kernel serializer, not the declaration: plain DTOs, `TomClass` observables, self-rendering types, nullability. |
 | `TomOpenApiDocumentCheck` | The cross-reference rules the meta-schema cannot express: unique `operationId`s, resolvable `$ref`s, path variables matched to path parameters, no duplicate parameter. |
@@ -156,7 +156,7 @@ member sent as `@!@<ISO-8601>` — is marked `x-tom-type: TomDateTime` with a
 ## The `openapi` command
 
 | Command | Runs from | Options |
-| ------- | --------- | ------- |
+| --- | --- | --- |
 | `:document` | the server package's `tool/openapi.dart` | `--output` (default `openapi/openapi.json`), `--title` (default: the title `runTomOpenApiTool` was given, else the pubspec `name`), `--api-version` (default: the pubspec `version`), `--description` and `--server <url>` (repeatable) (default: what `runTomOpenApiTool` was given), `--exclude <prefix>` (repeatable), `--check` |
 | `:dart-client` | anywhere — `dart run tom_core_openapi:openapi` | `--input` (default `openapi/openapi.json`), `--output` (required), `--client-name` (required), `--check` |
 | `:validate` | anywhere | `--input <file>` (repeatable; default `openapi/openapi.json`) |
@@ -191,7 +191,7 @@ server's preparation — refuses with a pointer to `tool/openapi.dart`.
 ## Further documentation
 
 | Document | Covers |
-| -------- | ------ |
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of this package's documentation |
 | [doc/openapi_generation.md](doc/openapi_generation.md) | Every rule the generator follows — operations, parameters, bodies, responses, security, schemas — the client generator's mapping, validation, and the error keys |
 | [doc/api/api_summary_tom_core_openapi.md](doc/api/api_summary_tom_core_openapi.md) | Every public type and member |
@@ -214,7 +214,7 @@ that calls both running servers through the generated code.
 ## Dependencies
 
 | Dependency | Kind | For |
-| ---------- | ---- | --- |
+| --- | --- | --- |
 | `tom_core_server` | runtime | the endpoint scan (`TomEndpointRouting`), the annotations and the reflection types |
 | `tom_core_kernel` | runtime | `TomException`, the access-control annotations, `TomHttpMethod`, `TomMimeType` |
 | `tom_build_base` | runtime | the command-line tool (`ToolDefinition`, `ToolRunner`) |
@@ -227,6 +227,6 @@ no dependency in `pubspec.yaml`.
 
 ## Status
 
-Version **0.2.0**. The suite runs with `dart test`; the meta-schema tests need
+Version **0.3.0**. The suite runs with `dart test`; the meta-schema tests need
 `python3` with `jsonschema`. Every document this package writes passes its own
 `TomOpenApiDocumentCheck` before it is returned.

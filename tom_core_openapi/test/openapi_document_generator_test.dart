@@ -6,6 +6,7 @@ import 'dart:convert';
 
 import 'package:test/test.dart';
 import 'package:tom_core_openapi/tom_core_openapi.dart';
+import 'package:tom_core_server/tom_core_server.dart';
 
 import 'fixtures/openapi_fixture.dart';
 import 'fixtures/openapi_fixture.reflection.dart';
@@ -339,8 +340,116 @@ void main() {
     },
   );
 
+  group('a protocol binding', () {
+    test('is one more operation under its own route, beside the contract', () {
+      final contract = op('/fixture-api/saveThing', 'post');
+      expect(contract['operationId'], 'fixtureSaveThing');
+      expect((contract['responses'] as Map).keys, contains('200'));
+      final bound = op('/v1/things/{id}', 'put');
+      expect(bound['operationId'], 'fixtureSaveThingPut');
+      expect(bound['x-tom-binding-of'], 'fixtureSaveThing');
+      expect(bound['description'], 'Creates or replaces a thing.');
+      expect(bound['tags'], ['fixtureApi']);
+      expect(bound['security'], contract['security']);
+      expect(bound['x-tom-access'], contract['x-tom-access']);
+    });
+
+    test('binds its captures and reads If-Match', () {
+      final names = [
+        for (final p in parameters('/v1/things/{id}', 'put'))
+          '${p['in']}:${p['name']}',
+      ];
+      expect(names, ['path:id', 'header:If-Match']);
+    });
+
+    test('states 201 with the Location, 204, the ETag, 406, 412 and its '
+        'mapped statuses, every error a problem document', () {
+      final responses = op('/v1/things/{id}', 'put')['responses'] as Map;
+      expect(
+        responses.keys,
+        containsAll(['201', '204', '406', '412', '422', '404', '429']),
+      );
+      expect(responses.keys, isNot(contains('200')));
+      final created = responses['201'] as Map;
+      expect((created['headers'] as Map).keys, ['Location', 'ETag']);
+      expect((created['content'] as Map).keys, ['application/json']);
+      final replaced = responses['204'] as Map;
+      expect(replaced['content'], isNull);
+      expect((replaced['headers'] as Map).keys, ['ETag']);
+      for (final status in ['406', '412', '422', '429', 'default']) {
+        expect(((responses[status] as Map)['content'] as Map).keys, [
+          'application/problem+json',
+        ], reason: status);
+      }
+    });
+  });
+
+  group('a protocol feature', () {
+    tearDown(TomProtocolFeatures.reset);
+
+    Map<String, Object?> generate() => TomOpenApiDocumentGenerator(
+      info: const TomOpenApiInfo(title: 'Fixture', version: '1.2.3'),
+    ).generate();
+
+    test('contributes its paths to the document', () {
+      TomProtocolFeatures.install([
+        _PathsFeature({
+          '/.well-known/fixture': {
+            'get': {
+              'operationId': 'fixtureWellKnown',
+              'responses': {
+                '200': {'description': 'The fixture document.'},
+              },
+            },
+          },
+        }),
+      ]);
+      final paths = generate()['paths'] as Map;
+      expect(
+        ((paths['/.well-known/fixture'] as Map)['get'] as Map)['operationId'],
+        'fixtureWellKnown',
+      );
+    });
+
+    test('cannot take a route an endpoint declares', () {
+      TomProtocolFeatures.install([
+        _PathsFeature({
+          '/fixture-api/all': {
+            'get': {
+              'operationId': 'shadow',
+              'responses': {
+                '200': {'description': 'A shadow.'},
+              },
+            },
+          },
+        }),
+      ]);
+      expect(
+        generate,
+        throwsA(
+          isA<TomOpenApiException>().having(
+            (e) => e.key,
+            'key',
+            'openapi.document.duplicate_route',
+          ),
+        ),
+      );
+    });
+  });
+
   test('the document validates against the OpenAPI 3.1 meta-schema', () async {
     final validation = await TomOpenApiValidator().validateDocument(document);
     expect(validation.isValid, isTrue, reason: '$validation');
   });
+}
+
+/// A feature contributing [openApiPaths] only.
+class _PathsFeature extends TomProtocolFeature {
+  _PathsFeature(this.openApiPaths);
+
+  @override
+  String get name => 'paths';
+
+  @override
+  final Map<String, Map<String, Object?>> openApiPaths;
 }

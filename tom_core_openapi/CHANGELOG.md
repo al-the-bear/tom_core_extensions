@@ -1,6 +1,19 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
+
+### Added
+
+- **Protocol bindings in the document**: each `TomApiBinding` of a registry
+  endpoint is one more operation under its own route — its operation id,
+  `x-tom-binding-of` naming the contract's operation, an `If-Match` header
+  parameter when it reads one, and its responses: `201` with `Location`, its
+  success status, the `ETag` header, `406`, `412`, its mapped statuses and the
+  errors of every operation, each a problem document when the binding answers
+  problem+json.
+- **Protocol features' paths**: the installed `TomProtocolFeatures` contribute
+  their `openApiPaths`; a route an endpoint already declares is refused as
+  `openapi.document.duplicate_route`.
 
 ### Fixed
 

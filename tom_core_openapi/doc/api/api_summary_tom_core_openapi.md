@@ -35,7 +35,7 @@ Source: `lib/src/document/openapi_document_generator.dart`,
 `lib/src/cli/openapi_tool.dart`.
 
 | File | Declares |
-| ---- | -------- |
+| --- | --- |
 | `openapi_document_generator.dart` | `TomOpenApiInfo`, `TomOpenApiDocumentGenerator` |
 | `openapi_schema_builder.dart` | `TomOpenApiDartType`, `TomOpenApiSchemaBuilder`, `TomOpenApiException` |
 | `openapi_document_check.dart` | `TomOpenApiDocumentCheck` |
@@ -88,7 +88,7 @@ const TomOpenApiInfo({
 #### Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `title` | `String` | The API's title. |
 | `version` | `String` | The API's version — the server's, not the OpenAPI version. |
 | `description` | `String?` | A longer description, or `null`. |
@@ -132,7 +132,7 @@ TomOpenApiDocumentGenerator({
 #### Static Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `openApiVersion` | `String` | The OpenAPI version written into every document, `3.1.0` (a `const`). |
 | `bearerScheme` | `String` | The security scheme of a bearer token, `bearerAuth` (a `const`): HTTP bearer with a JWT. Every authenticated operation names it. |
 | `apiKeyScheme` | `String` | The security scheme of a service account's API key, `apiKeyAuth` (a `const`): `type: apiKey` in the `X-API-Key` header. Every authenticated operation names it as the alternative to `bearerScheme`. |
@@ -144,7 +144,7 @@ TomOpenApiDocumentGenerator({
 #### Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `info` | `TomOpenApiInfo` | The document's `info` block. |
 | `servers` | `List<String>` | The base URLs a client may call, in order of preference; the `servers` block is omitted when empty. |
 | `excludePathPrefixes` | `List<String>` | Path prefixes left out of the document, for a surface a client should not see (`/scim`, say). |
@@ -153,7 +153,7 @@ TomOpenApiDocumentGenerator({
 #### Static Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `openApiPath` | `static String openApiPath(String uri)` | A Tom route template as an OpenAPI path: a `<name>` capture becomes `{name}`, and an empty route is `/`. |
 | `returnTypeOf` | `static TomOpenApiDartType returnTypeOf(MethodMirror method)` | What a method answers with, without its `Future`. Read from the reflected return `Type` when the data carries one, because a `Type` keeps every type argument; falls back to the return-type mirror. |
 | `operationKey` | `static String operationKey(TomHttpMethod method)` | The key of an operation in a path item — the method name in lower case. |
@@ -162,8 +162,8 @@ TomOpenApiDocumentGenerator({
 #### Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
-| `generate` | `Map<String, Object?> generate()` | Builds the document. Throws `TomOpenApiException` when an endpoint cannot be described (`openapi.document.duplicate_route`, `openapi.schema.*`) or when the result fails `TomOpenApiDocumentCheck` (`openapi.document.inconsistent`). |
+| --- | --- | --- |
+| `generate` | `Map<String, Object?> generate()` | Builds the document: every mounted endpoint, each registry endpoint's protocol bindings as operations of their own (`x-tom-binding-of`), and the installed protocol features' `openApiPaths`. Throws `TomOpenApiException` when an endpoint cannot be described (`openapi.document.duplicate_route` — also for a binding or feature path on a declared route —, `openapi.schema.*`) or when the result fails `TomOpenApiDocumentCheck` (`openapi.document.inconsistent`). |
 | `generateJson` | `String generateJson()` | `generate`, encoded with two-space indentation and a final newline — the form written to disk, stable for a byte comparison. |
 
 ### TomOpenApiDartType
@@ -192,7 +192,7 @@ factory TomOpenApiDartType.fromDeclaration(VariableMirror declaration)
 ```
 
 | Factory | Description |
-| ------- | ----------- |
+| --- | --- |
 | `parse` | Parses a type as Dart prints it — `List<Workspace>`, `Map<String, Object?>`, `Future<void>` — splitting arguments by bracket depth. Used for the registry's `responseType` and for reflected `Type`s, which keep every type argument. |
 | `fromMirror` | Reads a type mirror: nullability and the first level of type arguments, which is all the reflection data carries. |
 | `fromDeclaration` | Reads a field or parameter. The shape comes from the declaration's reflected `Type`; only top-level nullability, which a `Type` erases, comes from the mirror. The mirror's own type arguments are not used: each is its class's mirror, looked up by `Type`, so it carries no nullability. |
@@ -200,7 +200,7 @@ factory TomOpenApiDartType.fromDeclaration(VariableMirror declaration)
 #### Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `name` | `String` | The simple name, without type arguments (`List`, `Workspace`). |
 | `arguments` | `List<TomOpenApiDartType>` | The type arguments, outermost first. |
 | `nullable` | `bool` | Whether the type admits `null`. |
@@ -211,7 +211,7 @@ factory TomOpenApiDartType.fromDeclaration(VariableMirror declaration)
 #### Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `toString` | `String toString()` | The type in Dart syntax, `List<Workspace>?`. |
 
 ### TomOpenApiSchemaBuilder
@@ -231,7 +231,7 @@ TomOpenApiSchemaBuilder()
 #### Static Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `primitives` | `Map<String, Map<String, Object?>>` | The primitive Dart types and their schemas: `String`, `int` (`integer`, 64-bit format), `double` (`number`, `double` format), `num`, `bool`, `DateTime` (`string`, `date-time`), `Uri` (`string`, `uri`), `Duration` (`integer`, `x-tom-type: Duration`) and the three zoned kernel types (`string`, `x-tom-type`). |
 | `tomDateTime` | `Map<String, Object?>` | The wire form of an observable `TomDateTime` member: a `string` with `pattern: ^@!@` and `x-tom-type: TomDateTime`, deliberately not `format: date-time`. |
 | `observables` | `Map<String, (String, bool)>` | The observable `TomClass` member types and the value type each carries, with whether it admits `null` (the `N` variants). |
@@ -239,20 +239,20 @@ TomOpenApiSchemaBuilder()
 #### Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `components` | `Map<String, Map<String, Object?>>` | The named component schemas built so far, by component name. |
 
 #### Static Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `nullableOf` | `static Map<String, Object?> nullableOf(Map<String, Object?> schema)` | A schema widened to admit `null`: `"null"` joins a type list, and a reference is wrapped in `anyOf` with `{type: null}`. An empty schema already admits anything. |
 | `resolveClass` | `static ClassMirror resolveClass(String name)` | The reflected class with that simple name. Throws `TomOpenApiException` keyed `openapi.schema.type_not_reflected` when none is reflected and `openapi.schema.ambiguous_type` when two are. |
 
 #### Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `schemaOf` | `Map<String, Object?> schemaOf(TomOpenApiDartType type)` | The schema of a type, registering any class it reaches as a component and answering a `$ref` to it. A class refused for its name raises `TomOpenApiException`. |
 
 ### TomOpenApiException
@@ -286,7 +286,7 @@ abstract final class TomOpenApiDocumentCheck
 #### Static Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `problems` | `static List<String> problems(Map<String, Object?> document)` | Every fault in the document, one sentence each; empty when it is sound. Checked: `operationId`s are unique; every local `$ref` resolves; every `{variable}` of a path has a path parameter and every path parameter names a variable of its path; no operation declares one parameter (name and location) twice. |
 
 ### TomOpenApiValidation
@@ -307,7 +307,7 @@ const TomOpenApiValidation({
 #### Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `path` | `String` | The document that was validated; `(in memory)` for `validateDocument`. |
 | `measured` | `bool` | Whether the meta-schema validation ran. A check that did not run has not passed. |
 | `errors` | `List<String>` | The faults found, one sentence each — the cross-reference problems and the meta-schema errors (`<location>: <message>`). |
@@ -317,7 +317,7 @@ const TomOpenApiValidation({
 #### Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `toString` | `String toString()` | `<path>: valid`, `<path>: NOT MEASURED — <reason>`, or `<path>: N fault(s)` followed by one line per fault. |
 
 ### TomOpenApiValidator
@@ -338,19 +338,19 @@ TomOpenApiValidator({List<String>? python})
 #### Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `python` | `List<String>` | The interpreter command and its leading arguments. |
 
 #### Static Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `defaultPython` | `static List<String> defaultPython()` | `TOM_PYTHON` split on whitespace when set; otherwise `py -3` on Windows and `python3` elsewhere. |
 
 #### Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `validateDocument` | `Future<TomOpenApiValidation> validateDocument(Map<String, Object?> document)` | Validates a document held in memory, through a scratch copy under `.dart_tool/tom_core_openapi/` of the working directory. |
 | `validateFile` | `Future<TomOpenApiValidation> validateFile(String documentPath)` | Validates the document at a path. A file that is not a JSON object is a measured fault; an interpreter that cannot start, a missing `jsonschema` module or an unreadable report is **not measured**, with the reason. |
 
@@ -376,14 +376,14 @@ TomOpenApiDartClientGenerator({
 #### Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `clientName` | `String` | The name of the generated client class; the exception class is `<clientName>Exception`. |
 | `regenerateCommand` | `String?` | The command that regenerates the file, stated in its header. |
 
 #### Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `generate` | `String generate(Map<String, Object?> document)` | The Dart source of the client library, unformatted; `formatDartSource` formats it. |
 
 ## Global Functions and Constants
@@ -408,7 +408,7 @@ Future<String> formatDartSource(String source)
 ```
 
 | Name | Signature | Description |
-| ---- | --------- | ----------- |
+| --- | --- | --- |
 | `runTomOpenApiTool` | `Future<void> runTomOpenApiTool(List<String> args, {...})` | Runs the `openapi` tool. `prepare` makes the server's endpoints visible (API registration, `initializeReflection`) and is called before `:document`; `title`, `description` and `servers` are the document's defaults where the command line gives no `--title`, `--description` or `--server`. |
 | `createTomOpenApiExecutors` | `Map<String, CommandExecutor> createTomOpenApiExecutors({...})` | The executors of the three commands, keyed `document`, `dart-client` and `validate`. |
 | `formatDartSource` | `Future<String> formatDartSource(String source)` | Formats Dart source with `dart format`, through a scratch file under `.dart_tool/tom_core_openapi/`. Throws `StateError` when `dart format` fails. |

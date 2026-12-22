@@ -174,6 +174,48 @@ class TomOpenApiDocumentGenerator {
             multipleMethods: methods.length > 1,
           );
         }
+        // The operation's protocol bindings: each one more operation, under
+        // its own route, with the binding's statuses.
+        for (final binding
+            in metadata.apiEndpoint?.bindings ?? const <TomApiBinding>[]) {
+          final bound = metadata.forBinding(binding);
+          final bindingPath = openApiPath(binding.uri);
+          if (excludePathPrefixes.any(bindingPath.startsWith)) continue;
+          _put(
+            paths,
+            bindingPath,
+            binding.method,
+            _operation(
+              service,
+              bound,
+              binding.method,
+              bindingPath,
+              tag,
+              schemas,
+              multipleMethods: false,
+            ),
+            '${service.simpleName}.${metadata.methodMirror.simpleName} '
+            '(binding ${binding.operationId})',
+          );
+        }
+      }
+    }
+
+    // The installed protocol features' own routes.
+    for (final feature in TomProtocolFeatures.current) {
+      for (final entry in feature.openApiPaths.entries) {
+        if (excludePathPrefixes.any(entry.key.startsWith)) continue;
+        for (final operation in entry.value.entries) {
+          final method = TomHttpMethod.methods[operation.key.toUpperCase()];
+          if (method == null) continue;
+          _put(
+            paths,
+            entry.key,
+            method,
+            operation.value as Map<String, Object?>,
+            'protocol feature ${feature.name}',
+          );
+        }
       }
     }
 
@@ -226,6 +268,28 @@ class TomOpenApiDocumentGenerator {
       );
     }
     return document;
+  }
+
+  /// Puts [operation] under [method] of [path], refusing a route an earlier
+  /// endpoint, binding or feature already declares; [by] names the newcomer.
+  static void _put(
+    Map<String, Map<String, Object?>> paths,
+    String path,
+    TomHttpMethod method,
+    Map<String, Object?> operation,
+    String by,
+  ) {
+    final operations = paths.putIfAbsent(path, () => {});
+    final key = operationKey(method);
+    if (operations.containsKey(key)) {
+      throw TomOpenApiException(
+        'openapi.document.duplicate_route',
+        '${key.toUpperCase()} $path is declared twice — by $by and by an '
+            'earlier endpoint.',
+        parameters: {'path': path, 'method': key},
+      );
+    }
+    operations[key] = operation;
   }
 
   /// [generate], encoded with two-space indentation and a final newline — the
@@ -283,7 +347,9 @@ class TomOpenApiDocumentGenerator {
     final endpoint = metadata.endpoint;
     final apiEndpoint = metadata.apiEndpoint;
     final methodName = metadata.methodMirror.simpleName;
+    final binding = metadata.binding;
     var operationId =
+        binding?.operationId ??
         apiEndpoint?.id ??
         '${_lowerFirst(service.simpleName)}'
             '${_upperFirst(methodName)}';
@@ -369,17 +435,32 @@ class TomOpenApiDocumentGenerator {
       schemas: schemas,
     );
 
+    if (binding?.ifMatchField != null) {
+      parameters.add({
+        'name': 'If-Match',
+        'in': 'header',
+        'required': false,
+        'description':
+            'The entity tag (version) the request replaces; a stale one '
+            'answers 412.',
+        'schema': {'type': 'string'},
+      });
+    }
+
     final secured = _security(metadata.access, apiEndpoint);
-    final description = apiEndpoint?.description;
+    final description = binding?.description ?? apiEndpoint?.description;
     return {
       'tags': [tag],
       'operationId': operationId,
       'description': ?description,
       if (parameters.isNotEmpty) 'parameters': parameters,
       'requestBody': ?requestBody,
-      'responses': _responses(metadata, schemas),
+      'responses': binding == null
+          ? _responses(metadata, schemas)
+          : _bindingResponses(metadata, binding, schemas),
       'security': secured,
       'x-tom-access': ?_accessNote(metadata.access),
+      if (binding != null) 'x-tom-binding-of': apiEndpoint?.id,
     };
   }
 
@@ -486,6 +567,89 @@ class TomOpenApiDocumentGenerator {
       };
     }
     return {'200': success, ..._errorResponses};
+  }
+
+  /// The responses of a protocol binding: its success — `201` with the
+  /// `Location` when it may create, its own status otherwise, the `ETag`
+  /// when it carries one — then `406`, `412` when it reads `If-Match`, the
+  /// statuses it maps error keys to, and the errors of every operation, each
+  /// error a problem document when the binding answers problem+json.
+  Map<String, Object?> _bindingResponses(
+    TomMethodMetadata metadata,
+    TomApiBinding binding,
+    TomOpenApiSchemaBuilder schemas,
+  ) {
+    final declared = metadata.apiEndpoint?.responseType;
+    final type = declared != null
+        ? TomOpenApiDartType.parse('$declared')
+        : returnTypeOf(metadata.methodMirror);
+    final produces = _mediaType(binding.produces);
+    final content = type.isVoid || produces == null
+        ? null
+        : {
+            produces: {'schema': schemas.schemaOf(type)},
+          };
+    final etag = binding.etagField == null
+        ? null
+        : {
+            'ETag': {
+              'description': 'The version, as a strong entity tag.',
+              'schema': {'type': 'string'},
+            },
+          };
+    Map<String, Object?> success(int status) => switch (status) {
+      201 => {
+        'description': 'Created; the Location names it.',
+        'headers': {
+          'Location': {
+            'schema': {'type': 'string', 'format': 'uri-reference'},
+          },
+          ...?etag,
+        },
+        'content': ?content,
+      },
+      204 => {
+        'description': 'Done; the response carries no body.',
+        'headers': ?etag,
+      },
+      _ => {
+        'description': 'The result.',
+        'headers': ?etag,
+        'content': ?content,
+      },
+    };
+    final errorContent = binding.problemJson
+        ? const {
+            'application/problem+json': {
+              'schema': {r'$ref': '#/components/schemas/$problemSchema'},
+            },
+          }
+        : _errorContent;
+    Map<String, Object?> error(String description) => {
+      'description': description,
+      'content': errorContent,
+    };
+    return {
+      if (binding.created != null) '201': success(201),
+      '${binding.status}': success(binding.status),
+      '406': error(
+        'Not acceptable: the request accepts nothing the binding produces.',
+      ),
+      if (binding.ifMatchField != null)
+        '412': error(
+          'Precondition failed: the If-Match names a version the resource no '
+          'longer has, or no single strong tag.',
+        ),
+      for (final entry in binding.statusByErrorKey.entries)
+        '${entry.value}': error('The error ${entry.key}.'),
+      for (final entry in _errorResponses.entries)
+        entry.key: entry.key == '404'
+            ? entry.value
+            : {
+                ...(entry.value as Map<String, Object?>),
+                'content': errorContent,
+              },
+    };
   }
 
   /// The error responses of every operation.

@@ -86,6 +86,41 @@ class FixtureIdOnly {
   FixtureIdOnly();
 }
 
+/// The request of `fixtureSaveThing`.
+@tomReflector
+class FixtureSaveThing {
+  /// The thing's id; on the binding, the `{id}` of its route.
+  String id = '';
+
+  /// Its name.
+  String name = '';
+
+  /// The version the caller replaces; `If-Match` on the binding.
+  int? expectedVersion;
+
+  /// A request.
+  FixtureSaveThing();
+}
+
+/// The result of `fixtureSaveThing`.
+@tomReflector
+class FixtureThing {
+  /// The thing's id.
+  String id = '';
+
+  /// Its name.
+  String name = '';
+
+  /// Its version.
+  int version = 0;
+
+  /// Whether the save created it.
+  bool created = false;
+
+  /// A thing.
+  FixtureThing();
+}
+
 /// An observable entity, rendered by `TomClass`.
 @tomReflector
 class FixtureObservable extends TomClass {
@@ -207,6 +242,26 @@ final TomApi fixtureApi = TomApi(
       access: const TomPublicAccess(),
       includeBearerAuthentication: false,
     ),
+    // One operation served by its contract and as `PUT /v1/things/{id}`.
+    TomApiEndpoint<FixtureThing, FixtureSaveThing>(
+      id: 'fixtureSaveThing',
+      uri: '/saveThing',
+      method: TomHttpMethod.post,
+      description: 'Creates or replaces a thing.',
+      access: const TomRoleAccess(['things-writer']),
+      bindings: [
+        TomApiBinding(
+          method: TomHttpMethod.put,
+          uri: '/v1/things/{id}',
+          status: 204,
+          created: (result) => (result as FixtureThing).created,
+          location: '/v1/things/{id}',
+          etagField: 'version',
+          ifMatchField: 'expectedVersion',
+          statusByErrorKey: const {'fixture.things.name_missing': 422},
+        ),
+      ],
+    ),
   ],
 );
 
@@ -233,6 +288,14 @@ class FixtureApiService {
     endpointId: 'fixtureAuthorsByTag',
   )
   Future<Map<String, List<FixtureAuthor>>> authorsByTag() async => {};
+
+  /// `fixtureSaveThing`, and its binding.
+  @TomApiEndpointImplementation(
+    apiId: 'fixtureApi',
+    endpointId: 'fixtureSaveThing',
+  )
+  Future<FixtureThing> saveThing(FixtureSaveThing request) async =>
+      FixtureThing();
 }
 
 /// The twins, named so the imports above are load-bearing.

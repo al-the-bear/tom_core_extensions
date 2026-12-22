@@ -13,6 +13,7 @@ below is what the code does; the test that pins it is named where one does.
 - [Parameters](#parameters)
 - [Request bodies](#request-bodies)
 - [Responses](#responses)
+- [Protocol bindings and features](#protocol-bindings-and-features)
 - [Security](#security)
 - [Schemas](#schemas)
 - [The cross-reference check](#the-cross-reference-check)
@@ -135,7 +136,7 @@ declares it. The tag's description is the API's description, else its name.
 ## Operations
 
 | Member | Value |
-| ------ | ----- |
+| --- | --- |
 | `tags` | the one tag above |
 | `operationId` | the registry endpoint's `id` when the endpoint is declared against the `tomRemoteApis` registry; otherwise the class name with a lower-case first letter followed by the method name with an upper-case first letter (`noteServiceReadNote`). An endpoint declaring several HTTP methods yields one operation per method, each id suffixed with its method (`…Get`, `…Post`) |
 | `description` | the registry endpoint's `description`, when it has one |
@@ -154,7 +155,7 @@ Each handler parameter is classified by its declared type, read from the
 reflected `Type` of the declaration:
 
 | Declared type | Becomes |
-| ------------- | ------- |
+| --- | --- |
 | `TomPrincipal`, `TomClientJwtToken`, `TomExecutionContext`, `TomRequestLogInfo` | nothing — the pipeline supplies them from the request (`TomOpenApiDocumentGenerator.contextTypes`) |
 | shelf `Request` | nothing as a parameter; the operation gets an optional raw body (see below) |
 | `TomMultipartForm` | nothing as a parameter; the form body admits any further field |
@@ -203,7 +204,7 @@ otherwise from the method's reflected return type, without its `Future`
 (`TomOpenApiDocumentGenerator.returnTypeOf`).
 
 | Result type | Success response |
-| ----------- | ---------------- |
+| --- | --- |
 | `TomRedirect` | `302` with a `Location` header (`format: uri`), and no `200` |
 | `void` (or `Null`, `Never`), or an endpoint producing no media type | `200` with no body |
 | shelf `Response` | `200` with an untyped body of the produced media type |
@@ -246,13 +247,37 @@ without a key), `title` (the status's reason phrase) and `status` (an integer),
 with `instance` (`urn:tom:request:<requestUuid>`) when the error names its
 request. Its component name is `TomOpenApiDocumentGenerator.problemSchema`.
 
+## Protocol bindings and features
+
+A registry endpoint's protocol bindings — its `bindings`, served by
+`tom_core_server` as second routes to the operation (its
+[endpoints guide](../../../core/tom_core_server/doc/endpoints.md#protocol-bindings))
+— are each one more operation under the binding's own route, beside the
+contract's:
+
+| Member | Value |
+| --- | --- |
+| `operationId` | the binding's `id`, else the operation's id followed by the method (`saveThingPut`) |
+| `description` | the binding's, else the operation's |
+| `tags`, `security`, `x-tom-access` | the operation's |
+| `x-tom-binding-of` | the operation id of the contract the binding serves |
+| `parameters` | the binding's path captures and mapped query parameters, as for an endpoint, and an optional `If-Match` header when the binding reads one |
+| `responses` | `201` with a `Location` header when the binding may create, its success status (`204` without content), the `ETag` header when it carries one, `406`, `412` when it reads `If-Match`, the statuses of its `statusByErrorKey`, and the `404`, `429` and `default` of every operation — each error as `application/problem+json` alone when the binding answers problem+json |
+
+The installed protocol features (`TomProtocolFeatures`) add their
+`openApiPaths` as written. A binding or a feature taking a route that an
+endpoint already declares is refused, as two endpoints on one route are
+(`openapi.document.duplicate_route`). The Dart client generator writes a
+binding's method returning the raw `http.Response`, since its success is not a
+single `200`.
+
 ## Security
 
 The document defines two security schemes, and every authenticated operation
 accepts either:
 
 | Scheme | Constant | Definition |
-| ------ | -------- | ---------- |
+| --- | --- | --- |
 | `bearerAuth` | `TomOpenApiDocumentGenerator.bearerScheme` | HTTP bearer with a JWT — a signed-in user's token |
 | `apiKeyAuth` | `TomOpenApiDocumentGenerator.apiKeyScheme` | an API key in the `X-API-Key` header — a service account's key, `tomk.<keyId>.<secret>`, read by the server only when no `Authorization` header is sent |
 
@@ -261,7 +286,7 @@ authenticated operation it lists the two schemes as two alternative
 requirements, which is how OpenAPI spells "either":
 
 | Access control | `security` | `x-tom-access` |
-| -------------- | ---------- | -------------- |
+| --- | --- | --- |
 | `@TomPublicAccess()` | `[]` | — |
 | none declared, on a registry endpoint with `includeBearerAuthentication: false` | `[]` | — |
 | `@TomAuthenticatedAccess()` | `[{bearerAuth: []}, {apiKeyAuth: []}]` | — |
@@ -288,7 +313,7 @@ built, so a class that refers to itself ends in a reference, not a loop.
 **Primitives** (`TomOpenApiSchemaBuilder.primitives`):
 
 | Dart type | Schema |
-| --------- | ------ |
+| --- | --- |
 | `String` | `{type: string}` |
 | `int` | `{type: integer}`, with the 64-bit integer `format` |
 | `double` | `{type: number}`, with the `double` `format` |
@@ -312,7 +337,7 @@ carries no `@TomProtectedField`, since a protected field may be withheld.
 them — its own and its superclasses' up to `TomClass`, in declaration order:
 
 | Member type | Schema | Required |
-| ----------- | ------ | -------- |
+| --- | --- | --- |
 | `TomString`, `TomInt`, `TomDouble`, `TomBool` | the value type's | yes |
 | `TomNString`, `TomNInt`, `TomNDouble`, `TomNBool` | the value type's, admitting `null` | no |
 | `TomDateTime` / `TomNDateTime` | `TomOpenApiSchemaBuilder.tomDateTime` (admitting `null` for the `N` variant) | yes / no |
@@ -427,7 +452,7 @@ properties — an `x-tom-opaque` type — is no class: a reference to it is a
 `Map<String, Object?>`.
 
 | Schema | Dart type | Decoded / encoded |
-| ------ | --------- | ----------------- |
+| --- | --- | --- |
 | `string` | `String` | as is |
 | `string`, `format: date-time` | `DateTime` | `DateTime.parse`; `toUtc().toIso8601String()` |
 | `string`, `x-tom-type: TomDateTime` | `DateTime` | the `@!@` prefix stripped, then parsed; written back behind `@!@` |
@@ -484,7 +509,7 @@ syntax. `runTomOpenApiTool` runs it; `bin/openapi.dart` is the entry point for
 `dart run tom_core_openapi:openapi`.
 
 | Command | Does | Options |
-| ------- | ---- | ------- |
+| --- | --- | --- |
 | `:document` | writes the server's document | `--output <file>` (default `openapi/openapi.json`), `--title`, `--api-version`, `--description`, `--server <url>` (repeatable), `--exclude <prefix>` (repeatable), `--check` |
 | `:dart-client` | writes a typed Dart client from a document | `--input <file>` (default `openapi/openapi.json`), `--output <file>`, `--client-name <Name>`, `--check` |
 | `:validate` | validates documents | `--input <file>` (repeatable; default `openapi/openapi.json`) |
@@ -503,8 +528,8 @@ any document has a fault or was not measured.
 `TomOpenApiException`, raised while generating:
 
 | Key | When |
-| --- | ---- |
-| `openapi.document.duplicate_route` | two endpoints declare the same method on the same path |
+| --- | --- |
+| `openapi.document.duplicate_route` | two endpoints — or an endpoint and a protocol binding or a protocol feature's path — declare the same method on the same path |
 | `openapi.document.inconsistent` | the built document fails `TomOpenApiDocumentCheck`; `parameters['problems']` lists the faults |
 | `openapi.schema.type_not_reflected` | a type on the wire is not reflected, so its shape cannot be described |
 | `openapi.schema.ambiguous_type` | two reflected classes share the simple name a component would take |
@@ -521,7 +546,7 @@ dart test
 ```
 
 | Suite | Pins |
-| ----- | ---- |
+| --- | --- |
 | `test/openapi_document_generator_test.dart` | the document over a reflected fixture server (`test/fixtures/openapi_fixture.dart`): info and servers, framework endpoints present, sorted output, exclusion, operation ids, every parameter and body rule, every response rule, every security rule, and that the result validates |
 | `test/openapi_schema_builder_test.dart` | type parsing, primitive and collection schemas, nullability, plain DTOs, `TomClass` observables, opaque types, the unreflected-type refusal |
 | `test/openapi_document_check_test.dart` | each cross-reference rule |
