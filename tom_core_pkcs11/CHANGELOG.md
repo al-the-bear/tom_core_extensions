@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0
+
+- **Key import onto a token:** `TomPkcs11KeyImporter`, a `TomKeyImporter`
+  (tom_core_secrets_providers), so `TomTenantKeyGeneration.generate`,
+  `importFile` and `recoverInto` reach an HSM: the material wrapped in memory
+  with `TomRsaAesKeyWrap` for the token's RSA unwrapping key (made on first
+  use) and unwrapped in two `C_UnwrapKey` steps (RSA-OAEP, then AES key wrap
+  with padding) into a private, sensitive, never extractable object; SHA-1
+  OAEP for a module that refuses SHA-256 (SoftHSM2);
+  `secrets.key_import.exists` for a name the token holds.
+- **The binding:** `findObject`, `generateRsaUnwrappingKeyPair`,
+  `attributeValue`, `unwrapRsaOaepAesKey`, `unwrapAesKwp`, `sign`;
+  `TomPkcs11Classes`, `TomPkcs11Attributes`, `TomPkcs11Mechanisms`,
+  `TomPkcs11KeyKind`, and further `TomPkcs11Codes`.
+- Depends on `tom_core_secrets_providers`.
+
 ## 0.1.0
 
 - **PKCS #11 HSMs as key-encryption keys:** `TomPkcs11KeyEncryptionKey`, an

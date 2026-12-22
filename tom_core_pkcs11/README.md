@@ -1,6 +1,6 @@
 # tom_core_pkcs11
 
-Published on pub.dev as [`tom_core_pkcs11` 0.1.0](https://pub.dev/packages/tom_core_pkcs11).
+Published on pub.dev as [`tom_core_pkcs11` 0.2.0](https://pub.dev/packages/tom_core_pkcs11).
 
 > **Attribution.** The Tom Framework is developed by Peter Nicolai Alexis Kyaw.
 > These packages are BSD-3-Clause licensed and published on pub.dev.
@@ -14,13 +14,14 @@ the tenant's own data source:
 | --- | --- |
 | An AES key on an HSM's token as a key-encryption key, kind `pkcs11` | `TomPkcs11KeyEncryptionKey` |
 | The minimal `dart:ffi` binding to a PKCS #11 module | `TomPkcs11Module`, `TomPkcs11Session` |
+| A key imported onto a token, wrapped, for `TomTenantKeyGeneration` | `TomPkcs11KeyImporter` |
 | A PKCS #11 call that failed, and the `CK_RV` codes named | `TomPkcs11Exception`, `TomPkcs11Codes` |
 
 ## Installation
 
 ```yaml
 dependencies:
-  tom_core_pkcs11: ^0.1.0
+  tom_core_pkcs11: ^0.2.0
 ```
 
 The HSM vendor's PKCS #11 library (or SoftHSM2's) is loaded at run time from
@@ -57,18 +58,33 @@ tenant (`tenant_kek.revoked`), and an HSM that does not answer is reported as
 unreachable. `example/pkcs11_example.dart` wraps and unwraps a data key with
 the kind's factory.
 
+A key can be put onto the token the way it is put into a cloud key service,
+wrapped so it never reaches the module in clear: a tenant key generated and
+split into recovery shares, the key of an uploaded PKCS #8 or PKCS #12 file,
+or a key recovered from its shares.
+
+```dart
+final importer = TomPkcs11KeyImporter(
+  module: '/opt/hsm/lib/libpkcs11.so',
+  tokenLabel: 'acme',
+  pin: pin,
+);
+final generated = await TomTenantKeyGeneration.generate(importer, 'acme-kek');
+```
+
 ## Further documentation
 
-- [doc/pkcs11.md](doc/pkcs11.md) — how a data key is wrapped, the settings,
+- [doc/pkcs11.md](doc/pkcs11.md) — how a data key is wrapped, importing a key, the settings,
   the PIN's handling, the failures and their statuses, provisioning a token,
   and the SoftHSM2 suite;
 - [doc/api/api_summary_index.md](doc/api/api_summary_index.md) — the API.
 
 ## Status
 
-Version **0.1.0**. `dart test` runs the settings and failure-mapping tests;
+Version **0.2.0**. `dart test` runs the settings and failure-mapping tests;
 `tool/run_pkcs11_tests.sh` builds a Linux image with SoftHSM2 and runs the
 `pkcs11`-tagged suite in it against a real module — wrap and unwrap, a wrong
 PIN, a destroyed key, an unknown token, and a tenant signing through its HSM,
 stopping when the key is destroyed, the emergency key standing in and the
-return to the HSM — and fails when every test skipped.
+return to the HSM; keys imported onto the token and checked against their
+material — and fails when every test skipped.

@@ -9,6 +9,8 @@ cp -a /src/core_extension/tom_core_pkcs11 /work/core_extension/
 rm -rf /work/core_extension/tom_core_pkcs11/.dart_tool \
   /work/core_extension/tom_core_pkcs11/pubspec.lock
 ln -s /src/core /work/core
+# The providers' key-import interface, which the importer implements.
+ln -s /src/core_extension/tom_core_secrets_providers /work/core_extension/tom_core_secrets_providers
 mkdir -p /tmp/softhsm/tokens
 printf 'directories.tokendir = /tmp/softhsm/tokens\n' > /tmp/softhsm2.conf
 export SOFTHSM2_CONF=/tmp/softhsm2.conf

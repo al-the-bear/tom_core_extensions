@@ -77,15 +77,41 @@ abstract final class TomPkcs11Codes {
 
   /// An encrypted value of a length that cannot decrypt.
   static const int encryptedDataLenRange = 0x41;
+
+  /// A call's arguments are refused (SoftHSM2 answers OAEP parameters it does
+  /// not take so).
+  static const int argumentsBad = 0x7;
+
+  /// The module does not offer the mechanism.
+  static const int mechanismInvalid = 0x70;
+
+  /// The module refuses the mechanism's parameters.
+  static const int mechanismParamInvalid = 0x71;
+
+  /// A wrapped key that does not unwrap.
+  static const int wrappedKeyInvalid = 0x110;
+
+  /// A key that may not unwrap.
+  static const int unwrappingKeyHandleInvalid = 0xF0;
 }
 
 const Map<int, String> _ckrNames = {
   0x0: 'CKR_OK',
   0x5: 'CKR_GENERAL_ERROR',
+  0x7: 'CKR_ARGUMENTS_BAD',
   0x30: 'CKR_DEVICE_ERROR',
   0x32: 'CKR_DEVICE_REMOVED',
   0x40: 'CKR_ENCRYPTED_DATA_INVALID',
   0x41: 'CKR_ENCRYPTED_DATA_LEN_RANGE',
+  0x70: 'CKR_MECHANISM_INVALID',
+  0x71: 'CKR_MECHANISM_PARAM_INVALID',
+  0xF0: 'CKR_UNWRAPPING_KEY_HANDLE_INVALID',
+  0x110: 'CKR_WRAPPED_KEY_INVALID',
+  0x112: 'CKR_WRAPPED_KEY_LEN_RANGE',
+  0x12: 'CKR_ATTRIBUTE_TYPE_INVALID',
+  0x11: 'CKR_ATTRIBUTE_SENSITIVE',
+  0xD0: 'CKR_TEMPLATE_INCOMPLETE',
+  0xD1: 'CKR_TEMPLATE_INCONSISTENT',
   0x60: 'CKR_KEY_HANDLE_INVALID',
   0x68: 'CKR_KEY_FUNCTION_NOT_PERMITTED',
   0x82: 'CKR_OBJECT_HANDLE_INVALID',
@@ -127,6 +153,18 @@ final class _CkGcmParams extends Struct {
   external int ulAADLen;
   @UnsignedLong()
   external int ulTagBits;
+}
+
+final class _CkRsaOaepParams extends Struct {
+  @UnsignedLong()
+  external int hashAlg;
+  @UnsignedLong()
+  external int mgf;
+  @UnsignedLong()
+  external int source;
+  external Pointer<Void> pSourceData;
+  @UnsignedLong()
+  external int ulSourceDataLen;
 }
 
 final class _CkInitializeArgs extends Struct {
@@ -217,6 +255,58 @@ typedef _GenerateKey =
       int,
       Pointer<UnsignedLong>,
     );
+typedef _GenerateKeyPairNative =
+    UnsignedLong Function(
+      UnsignedLong,
+      Pointer<_CkMechanism>,
+      Pointer<_CkAttribute>,
+      UnsignedLong,
+      Pointer<_CkAttribute>,
+      UnsignedLong,
+      Pointer<UnsignedLong>,
+      Pointer<UnsignedLong>,
+    );
+typedef _GenerateKeyPair =
+    int Function(
+      int,
+      Pointer<_CkMechanism>,
+      Pointer<_CkAttribute>,
+      int,
+      Pointer<_CkAttribute>,
+      int,
+      Pointer<UnsignedLong>,
+      Pointer<UnsignedLong>,
+    );
+typedef _GetAttributeValueNative =
+    UnsignedLong Function(
+      UnsignedLong,
+      UnsignedLong,
+      Pointer<_CkAttribute>,
+      UnsignedLong,
+    );
+typedef _GetAttributeValue = int Function(int, int, Pointer<_CkAttribute>, int);
+typedef _UnwrapKeyNative =
+    UnsignedLong Function(
+      UnsignedLong,
+      Pointer<_CkMechanism>,
+      UnsignedLong,
+      Pointer<Uint8>,
+      UnsignedLong,
+      Pointer<_CkAttribute>,
+      UnsignedLong,
+      Pointer<UnsignedLong>,
+    );
+typedef _UnwrapKey =
+    int Function(
+      int,
+      Pointer<_CkMechanism>,
+      int,
+      Pointer<Uint8>,
+      int,
+      Pointer<_CkAttribute>,
+      int,
+      Pointer<UnsignedLong>,
+    );
 typedef _DestroyNative = UnsignedLong Function(UnsignedLong, UnsignedLong);
 typedef _Destroy = int Function(int, int);
 
@@ -235,7 +325,12 @@ const int _cEncryptInit = 29;
 const int _cEncrypt = 30;
 const int _cDecryptInit = 33;
 const int _cDecrypt = 34;
+const int _cGetAttributeValue = 24;
+const int _cSignInit = 42;
+const int _cSign = 43;
 const int _cGenerateKey = 58;
+const int _cGenerateKeyPair = 59;
+const int _cUnwrapKey = 61;
 
 const int _ckaClass = 0x0;
 const int _ckaToken = 0x1;
@@ -251,6 +346,20 @@ const int _ckoSecretKey = 0x4;
 const int _ckkAes = 0x1F;
 const int _ckmAesKeyGen = 0x1080;
 const int _ckmAesGcm = 0x1087;
+const int _ckaId = 0x102;
+const int _ckaWrap = 0x106;
+const int _ckaUnwrap = 0x107;
+const int _ckaSign = 0x108;
+const int _ckaVerify = 0x10A;
+const int _ckaModulusBits = 0x121;
+const int _ckaPublicExponent = 0x122;
+const int _ckmRsaPkcsKeyPairGen = 0x0;
+const int _ckmRsaPkcsOaep = 0x9;
+const int _ckmSha1 = 0x220;
+const int _ckmSha256 = 0x250;
+const int _ckgMgf1Sha1 = 0x1;
+const int _ckgMgf1Sha256 = 0x2;
+const int _ckzDataSpecified = 0x1;
 const int _ckuUser = 1;
 const int _ckfRwSession = 0x2;
 const int _ckfSerialSession = 0x4;
@@ -349,6 +458,20 @@ class TomPkcs11Module {
   late final _Crypt _decrypt = _ptr<_CryptNative>(
     _cDecrypt,
   ).asFunction<_Crypt>();
+  late final _GenerateKeyPair _generateKeyPair = _ptr<_GenerateKeyPairNative>(
+    _cGenerateKeyPair,
+  ).asFunction<_GenerateKeyPair>();
+  late final _GetAttributeValue _getAttributeValue =
+      _ptr<_GetAttributeValueNative>(
+        _cGetAttributeValue,
+      ).asFunction<_GetAttributeValue>();
+  late final _UnwrapKey _unwrapKey = _ptr<_UnwrapKeyNative>(
+    _cUnwrapKey,
+  ).asFunction<_UnwrapKey>();
+  late final _CryptInit _signInit = _ptr<_CryptInitNative>(
+    _cSignInit,
+  ).asFunction<_CryptInit>();
+  late final _Crypt _sign = _ptr<_CryptNative>(_cSign).asFunction<_Crypt>();
   late final _GenerateKey _generateKey = _ptr<_GenerateKeyNative>(
     _cGenerateKey,
   ).asFunction<_GenerateKey>();
@@ -441,25 +564,22 @@ class TomPkcs11Session {
   }
 
   /// The handle of the AES secret key labelled [label], or `null`.
-  int? findSecretKey(String label) {
-    final labelBytes = Uint8List.fromList(label.codeUnits);
-    final nativeLabel = _bytes(labelBytes);
-    final klass = calloc<UnsignedLong>()..value = _ckoSecretKey;
-    final template = calloc<_CkAttribute>(2);
+  int? findSecretKey(String label) =>
+      findObject(TomPkcs11Classes.secretKey, label);
+
+  /// The handle of the object of [objectClass] (`TomPkcs11Classes`) labelled
+  /// [label], or `null`.
+  int? findObject(int objectClass, String label) {
+    final template = _Template([
+      (_ckaClass, objectClass),
+      (_ckaLabel, _label(label)),
+    ]);
     final found = calloc<UnsignedLong>();
     final count = calloc<UnsignedLong>();
     try {
-      template[0]
-        ..type = _ckaClass
-        ..pValue = klass.cast()
-        ..ulValueLen = sizeOf<UnsignedLong>();
-      template[1]
-        ..type = _ckaLabel
-        ..pValue = nativeLabel.cast()
-        ..ulValueLen = labelBytes.length;
       TomPkcs11Module._check(
         'C_FindObjectsInit',
-        _module._findObjectsInit(_handle, template, 2),
+        _module._findObjectsInit(_handle, template.pointer, template.length),
       );
       try {
         TomPkcs11Module._check(
@@ -471,12 +591,231 @@ class TomPkcs11Session {
       }
       return count.value == 0 ? null : found.value;
     } finally {
+      template.free();
       calloc
-        ..free(nativeLabel)
-        ..free(klass)
-        ..free(template)
         ..free(found)
         ..free(count);
+    }
+  }
+
+  /// Generates an RSA key pair of [bits] labelled [label] on the token for
+  /// unwrapping keys imported into it: the private key sensitive, not
+  /// extractable, `CKA_UNWRAP` and `CKA_DECRYPT` only; the public key
+  /// `CKA_WRAP` and `CKA_ENCRYPT`. Answers both handles.
+  ({int publicKey, int privateKey}) generateRsaUnwrappingKeyPair(
+    String label, {
+    int bits = 3072,
+  }) {
+    final mechanism = calloc<_CkMechanism>()
+      ..ref.mechanism = _ckmRsaPkcsKeyPairGen;
+    final public = _Template([
+      (_ckaToken, true),
+      (_ckaEncrypt, true),
+      (_ckaWrap, true),
+      (_ckaVerify, false),
+      (_ckaModulusBits, bits),
+      (_ckaPublicExponent, Uint8List.fromList([1, 0, 1])),
+      (_ckaLabel, _label(label)),
+      (_ckaId, _label(label)),
+    ]);
+    final private = _Template([
+      (_ckaToken, true),
+      (_ckaPrivate, true),
+      (_ckaSensitive, true),
+      (_ckaExtractable, false),
+      (_ckaDecrypt, true),
+      (_ckaUnwrap, true),
+      (_ckaSign, false),
+      (_ckaLabel, _label(label)),
+      (_ckaId, _label(label)),
+    ]);
+    final publicHandle = calloc<UnsignedLong>();
+    final privateHandle = calloc<UnsignedLong>();
+    try {
+      TomPkcs11Module._check(
+        'C_GenerateKeyPair',
+        _module._generateKeyPair(
+          _handle,
+          mechanism,
+          public.pointer,
+          public.length,
+          private.pointer,
+          private.length,
+          publicHandle,
+          privateHandle,
+        ),
+      );
+      return (publicKey: publicHandle.value, privateKey: privateHandle.value);
+    } finally {
+      public.free();
+      private.free();
+      calloc
+        ..free(mechanism)
+        ..free(publicHandle)
+        ..free(privateHandle);
+    }
+  }
+
+  /// The value of the attribute [type] (`TomPkcs11Attributes`) of the object
+  /// [handle] — a public key's modulus, say. Throws [TomPkcs11Exception] for
+  /// one that is sensitive or not there.
+  Uint8List attributeValue(int handle, int type) {
+    final template = calloc<_CkAttribute>()..ref.type = type;
+    try {
+      TomPkcs11Module._check(
+        'C_GetAttributeValue',
+        _module._getAttributeValue(_handle, handle, template, 1),
+      );
+      final length = template.ref.ulValueLen;
+      final value = calloc<Uint8>(length == 0 ? 1 : length);
+      try {
+        template.ref.pValue = value.cast();
+        TomPkcs11Module._check(
+          'C_GetAttributeValue',
+          _module._getAttributeValue(_handle, handle, template, 1),
+        );
+        return Uint8List.fromList(value.asTypedList(length));
+      } finally {
+        calloc.free(value);
+      }
+    } finally {
+      calloc.free(template);
+    }
+  }
+
+  /// Unwraps [wrapped] — an AES key encrypted with RSA-OAEP ([sha256], else
+  /// SHA-1, for the hash and MGF1) — with the private key [unwrappingKey], as
+  /// a session object that unwraps keys and is never stored on the token.
+  /// Answers its handle; the caller destroys it.
+  int unwrapRsaOaepAesKey(
+    int unwrappingKey,
+    Uint8List wrapped, {
+    bool sha256 = true,
+  }) {
+    final params = calloc<_CkRsaOaepParams>();
+    params.ref
+      ..hashAlg = sha256 ? _ckmSha256 : _ckmSha1
+      ..mgf = sha256 ? _ckgMgf1Sha256 : _ckgMgf1Sha1
+      ..source = _ckzDataSpecified
+      ..pSourceData = nullptr
+      ..ulSourceDataLen = 0;
+    final mechanism = calloc<_CkMechanism>();
+    mechanism.ref
+      ..mechanism = _ckmRsaPkcsOaep
+      ..pParameter = params.cast()
+      ..ulParameterLen = sizeOf<_CkRsaOaepParams>();
+    try {
+      return _unwrap(
+        mechanism,
+        unwrappingKey,
+        wrapped,
+        _Template([
+          (_ckaClass, TomPkcs11Classes.secretKey),
+          (_ckaKeyType, _ckkAes),
+          (_ckaToken, false),
+          (_ckaSensitive, true),
+          (_ckaExtractable, false),
+          (_ckaUnwrap, true),
+        ]),
+      );
+    } finally {
+      calloc
+        ..free(params)
+        ..free(mechanism);
+    }
+  }
+
+  /// Unwraps [wrapped] — key material wrapped with AES key wrap with padding
+  /// (RFC 5649) under the AES key [unwrappingKey] — into a token object
+  /// labelled [label] of [kind]: an AES key (raw bytes) or an RSA or EC
+  /// private key (PKCS #8), private, sensitive and not extractable. Tries
+  /// `CKM_AES_KEY_WRAP_KWP` (PKCS #11 3.0), then `CKM_AES_KEY_WRAP_PAD`, the
+  /// name SoftHSM2 and older modules give the same mechanism. Answers its
+  /// handle.
+  int unwrapAesKwp(
+    int unwrappingKey,
+    Uint8List wrapped,
+    String label,
+    TomPkcs11KeyKind kind,
+  ) {
+    TomPkcs11Exception? refused;
+    for (final code in [_ckmAesKeyWrapKwp, _ckmAesKeyWrapPad]) {
+      final mechanism = calloc<_CkMechanism>()..ref.mechanism = code;
+      try {
+        return _unwrap(
+          mechanism,
+          unwrappingKey,
+          wrapped,
+          kind._template(label),
+        );
+      } on TomPkcs11Exception catch (error) {
+        if (error.code != TomPkcs11Codes.mechanismInvalid) rethrow;
+        refused = error;
+      } finally {
+        calloc.free(mechanism);
+      }
+    }
+    throw refused!;
+  }
+
+  int _unwrap(
+    Pointer<_CkMechanism> mechanism,
+    int unwrappingKey,
+    Uint8List wrapped,
+    _Template template,
+  ) {
+    final nativeWrapped = _bytes(wrapped);
+    final handle = calloc<UnsignedLong>();
+    try {
+      TomPkcs11Module._check(
+        'C_UnwrapKey',
+        _module._unwrapKey(
+          _handle,
+          mechanism,
+          unwrappingKey,
+          nativeWrapped,
+          wrapped.length,
+          template.pointer,
+          template.length,
+          handle,
+        ),
+      );
+      return handle.value;
+    } finally {
+      template.free();
+      calloc.free(handle);
+      _wipe(nativeWrapped, wrapped.length);
+    }
+  }
+
+  /// [data] signed with [key] by [mechanism] (`TomPkcs11Mechanisms`); the
+  /// signature is at most [maxLength] bytes.
+  Uint8List sign(
+    int key,
+    int mechanism,
+    List<int> data, {
+    int maxLength = 1024,
+  }) {
+    final mech = calloc<_CkMechanism>()..ref.mechanism = mechanism;
+    final input = _bytes(Uint8List.fromList(data));
+    final output = calloc<Uint8>(maxLength);
+    final outLen = calloc<UnsignedLong>()..value = maxLength;
+    try {
+      TomPkcs11Module._check(
+        'C_SignInit',
+        _module._signInit(_handle, mech, key),
+      );
+      TomPkcs11Module._check(
+        'C_Sign',
+        _module._sign(_handle, input, data.length, output, outLen),
+      );
+      return Uint8List.fromList(output.asTypedList(outLen.value));
+    } finally {
+      _wipe(input, data.length);
+      calloc
+        ..free(mech)
+        ..free(output)
+        ..free(outLen);
     }
   }
 
@@ -633,6 +972,126 @@ class TomPkcs11Session {
         ..free(mechanism)
         ..free(outLen);
     }
+  }
+}
+
+const int _ckmAesKeyWrapPad = 0x210A;
+const int _ckmAesKeyWrapKwp = 0x210B;
+const int _ckkRsa = 0x0;
+const int _ckkEc = 0x3;
+
+/// `CKO_` object classes the binding names.
+abstract final class TomPkcs11Classes {
+  /// A public key.
+  static const int publicKey = 0x2;
+
+  /// A private key.
+  static const int privateKey = 0x3;
+
+  /// A secret key.
+  static const int secretKey = 0x4;
+}
+
+/// `CKA_` attributes the binding reads.
+abstract final class TomPkcs11Attributes {
+  /// An object's label.
+  static const int label = 0x3;
+
+  /// An RSA key's modulus.
+  static const int modulus = 0x120;
+
+  /// An RSA key's public exponent.
+  static const int publicExponent = 0x122;
+
+  /// An EC key's curve (DER of its OID).
+  static const int ecParams = 0x180;
+
+  /// A secret key's length in bytes.
+  static const int valueLen = 0x161;
+}
+
+/// `CKM_` signing mechanisms the binding names.
+abstract final class TomPkcs11Mechanisms {
+  /// RSA PKCS #1 v1.5 over SHA-256.
+  static const int sha256RsaPkcs = 0x40;
+
+  /// ECDSA over a digest the caller gives.
+  static const int ecdsa = 0x1041;
+}
+
+/// What a key unwrapped onto the token is, and the template it is made with:
+/// a token object, private, sensitive and never extractable.
+enum TomPkcs11KeyKind {
+  /// An AES key: encrypt and decrypt.
+  aes,
+
+  /// An RSA private key: sign and decrypt.
+  rsaPrivate,
+
+  /// An EC private key: sign.
+  ecPrivate;
+
+  _Template _template(String label) => _Template([
+    (
+      _ckaClass,
+      this == aes ? TomPkcs11Classes.secretKey : TomPkcs11Classes.privateKey,
+    ),
+    (
+      _ckaKeyType,
+      switch (this) {
+        aes => _ckkAes,
+        rsaPrivate => _ckkRsa,
+        ecPrivate => _ckkEc,
+      },
+    ),
+    (_ckaToken, true),
+    (_ckaPrivate, true),
+    (_ckaSensitive, true),
+    (_ckaExtractable, false),
+    if (this == aes) (_ckaEncrypt, true),
+    if (this != ecPrivate) (_ckaDecrypt, true),
+    if (this != aes) (_ckaSign, true),
+    (_ckaLabel, _label(label)),
+    (_ckaId, _label(label)),
+  ]);
+}
+
+Uint8List _label(String label) => Uint8List.fromList(label.codeUnits);
+
+/// A `CK_ATTRIBUTE` array in native memory: `bool` as `CK_BBOOL`, `int` as
+/// `CK_ULONG`, bytes as they are; [free] releases every value.
+final class _Template {
+  _Template(List<(int, Object)> entries)
+    : length = entries.length,
+      pointer = calloc<_CkAttribute>(entries.length) {
+    for (var i = 0; i < entries.length; i++) {
+      final (type, value) = entries[i];
+      final (Pointer<Void> native, int size) = switch (value) {
+        bool b => ((calloc<Uint8>()..value = b ? 1 : 0).cast(), 1),
+        int n => (
+          (calloc<UnsignedLong>()..value = n).cast(),
+          sizeOf<UnsignedLong>(),
+        ),
+        Uint8List bytes => (_bytes(bytes).cast(), bytes.length),
+        _ => throw ArgumentError.value(value, 'value'),
+      };
+      _values.add(native);
+      pointer[i]
+        ..type = type
+        ..pValue = native
+        ..ulValueLen = size;
+    }
+  }
+
+  final int length;
+  final Pointer<_CkAttribute> pointer;
+  final List<Pointer<Void>> _values = [];
+
+  void free() {
+    for (final value in _values) {
+      calloc.free(value);
+    }
+    calloc.free(pointer);
   }
 }
 
