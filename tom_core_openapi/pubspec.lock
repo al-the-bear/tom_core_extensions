@@ -806,14 +806,14 @@ packages:
       path: "../../core/tom_core_kernel"
       relative: true
     source: path
-    version: "1.24.0"
+    version: "1.25.0"
   tom_core_kernel_base:
     dependency: transitive
     description:
       path: "../../core/tom_core_kernel_base"
       relative: true
     source: path
-    version: "1.3.0"
+    version: "1.4.0"
   tom_core_message_bus:
     dependency: transitive
     description:
