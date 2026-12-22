@@ -1,0 +1,6 @@
+# A Dart SDK beside SoftHSM2, the software PKCS #11 module the `pkcs11`
+# suite runs against (tool/run_pkcs11_tests.sh).
+FROM dart:3.13
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends softhsm2 \
+ && rm -rf /var/lib/apt/lists/*

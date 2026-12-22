@@ -269,6 +269,84 @@ void main() {
       expect(() => generated.shares.first.text, throwsStateError);
     });
 
+    test(
+      'a generated key is recovered from 3 of its saved shares and '
+      'imported again; from 2, or with a mistyped share, it is not',
+      () async {
+        final fake = FakeVaultTransit();
+        final generated = await TomTenantKeyGeneration.generate(
+          fake.importer,
+          'tenant-a',
+        );
+        final original = fake.imported!;
+        // What the keepers saved: each share's text and its check code.
+        final saved = [
+          for (final share in generated.shares) (share.text, share.checkCode),
+        ];
+        generated.disposeShares();
+        TomRecoveryShare read(int i) =>
+            TomRecoveryShare.parse(saved[i].$1, checkCode: saved[i].$2);
+
+        final restored = TomTenantKeyGeneration.recover([
+          read(4),
+          read(0),
+          read(2),
+        ], fingerprint: generated.fingerprint);
+        expect(restored.withRevealed(Uint8List.fromList), original);
+        restored.dispose();
+
+        final again = FakeVaultTransit();
+        final imported = await TomTenantKeyGeneration.recoverInto(
+          again.importer,
+          'tenant-a-recovered',
+          [read(1), read(3), read(4)],
+          fingerprint: generated.fingerprint,
+        );
+        expect(again.imported, original);
+        expect(imported.fingerprint, generated.fingerprint);
+        expect(_leaks(again.bodies, original), isFalse);
+
+        expect(
+          () => TomTenantKeyGeneration.recover([
+            read(0),
+            read(1),
+          ], fingerprint: generated.fingerprint),
+          throwsA(
+            isA<TomShamirException>().having(
+              (e) => e.key,
+              'key',
+              'crypto.shamir.too_few_shares',
+            ),
+          ),
+        );
+        final text = saved[3].$1;
+        final at = text.length - 10;
+        expect(
+          () => TomRecoveryShare.parse(
+            text.substring(0, at) +
+                (text[at] == 'a' ? 'b' : 'a') +
+                text.substring(at + 1),
+            checkCode: saved[3].$2,
+          ),
+          throwsA(isA<TomShamirException>()),
+        );
+        expect(
+          () => TomTenantKeyGeneration.recover([
+            read(0),
+            read(1),
+            read(2),
+          ], fingerprint: '00' * 32),
+          throwsA(
+            isA<TomShamirException>().having(
+              (e) => e.key,
+              'key',
+              'crypto.shamir.wrong_secret',
+            ),
+          ),
+        );
+      },
+    );
+
     test('a failed import leaves no share', () async {
       final failing = _FailingImporter();
       await expectLater(

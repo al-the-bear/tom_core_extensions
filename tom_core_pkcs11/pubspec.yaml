@@ -1,0 +1,32 @@
+name: tom_core_pkcs11
+description: >-
+  PKCS #11 HSMs as key-encryption keys for Tom servers: a minimal dart:ffi
+  binding to a PKCS #11 module and the key kind `pkcs11`, an AES key on a
+  token reached with the token's user PIN, which tom_core_server's tenant
+  key-encryption key keeps as the tenant's HSM credential.
+version: 0.1.0
+
+repository: https://github.com/al-the-bear/tom_core_extensions
+homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_pkcs11
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  # calloc and the native types of the binding.
+  ffi: ^2.1.0
+  # The key-encryption key and its kind registry (TomKeyEncryptionKey,
+  # TomKeyEncryptionKeyKinds with takesCredential), TomSecretsException.
+  tom_core_secrets:
+    path: ../../core/tom_core_secrets
+  # TomProtectedValue, which holds the PIN; its own entry point, without the
+  # JWT and RSA libraries.
+  tom_crypto: ^1.14.0
+
+dev_dependencies:
+  # The tenant's own key-encryption key over the HSM, in the scenario test.
+  dart_jsonwebtoken: ^3.4.1
+  lints: ^6.0.0
+  test: ^1.25.6
+  tom_core_server:
+    path: ../../core/tom_core_server

@@ -87,6 +87,32 @@ A share is written as text — its threshold, total, index, set id and value,
 checks it (`tom_crypto`'s
 [crypto.md](../../../basics/tom_crypto/doc/crypto.md#recovery-shares-key-wrap-and-key-files)).
 
+## Recovering a generated key
+
+The keepers save their shares — each share's text and its check code. When the
+key service has lost the key, or the tenant moves to another, any three of them
+restore it: `TomTenantKeyGeneration.recover(shares, fingerprint:)` answers the
+key (a `TomProtectedValue`) after checking it against the fingerprint kept at
+generation, and `recoverInto(holder, name, shares, fingerprint:)` imports it
+into a key service at once, wrapped like any import. A share mistyped is
+refused when it is read back (`TomRecoveryShare.parse(text, checkCode:)`,
+`crypto.shamir.check_code_mismatch`); fewer than three are refused
+(`crypto.shamir.too_few_shares`), and shares of another key do not pass the
+fingerprint (`crypto.shamir.wrong_secret`).
+
+```dart
+final shares = [
+  for (final (text, words) in typedByKeepers)
+    TomRecoveryShare.parse(text, checkCode: words),
+];
+await TomTenantKeyGeneration.recoverInto(
+  importer,
+  'tenant-acme',
+  shares,
+  fingerprint: keptFingerprint,
+);
+```
+
 ## A key from a file
 
 `TomTenantKeyGeneration.importFile(holder, name, file, passphrase)` opens an
@@ -118,10 +144,14 @@ is refused (`crypto.key_file.not_encrypted`).
   service that unwraps the import with its own key, as the service does — a
   generated key and the keys of an encrypted PKCS #8 file and of two PKCS #12
   files reach every service intact, and no request body holds the key in clear
-  (raw, hex, base64 or base64url at any alignment); the tenant-key generation.
+  (raw, hex, base64 or base64url at any alignment); the tenant-key generation
+  and the recovery from three saved shares (two, a mistyped share and a wrong
+  fingerprint refused).
 - `test/vault/vault_key_import_emulator_test.dart` (`tool/run_vault_emulator_tests.sh`):
   a generated key imported into a Vault dev server and exported back
-  identical; the RSA keys of an encrypted PKCS #8 and a PKCS #12 file imported,
+  identical; a generated key recovered from three of its saved shares into
+  another Transit key, which exports identical to it; the RSA keys of an
+  encrypted PKCS #8 and a PKCS #12 file imported,
   Vault's public key equal to the file's; an EC key imported as `ecdsa-p256`.
 - `test/aws/aws_key_import_emulator_test.dart` (`tool/run_aws_emulator_tests.sh`):
   a generated key and an EC key imported into LocalStack's KMS in the direct

@@ -161,6 +161,36 @@ abstract final class TomTenantKeyGeneration {
     }
   }
 
+  /// Restores a generated tenant key from its saved recovery [shares] — at
+  /// least their threshold, each read back with
+  /// `TomRecoveryShare.parse(text, checkCode: words)` so a mistyped one is
+  /// refused — checked against the [fingerprint] kept when it was generated.
+  /// The caller disposes the key. Throws `TomShamirException`:
+  /// `crypto.shamir.too_few_shares` for fewer than the threshold,
+  /// `crypto.shamir.wrong_secret` when they restore another key.
+  static TomProtectedValue recover(
+    Iterable<TomRecoveryShare> shares, {
+    required String fingerprint,
+  }) => TomShamir.combine(shares, expectedDigest: fingerprint);
+
+  /// Restores a generated tenant key from its saved recovery [shares]
+  /// ([recover]) and imports it into [holder] as [name] — the key back in a
+  /// key service after its holder lost it, or moved to another one. The
+  /// restored key is disposed when the import is done.
+  static Future<TomImportedKey> recoverInto(
+    TomKeyImporter holder,
+    String name,
+    Iterable<TomRecoveryShare> shares, {
+    required String fingerprint,
+  }) async {
+    final key = recover(shares, fingerprint: fingerprint);
+    try {
+      return await holder.importKey(name, key, type: TomImportKeyType.aes256);
+    } finally {
+      key.dispose();
+    }
+  }
+
   /// Opens a passphrase-protected key [file] (encrypted PKCS #8 or PKCS #12,
   /// [TomKeyFiles.open]) and imports its private key into [holder] as
   /// [name]. The passphrase is used once and disposed; the opened key never

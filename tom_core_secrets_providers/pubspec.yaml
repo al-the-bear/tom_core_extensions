@@ -3,7 +3,7 @@ description: >-
   Secret stores as Tom secrets providers, read and written: AWS Secrets
   Manager and Parameter Store, Azure Key Vault, GCP Secret Manager and KMS,
   Kubernetes Secrets, HashiCorp Vault.
-version: 1.4.0
+version: 1.5.0
 
 repository: https://github.com/al-the-bear/tom_core_extensions
 homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_secrets_providers

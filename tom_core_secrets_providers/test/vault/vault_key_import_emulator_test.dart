@@ -112,6 +112,37 @@ void main() async {
     expect(restored.withRevealed(Uint8List.fromList), held);
   }, skip: skip);
 
+  test('a generated key is recovered from its saved shares into Vault: the '
+      'key Vault holds is the one generated', () async {
+    final generated = await TomTenantKeyGeneration.generate(
+      importer(),
+      'tenant-lost-$run',
+    );
+    final saved = [
+      for (final share in generated.shares) (share.text, share.checkCode),
+    ];
+    generated.disposeShares();
+    await TomTenantKeyGeneration.recoverInto(
+      importer(),
+      'tenant-recovered-$run',
+      [
+        for (final i in [3, 0, 2])
+          TomRecoveryShare.parse(saved[i].$1, checkCode: saved[i].$2),
+      ],
+      fingerprint: generated.fingerprint,
+    );
+    Future<List<int>> exported(String name) async {
+      final answer = await _admin('GET', 'transit/export/encryption-key/$name');
+      final keys = (answer['data']! as Map)['keys']! as Map;
+      return base64.decode(keys['1']! as String);
+    }
+
+    expect(
+      await exported('tenant-recovered-$run'),
+      await exported('tenant-lost-$run'),
+    );
+  }, skip: skip);
+
   for (final file in ['rsa_pbes2_aes256.pem', 'rsa_aes256.p12']) {
     test(
       'the RSA key of $file is imported; Vault holds its public key',

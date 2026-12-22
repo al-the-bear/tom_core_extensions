@@ -1,0 +1,4 @@
+tags:
+  pkcs11:
+    # Runs against SoftHSM2 in a Linux container: tool/run_pkcs11_tests.sh.
+    # Skips itself where no PKCS #11 module is configured (TOM_PKCS11_MODULE).

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- **Recovering a generated tenant key:** `TomTenantKeyGeneration.recover`
+  restores it from its saved recovery shares, checked against the fingerprint
+  kept at generation, and `recoverInto` imports it into a key service again.
+
 ## 1.4.0
 
 - **Key import** (`key_import.dart`, re-exported by `aws.dart`, `azure.dart`,
