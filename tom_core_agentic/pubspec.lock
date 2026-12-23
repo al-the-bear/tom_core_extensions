@@ -25,6 +25,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.7.0"
+  asn1lib:
+    dependency: transitive
+    description:
+      name: asn1lib
+      sha256: ee77cac69a65f809e24c902f68c0e7c733312d301b367cc698cc3aed8b6c884a
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.6.9"
   async:
     dependency: transitive
     description:
@@ -97,6 +105,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.8"
+  cryptography:
+    dependency: transitive
+    description:
+      name: cryptography
+      sha256: "3eda3029d34ec9095a27a198ac9785630fe525c0eb6a49f3d575272f8e792ef0"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.9.0"
+  dart_jsonwebtoken:
+    dependency: transitive
+    description:
+      name: dart_jsonwebtoken
+      sha256: "10e8d97e1b15f386b41f42743d39eb4773bcf6a32086b9971a685932495af4c2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.4.2"
   ffi:
     dependency: transitive
     description:
@@ -233,6 +257,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.9.1"
+  pointycastle:
+    dependency: transitive
+    description:
+      name: pointycastle
+      sha256: "92aa3841d083cc4b0f4709b5c74fd6409a3e6ba833ffc7dc6a8fee096366acf5"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.0.0"
   pool:
     dependency: transitive
     description:
@@ -377,6 +409,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.7.0"
+  tom_core_kernel:
+    dependency: transitive
+    description:
+      path: "../../core/tom_core_kernel"
+      relative: true
+    source: path
+    version: "1.25.0"
   tom_core_kernel_base:
     dependency: transitive
     description:
@@ -384,6 +423,14 @@ packages:
       relative: true
     source: path
     version: "1.4.0"
+  tom_crypto:
+    dependency: transitive
+    description:
+      name: tom_crypto
+      sha256: "8b801e969c5319d2cdf8bc05c874e10912e97b4a1ebcdad8419ab0219fa18ba8"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.14.0"
   tom_file_system:
     dependency: "direct main"
     description:
@@ -414,6 +461,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.2.1"
+  tom_resource_testing:
+    dependency: "direct dev"
+    description:
+      path: "../../core/tom_resource_testing"
+      relative: true
+    source: path
+    version: "0.8.2"
   tom_todo_model:
     dependency: transitive
     description:
@@ -445,6 +499,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.0"
+  unorm_dart:
+    dependency: transitive
+    description:
+      name: unorm_dart
+      sha256: aed23e9145c2998dfeafc2a0aa6d8d4a44e97427a826db80b587a2d6688f69a8
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.4"
   uuid:
     dependency: transitive
     description:
