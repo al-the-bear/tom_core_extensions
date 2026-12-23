@@ -1,6 +1,6 @@
 # tom_core_secrets_providers
 
-Published on pub.dev as [`tom_core_secrets_providers` 1.5.0](https://pub.dev/packages/tom_core_secrets_providers).
+Published on pub.dev as [`tom_core_secrets_providers` 1.6.0](https://pub.dev/packages/tom_core_secrets_providers).
 
 > **Attribution.** The Tom Framework is developed by Peter Nicolai Alexis Kyaw.
 > These packages are BSD-3-Clause licensed and published on pub.dev.
@@ -40,7 +40,7 @@ Add it from pub.dev:
 ```yaml
 dependencies:
   tom_core_server: ^1.13.0
-  tom_core_secrets_providers: ^1.5.0
+  tom_core_secrets_providers: ^1.6.0
 ```
 
 Dart SDK `^3.10.0`. A server imports the library of the provider it registers;
@@ -218,9 +218,10 @@ no Azure SDK in between.
 | `TomAzureKeyVaultSecretsProvider` | The `TomSecretsProvider` over Key Vault: `fetch` reads `secrets/<name>[/<version>]`, answers the value with the version taken from the secret's id, and retries once with a fresh token after a `401`. `fromConfiguration` builds one from `secrets.azure`, falling back to the variables Azure's SDKs read. Writable: `PUT secrets/<name>` with tags, `DELETE` (soft delete), the listing by tags. |
 | `TomAzureCredential` | Where the bearer token comes from — `token` and `invalidate`. The credential types are `tom_core_cloud_credentials`', re-exported by `azure.dart`. |
 | `TomAzureClientSecretCredential` | A service principal: tenant id, client id and client secret exchanged at Entra ID's token endpoint. |
-| `TomAzureManagedIdentityCredential` | The host's managed identity: the App Service / Container Apps identity endpoint when `IDENTITY_ENDPOINT` and `IDENTITY_HEADER` are set, the instance metadata endpoint otherwise; system-assigned, or user-assigned by client id. |
+| `TomAzureWorkloadIdentityCredential` | A pod's own identity under AKS workload identity: the projected service account token (`AZURE_FEDERATED_TOKEN_FILE`) exchanged at Entra ID; `managedIdentity: true` and `TomAzureCredential.fromEnvironment` choose it when the pod carries its variables. |
+| `TomAzureManagedIdentityCredential` | The host's managed identity: the App Service / Container Apps identity endpoint when `IDENTITY_ENDPOINT` and `IDENTITY_HEADER` are set, the instance metadata endpoint otherwise; system-assigned, or user-assigned by client id (default `AZURE_CLIENT_ID`). |
 | `TomAzureStaticTokenCredential` | A token obtained elsewhere — `az account get-access-token`, or a test. |
-| `tomAzureKeyVaultScope` · `tomAzureKeyVaultResource` | The scope and the resource a Key Vault token is requested for. |
+| `tomAzureKeyVaultScope` · `tomAzureKeyVaultResource` · `tomAzureScopeOf` | The scope and the resource a Key Vault token is requested for, and a resource's scope. |
 | `TomAzureKeyVaultKeyEncryptionKey` | A key-encryption key for field encryption held by Key Vault, the kind `azure-keyvault`: wraps a data key with `wrapkey` and unwraps it with `unwrapkey` (`RSA-OAEP-256`, `RSA-OAEP` or `A256KW`), the data key id bound into the wrapped bytes and the wrapping key version recorded with them. |
 
 ### Quick start
@@ -616,7 +617,7 @@ The import per service, its permissions, the error keys
 
 ## Status
 
-Version **1.5.0**. `dart test` runs the unit suites, which drive each cloud
+Version **1.6.0**. `dart test` runs the unit suites, which drive each cloud
 provider against `MockClient` stand-ins — fakes of each API for the writes —
 and the three examples. The tests tagged
 `emulator` run against each provider's emulator and skip themselves when it does

@@ -105,14 +105,14 @@ secrets:
     tenantId: ...         # or AZURE_TENANT_ID     } a service principal
     clientId: ...         # or AZURE_CLIENT_ID     }
     clientSecret: ...     # or AZURE_CLIENT_SECRET }
-    managedIdentity: true # the host's identity instead
+    managedIdentity: true # the workload's own identity instead
 ```
 
 | Setting | Variable | Meaning |
 | --- | --- | --- |
 | `vaultUri` | `AZURE_KEYVAULT_URL` | The vault. Without it the provider is refused, `secrets.azure.config.missing_vault`. |
-| `managedIdentity` | — | When `true` (a YAML boolean), the host's managed identity is used, whatever else is set. |
-| `clientId` | `AZURE_CLIENT_ID` | The service principal's application id; with `managedIdentity`, the client id of a user-assigned identity. |
+| `managedIdentity` | — | When `true` (a YAML boolean), the workload's own identity is used, whatever else is set: AKS workload identity when the pod carries its variables, else the host's managed identity (`TomAzureCredential.fromEnvironment`). |
+| `clientId` | `AZURE_CLIENT_ID` | The service principal's application id; with `managedIdentity`, the application of the pod's workload identity, or the client id of a user-assigned identity. |
 | `tenantId` | `AZURE_TENANT_ID` | The service principal's directory. |
 | `clientSecret` | `AZURE_CLIENT_SECRET` | The service principal's secret. |
 
@@ -194,6 +194,26 @@ final credential = TomAzureManagedIdentityCredential(
   clientId: '00000000-0000-0000-0000-000000000000', // a user-assigned identity
   environment: Platform.environment,
 );
+```
+
+Without `clientId`, `AZURE_CLIENT_ID` in `environment` names the identity.
+
+### AKS workload identity
+
+On AKS the metadata endpoint answers with the node pool's identity, which every
+pod on the node can use. With workload identity, the cluster projects a service
+account token into the pod and injects `AZURE_FEDERATED_TOKEN_FILE`,
+`AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_AUTHORITY_HOST`;
+`TomAzureWorkloadIdentityCredential` exchanges that token at Entra ID for one of
+the pod's own identity, reading the file again for every exchange because the
+kubelet rotates it. `managedIdentity: true` and
+`TomAzureCredential.fromEnvironment(Platform.environment)` choose it whenever
+the variables are set:
+
+```dart
+final credential = TomAzureCredential.fromEnvironment(Platform.environment);
+// AKS workload identity → TomAzureWorkloadIdentityCredential
+// otherwise             → TomAzureManagedIdentityCredential (AZURE_CLIENT_ID)
 ```
 
 ### A static token
@@ -343,7 +363,7 @@ The framework adds its own around them — `secrets.field.required`,
 
 | Suite | Settles |
 | --- | --- |
-| `test/azure/azure_secrets_provider_test.dart` | `fromConfiguration` with a service principal from the configuration, from the Azure variables, and a managed identity on request, and its refusals; a fetch reading the value and the version from the id with a bearer; `404` as `not_found` and other failures as `failed`; a `401` dropping the token and retrying once; a token reused until shortly before it expires; a managed identity asking the instance metadata endpoint or App Service's; a refused or unreachable token endpoint as `token_failed`. Runs against `MockClient`. |
+| `test/azure/azure_secrets_provider_test.dart` | `fromConfiguration` with a service principal from the configuration, from the Azure variables, a managed identity on request, on AKS the pod's workload identity or the user-assigned identity `AZURE_CLIENT_ID` names, and its refusals; a fetch reading the value and the version from the id with a bearer; `404` as `not_found` and other failures as `failed`; a `401` dropping the token and retrying once; a token reused until shortly before it expires; a managed identity asking the instance metadata endpoint or App Service's; a refused or unreachable token endpoint as `token_failed`. Runs against `MockClient`. |
 | `test/azure/example_test.dart` | Runs `example/azure_secrets_example.dart` and requires exit 0. |
 | `test/azure/azure_emulator_test.dart` | Tagged `emulator`. Against Lowkey Vault: a plain secret read with a managed-identity token, fields of a JSON secret resolved through `TomSecrets`, a new version reaching a watcher while a pinned version does not move, `not_found` for an absent secret, and a missing identity endpoint refused as `token_failed`. Skips itself when the emulator does not answer. |
 | `test/key_encryption_key_settings_test.dart` | KS-1 to KS-6, for all three key-encryption keys: an `azure-keyvault` entry's key, version and algorithm (KS-3); an entry without its key, or with an unknown algorithm, refused with `secrets.kek.config.invalid` (KS-4); each library registering its kind with field encryption (KS-5); the frame binding the data key id, padded to eight bytes (KS-6). No emulator. |

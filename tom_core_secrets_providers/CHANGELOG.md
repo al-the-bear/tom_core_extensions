@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.0
+
+- **AKS workload identity:** `managedIdentity: true` in `secrets.azure` (and
+  `TomAzureKeyVaultKeyEncryptionKey.register()`, which reads it) takes
+  `TomAzureCredential.fromEnvironment` of `tom_core_cloud_credentials` 1.5.0:
+  the pod's own identity under AKS workload identity when its variables are
+  set, else the host's managed identity, the user-assigned one `clientId` /
+  `AZURE_CLIENT_ID` names. `azure.dart` re-exports
+  `TomAzureWorkloadIdentityCredential` and `tomAzureScopeOf`.
+
 ## 1.5.0
 
 - **Recovering a generated tenant key:** `TomTenantKeyGeneration.recover`

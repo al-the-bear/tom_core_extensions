@@ -52,8 +52,14 @@ class TomAzureKeyVaultSecretsProvider implements TomWritableSecretsProvider {
   ///     tenantId: ...         # or AZURE_TENANT_ID   } a service principal
   ///     clientId: ...         # or AZURE_CLIENT_ID   }
   ///     clientSecret: ...     # or AZURE_CLIENT_SECRET }
-  ///     managedIdentity: true # the host's identity instead
+  ///     managedIdentity: true # the workload's own identity instead
   /// ```
+  ///
+  /// `managedIdentity: true` takes the default chain
+  /// ([TomAzureCredential.fromEnvironment]): AKS workload identity when the
+  /// pod carries its variables (`AZURE_FEDERATED_TOKEN_FILE`,
+  /// `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`), else the host's managed identity,
+  /// the user-assigned one `clientId` (or `AZURE_CLIENT_ID`) names.
   factory TomAzureKeyVaultSecretsProvider.fromConfiguration({
     TomSecretsConfiguration? config,
     Map<String, String>? environment,
@@ -81,10 +87,10 @@ class TomAzureKeyVaultSecretsProvider implements TomWritableSecretsProvider {
     final secret = setting('clientSecret', 'AZURE_CLIENT_SECRET');
     final TomAzureCredential credential;
     if (settings['managedIdentity'] == true) {
-      credential = TomAzureManagedIdentityCredential(
-        clientId: clientId,
-        environment: env,
-      );
+      credential = TomAzureCredential.fromEnvironment({
+        ...env,
+        'AZURE_CLIENT_ID': ?clientId,
+      });
     } else if (tenant != null && clientId != null && secret != null) {
       credential = TomAzureClientSecretCredential(
         tenantId: tenant,

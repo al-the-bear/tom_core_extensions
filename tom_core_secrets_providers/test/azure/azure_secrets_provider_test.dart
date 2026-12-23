@@ -61,6 +61,37 @@ void main() {
       expect(identity.credential, isA<TomAzureManagedIdentityCredential>());
     });
 
+    test('a managed identity on AKS: the pod\'s workload identity when its '
+        'variables are set, else the user-assigned identity AZURE_CLIENT_ID '
+        'names', () {
+      final config = TomSecretsConfiguration.from({
+        'secrets': {
+          'azure': {'vaultUri': '$_vault', 'managedIdentity': true},
+        },
+      });
+      final pod = TomAzureKeyVaultSecretsProvider.fromConfiguration(
+        config: config,
+        environment: {
+          'AZURE_FEDERATED_TOKEN_FILE': '/var/run/secrets/azure/tokens/t',
+          'AZURE_CLIENT_ID': 'app-of-the-pod',
+          'AZURE_TENANT_ID': 'contoso',
+        },
+      );
+      final workload = pod.credential as TomAzureWorkloadIdentityCredential;
+      expect(workload.clientId, 'app-of-the-pod');
+      expect(workload.tenantId, 'contoso');
+      expect(workload.scope, tomAzureKeyVaultScope);
+
+      final node = TomAzureKeyVaultSecretsProvider.fromConfiguration(
+        config: config,
+        environment: {'AZURE_CLIENT_ID': 'user-assigned'},
+      );
+      expect(
+        (node.credential as TomAzureManagedIdentityCredential).clientId,
+        'user-assigned',
+      );
+    });
+
     test('a missing vault or credential is refused by name', () {
       expect(
         () => TomAzureKeyVaultSecretsProvider.fromConfiguration(

@@ -41,8 +41,9 @@ the key kind `azure-keyvault` and reaches the vault through the provider's
 
 The bearer token comes from a `TomAzureCredential` of
 `tom_core_cloud_credentials` — `TomAzureClientSecretCredential`,
-`TomAzureManagedIdentityCredential`, `TomAzureStaticTokenCredential`, with
-`tomAzureKeyVaultScope` and `tomAzureKeyVaultResource` — which `azure.dart`
+`TomAzureWorkloadIdentityCredential`, `TomAzureManagedIdentityCredential`,
+`TomAzureStaticTokenCredential`, with `tomAzureKeyVaultScope`,
+`tomAzureKeyVaultResource` and `tomAzureScopeOf` — which `azure.dart`
 re-exports, so a server names them through this library. They are documented
 in that package's API summary (`api_summary_cloud_credentials.md`). A token
 that cannot be obtained (`cloud_credentials.azure.token_failed`) reaches the
@@ -117,7 +118,7 @@ factory TomAzureKeyVaultSecretsProvider.fromConfiguration({
 
 | Factory | Description |
 | --- | --- |
-| `fromConfiguration` | Builds the provider from the `secrets.azure` key of `config` (the active provider when omitted): `vaultUri`, `tenantId`, `clientId`, `clientSecret`, `managedIdentity`. The first four fall back to `AZURE_KEYVAULT_URL`, `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` in `environment` (none when omitted). `managedIdentity: true` builds a `TomAzureManagedIdentityCredential` (with `clientId` and `environment`), else a complete service principal a `TomAzureClientSecretCredential`. Throws `secrets.azure.config.missing_vault` or `secrets.azure.config.missing_credentials`. |
+| `fromConfiguration` | Builds the provider from the `secrets.azure` key of `config` (the active provider when omitted): `vaultUri`, `tenantId`, `clientId`, `clientSecret`, `managedIdentity`. The first four fall back to `AZURE_KEYVAULT_URL`, `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` in `environment` (none when omitted). `managedIdentity: true` takes `TomAzureCredential.fromEnvironment` over `environment` with `clientId` as `AZURE_CLIENT_ID` (AKS workload identity when its variables are set, else a `TomAzureManagedIdentityCredential`), else a complete service principal a `TomAzureClientSecretCredential`. Throws `secrets.azure.config.missing_vault` or `secrets.azure.config.missing_credentials`. |
 
 #### Static Properties
 
