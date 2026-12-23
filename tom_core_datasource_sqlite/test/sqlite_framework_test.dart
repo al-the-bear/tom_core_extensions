@@ -266,5 +266,35 @@ CREATE TABLE tom_tenant (
       expect(await store.exists('sfw/k'), isFalse);
       expect(await store.purgeOrphanedChunks(), 0);
     });
+
+    test(
+      'SFW-09: the workload replay guard on a SQLite file: a proof one '
+      'node accepted refused by another, one of four racing claims wins, a '
+      'lapsed record refuses nothing, the table is the declared one',
+      () async {
+        await dsi.datasource.executeCommand(
+          'DROP TABLE IF EXISTS $defaultWorkloadProofTable',
+        );
+        var now = DateTime.utc(2030, 1, 1, 12);
+        TomSqlWorkloadReplayGuard node() =>
+            TomSqlWorkloadReplayGuard(dsi.datasource, clock: () => now);
+        final notAfter = now.add(const Duration(minutes: 10));
+        expect(await node().claim('aws:sig-1', notAfter), isTrue);
+        expect(await node().claim('aws:sig-1', notAfter), isFalse);
+        final race = await Future.wait([
+          for (var i = 0; i < 4; i++) node().claim('aws:race', notAfter),
+        ]);
+        expect(race.where((won) => won), hasLength(1), reason: '$race');
+        now = notAfter;
+        final next = now.add(const Duration(minutes: 10));
+        expect(await node().claim('aws:sig-1', next), isTrue);
+        expect(await node().claim('aws:sig-1', next), isFalse);
+        expect(await node().expire(), 1, reason: 'aws:race lapsed');
+        final report = await check.verifyLive(dsi.datasource, [
+          workloadProofTable(defaultWorkloadProofTable),
+        ]);
+        expect(report.converged, isTrue, reason: report.describe());
+      },
+    );
   });
 }
