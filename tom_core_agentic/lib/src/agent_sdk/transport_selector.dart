@@ -154,10 +154,12 @@ final class AgentSdkTransportSelector {
     // The gate is shut either way, which is all the gate has to say.
     if (candidates.isEmpty) {
       _active = null;
-      // Said even though no notice is emitted: a build that ships without AI
+      // Told even though no notice is emitted: a build that ships without AI
       // owes the user an explanation for the greyed-out control, and "nothing
-      // was configured" is a different fact from "nothing answered".
-      _unavailableReason = llmNotConfiguredReason;
+      // was configured" is a different fact from "nothing answered". It is a
+      // kind, not a sentence: there is no far end whose words to pass on, and
+      // the view that shows the control words "not configured" itself.
+      _unavailableReason = null;
       _unavailableKind = AgentSdkUnavailableKind.notConfigured;
       _installable = null;
       return;

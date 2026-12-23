@@ -17,11 +17,10 @@ Cooperative cancellation (`TomCancellationToken`, `TomCancellationSource`,
 (`tomSha256OfText`) are `tom_basics`' (`package:tom_basics/utilities.dart`).
 This package uses them and declares none of them; import them from there.
 
-
 ## Libraries
 
 | Import | What it is |
-| ------ | ---------- |
+| --- | --- |
 | `package:tom_core_agentic/tom_core_agentic.dart` | The building blocks below, the agent data models and the `tom_llm`-based helpers |
 | `package:tom_core_agentic/agent_sdk.dart` | Anthropic's Claude Agent SDK as a `tom_llm` provider — see [Agent SDK provider](#agent-sdk-provider-agent_sdkdart) |
 | `package:tom_core_agentic/agent_sdk_live_probe.dart` | The probe every live AI suite runs before a real completion |
@@ -36,7 +35,7 @@ by purpose, and `agent_tools.dart` is `dart:io`-free as a whole. 1 files of the 
 exports reach one of them — directly or transitively:
 
 | Coupled barrel export | Reaches | Through |
-|-----------------------|--------:|---------|
+| --- | ---: | --- |
 | `src/path_scope_io.dart` | 1 | itself — it *is* the `dart:io` half of `PathScope`, by design |
 
 Every figure above is derived by `test/dart_io_coupling_test.dart`, which
@@ -68,7 +67,7 @@ models stay usable where `dart:io` is not.
 ## What lives here
 
 | Building block | Purpose |
-|----------------|---------|
+| --- | --- |
 | `CloseGuard` | Mixin that tracks a `isClosed` flag and throws on use-after-close. |
 | `buildUniqueById` | Build an id-keyed map from a list, rejecting duplicate ids. |
 | `textPreview` | Single-line, length-bounded preview of arbitrary text. |
@@ -90,7 +89,7 @@ per audited concern, whether the primitive is **reused** from
 analogue exists, why it is not reused.
 
 | Concern | Disposition | Detail |
-|---------|-------------|--------|
+| --- | --- | --- |
 | **Logging** | **Reuse** `tom_basics` | `CategoryLog` and `AsyncShutdownCoordinator` forward to the global `tomLog` (`TomLogger` / `TomLogLevel`). No second logger is implemented. `CategoryLog` is a forwarding facade, not a re-implementation. |
 | **Clock** | **Own** (no equivalent) | Neither `tom_basics` nor `tom_core_kernel` ships a clock. `systemClock` is the one-line `DateTime.now` tear-off used as the default for injectable clock seams. |
 | **Shutdown** | **Own by tier-design** | `tom_core_kernel` ships `TomShutdownCleanup`, but it imports `dart:io` (`ProcessSignal`) and `tom_reflection/mirrors`, so it lives in the heavy kernel tier. `AsyncShutdownCoordinator` is the `dart:io`-free, async-await-correct, trigger-generic coordinator the lightweight tier needs. Depending on the kernel to share it would drag `dart:io` + reflection into `tom_brain_shared`; the bounded duplication is intentional. |
@@ -115,7 +114,7 @@ One prose page per module with a surface worth explaining, under
 [`doc/`](doc/):
 
 | Page | Covers |
-| ---- | ------ |
+| --- | --- |
 | [`doc/agent_sdk.md`](doc/agent_sdk.md) | The Agent SDK provider module (`agent_sdk.dart`): what it holds, where the README describes it, and its dependencies |
 | [`doc/agent_tools.md`](doc/agent_tools.md) | The agent tool module (`agent_tools.dart`): what it holds, where the README describes it, and its dependencies |
 | [`doc/agent.md`](doc/agent.md) | The editor-facing agent session: the eleven YAML sidecars and how a damaged one degrades, bridge discovery and binding, the reconnect back-off, and the send engine's retry and cancellation rules |
@@ -134,7 +133,7 @@ Six programs under [`example/`](example/), one per module that has a surface
 worth driving directly:
 
 | Example | Demonstrates |
-| ------- | ------------ |
+| --- | --- |
 | [`example/llm/`](example/llm/llm_example.dart) | The provider seam from the implementer's side: a complete `EchoProvider`, the event contract and the route stamp asserted under a model override, and the two shapes one failure takes through `complete` and `run` |
 | [`example/agent/`](example/agent/agent_example.dart) | The agent unit end to end without a network: a sidecar round-trip and its two degradation rules, bridge discovery and endpoint matching, the reconnect back-off resolving all three ways, and a send that refreshes a stale session |
 | [`example/placeholders/`](example/placeholders/placeholders_example.dart) | The placeholder forms, both entry points, the lexical scope stack, transitive recursion and the typed failures |
@@ -284,7 +283,9 @@ and no credential store.
   listening (and the command that starts one), the server not installed, no
   Node at or above the floor (and where the search looked). `notices` emits
   once per unavailability episode; the reason stays current for as long as the
-  gate is shut. A selector with no transports says the AI is not configured.
+  gate is shut. A selector with no transports has no reason to give: its
+  `unavailableKind` is `notConfigured`, the provider's `isConfigured` is false,
+  and the view words "not configured" itself.
   Every place this package raises `unreachable` says what to fix, and
   `test/agent_sdk/unreachable_messages_test.dart` holds each site to it.
 - **`AgentSdkServerInstaller`** installs the server's dependencies on the
@@ -304,7 +305,7 @@ the last two.
 ### Features
 
 | Type | What it does |
-| ---- | ------------ |
+| --- | --- |
 | `AgentSdkSessionProvider` | The `LlmProvider`: runs every request in a session over the selected transport. |
 | `AgentSdkServerTransport`, `AgentSdkInstallableTransport` | The transport seam; a transport whose server the user installs. |
 | `HostedCliServerAiTransport`, `discoverHostedAiWorkspaces`, `AgentSdkWorkspaceCandidate` | A running VS Code's CLI server; the windows that answer a scan. |
@@ -537,7 +538,7 @@ deadlines from `agent_sdk_testing.dart`.
 ### Dependencies
 
 | Dependency | Kind | For |
-| ---------- | ---- | --- |
+| --- | --- | --- |
 | `tom_llm` | runtime | the provider contract, the run events, the run account, sessions and the Node search |
 | `tom_vscode_scripting_api` | runtime | the CLI-server wire, the port scan and the Agent SDK message mirror |
 | `tom_basics` | runtime | the diagnostics port the session manager logs through |
@@ -622,7 +623,7 @@ into a browser build; `test/agent_tools/package_shape_test.dart` holds that.
 ### Features
 
 | Type | What it does |
-| ---- | ------------ |
+| --- | --- |
 | `AgentTool`, `AgentToolSchema`, `AgentToolArgument`, `AgentToolValueType` | A declared tool and the arguments it validates. |
 | `AgentToolErrorCode`, `AgentToolException` | The refusals a call can end in; an application adds codes of its own. |
 | `AgentToolContext` | What a call runs against: the invocation, the audit log, the guard, and the transaction hooks an application implements. |
@@ -736,7 +737,7 @@ The compiled form of this section is
 ### Dependencies
 
 | Dependency | Kind | For |
-| ---------- | ---- | --- |
+| --- | --- | --- |
 | `tom_llm` | runtime | `LlmToolBinding`, the per-request binding a provider receives |
 | `meta` | runtime | `@visibleForTesting` |
 | `test`, `lints` | dev | the suite |

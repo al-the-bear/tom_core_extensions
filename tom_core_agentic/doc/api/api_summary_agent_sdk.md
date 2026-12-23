@@ -30,7 +30,7 @@ exported type, function and constant, grouped by the concern it belongs to.
 Sources:
 
 | Source | File declares |
-| ------ | ------------- |
+| --- | --- |
 | `lib/src/agent_sdk/session_provider.dart` | `AgentSdkWhenBusy`, `AgentSdkRunAttribution`, `AgentSdkSessionProvider` |
 | `lib/src/agent_sdk/sessions/session_manager.dart` | `AgentSdkSessionHosting`, `AgentSdkSessionManager` |
 | `lib/src/agent_sdk/stall_bound.dart` | `defaultAiStallTimeout`, `boundedAiRun` |
@@ -117,13 +117,13 @@ gate checked by the caller); a backend that is itself an agent sets
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkSessionProvider` | `const AgentSdkSessionProvider({required AgentSdkTransportSelector selector, required AgentSdkSessionManager sessions, required String toolServerName, String id = 'anthropic', String? systemPrompt, String? model, bool Function()? agentToolsEnabled, Duration stallGap = defaultAiStallTimeout, AgentSdkAgentLoop? agentLoop, AgentSdkResumeStrategy? resume, AgentSdkWhenBusy whenBusy = AgentSdkWhenBusy.refuse, bool connectOnDemand = false, AgentSdkRunAttribution attribution = AgentSdkRunAttribution.transport})` | Builds the provider. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `selector` | `final AgentSdkTransportSelector selector` | Owns the availability verdict and the active transport. |
 | `sessions` | `final AgentSdkSessionManager sessions` | The sessions every run is served from, each in its own isolate. |
 | `toolServerName` | `final String toolServerName` | The in-process MCP server a request's tools are declared on; the model sees each tool as `mcp__<toolServerName>__<tool>`. |
@@ -140,12 +140,13 @@ gate checked by the caller); a backend that is itself an agent sets
 | `trails` | `LlmTrails get trails` | The sessions' consolidated trails (`sessions.trails`). |
 | `isAvailable` | `bool get isAvailable` | The availability gate, delegated to the selector. |
 | `unavailableReason` | `String? get unavailableReason` | The selector's retained explanation of a shut gate. |
+| `isConfigured` | `bool get isConfigured` | False when the selector has no transports (`unavailableKind` `notConfigured`): the view words "not configured". |
 | `capabilities` | `LlmCapabilities get capabilities` | The active transport's capabilities, or `LlmCapabilities.none`; `canUseTools` is also false while `agentToolsEnabled` answers false. |
 
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `run` | `Stream<LlmEvent> run(LlmRequest request)` | Runs the request in its session and streams its events; cancelling the stream cancels the run. Throws `UnsupportedError` for a tool binding the provider cannot use, and — without `connectOnDemand` and `resume` — when no transport is active. With `resume`, a resumed conversation the far end rejects before any text arrived (`agentSdkLooksLikeResumeError`) is evicted and retried once, fresh, announced by an `LlmRetry`. A completed run's conversation id is recorded before its end is delivered. An `unreachable` failure calls `selector.markLost`. |
 | `embed` | `Future<List<double>> embed(String text)` | Always throws `UnsupportedError`: Anthropic exposes no embeddings API. |
 
@@ -156,7 +157,7 @@ gate checked by the caller); a backend that is itself an agent sets
 #### Values
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `refuse` | `refuse` | Refuses with `LlmSessionBusyException`. |
 | `queue` | `queue` | Waits for the session to be free, then runs. |
 
@@ -168,7 +169,7 @@ gate checked by the caller); a backend that is itself an agent sets
 #### Values
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `transport` | `transport` | The transport that served it (its `id`). |
 | `provider` | `provider` | The provider's own `AgentSdkSessionProvider.id`. |
 
@@ -189,13 +190,13 @@ Run starts and ends are logged through `diagnostics`.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkSessionManager` | `AgentSdkSessionManager({AgentSdkSessionHosting hosting = AgentSdkSessionHosting.isolate, LlmTrails? trails, TomDiagnostics diagnostics = const TomNullDiagnostics(), Duration cancelGrace = const Duration(seconds: 2), Duration? idleClose})` | Builds the manager; a new `LlmTrails` when none is given. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `hosting` | `final AgentSdkSessionHosting hosting` | Where sessions run. |
 | `trails` | `final LlmTrails trails` | The consolidated trails. |
 | `diagnostics` | `final TomDiagnostics diagnostics` | Where a run's lifecycle and an unmapped far-end message type are logged, never with any of its text. |
@@ -205,7 +206,7 @@ Run starts and ends are logged through `diagnostics`.
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `isBusy` | `bool isBusy(String sessionId)` | Whether the session has a run in progress. `@visibleForTesting`. |
 | `run` | `Stream<LlmEvent> run({required String sessionId, required AgentSdkServerTransport transport, required AgentSdkCompletionRequest request, required List<LlmEvent> prelude, required Duration stallGap, void Function(LlmTransportException failure)? onFailure, void Function(String conversationId)? onConversation, bool queueWhenBusy = false})` | Runs the request in the session over the transport. One run per session: a busy session throws `LlmSessionBusyException`, or with `queueWhenBusy` waits for it to be free. The stream carries `prelude`, then the session's events, ends with one `LlmRunEnded` and does not error; cancelling it cancels the run. A transport other than the session's current one restarts the session's host. Throws `StateError` after `dispose`. |
 | `debugKill` | `void debugKill(String sessionId)` | Kills the session's isolate as a death would. `@visibleForTesting`. |
@@ -218,7 +219,7 @@ Run starts and ends are logged through `diagnostics`.
 #### Values
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `isolate` | `isolate` | In an isolate of its own, started from the transport's `sessionCopy`. |
 | `inProcess` | `inProcess` | In the main isolate, through the same worker and messages — for a suite whose stand-in transport holds state the test reads. |
 
@@ -236,7 +237,7 @@ but silent must report `AgentSdkLiveness`.
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `id` | `String get id` | A stable identifier for diagnostics and settings; not a display string. |
 | `capabilities` | `LlmCapabilities get capabilities` | What the far end can do; static per transport. |
 | `isConnected` | `bool get isConnected` | Whether a live connection is held. |
@@ -247,7 +248,7 @@ but silent must report `AgentSdkLiveness`.
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `probe` | `Future<bool> probe()` | Tests reachability without side effects and without throwing. |
 | `connect` | `Future<void> connect()` | Establishes the connection; throws `LlmTransportException` with `LlmErrorKind.unreachable` when no server can be reached. |
 | `complete` | `Stream<AgentSdkCompletionEvent> complete(AgentSdkCompletionRequest request)` | Streams a completion: an `AgentSdkTrailed` per trail event in order, `AgentSdkLiveness` whenever the far end is alive and silent. Closes on completion; a failure is an `LlmTransportException` error. |
@@ -262,13 +263,13 @@ when the user asks. The selector checks for it with `is`.
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `unavailableKind` | `AgentSdkUnavailableKind? get unavailableKind` | The kind of the last false `probe`, or null. |
 
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `install` | `Future<AgentSdkInstallOutcome> install({void Function(String line)? onProgress})` | Installs the server's dependencies. Never throws; called only on the user's request. |
 
 ### AgentSdkCompletionRequest
@@ -280,13 +281,13 @@ object.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkCompletionRequest` | `const AgentSdkCompletionRequest({required String prompt, String? systemPrompt, String? model, AgentSdkToolSet? tools, String? resume, AgentSdkAgentLoop? agentLoop})` | Builds a request. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `prompt` | `final String prompt` | The body as sent: the request's `WirePrompt.combined`, unchanged. |
 | `systemPrompt` | `final String? systemPrompt` | An optional system prompt; null keeps the far end's own. |
 | `model` | `final String? model` | An optional model; null means the far end's default. |
@@ -302,21 +303,21 @@ its MCP servers and its turns, under a permission mode.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkAgentLoop` | `const AgentSdkAgentLoop({int? maxTurns, String permissionMode = 'default'})` | Builds a loop configuration. |
 | `fromMap` | `factory AgentSdkAgentLoop.fromMap(Map<String, Object?> map)` | Reads one back from `toMap`'s shape; a missing `permissionMode` is `default`. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `maxTurns` | `final int? maxTurns` | The most turns Claude Code may take, or null for the SDK's default. |
 | `permissionMode` | `final String permissionMode` | The SDK's permission mode as its wire string (`default`, `acceptEdits`, `bypassPermissions`, `plan`, `dontAsk`, `auto`). |
 
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `toMap` | `Map<String, Object?> toMap()` | `{maxTurns, permissionMode}`, the form sent to a session isolate. |
 
 ### AgentSdkToolDeclaration
@@ -333,14 +334,14 @@ relay a call: declarations and a function that answers a call with text.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkToolSet` | `const AgentSdkToolSet({required String serverName, required List<AgentSdkToolDeclaration> declarations, required Future<LlmToolAnswer> Function(String name, Map<String, Object?> arguments) call})` | Builds a tool set. |
 | `fromBinding` | `factory AgentSdkToolSet.fromBinding(LlmToolBinding binding, {required String serverName})` | The tool set of an `LlmToolBinding`: its declarations, each call dispatched back into the binding. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `serverName` | `final String serverName` | The in-process MCP server the tools are declared on (see `agentSdkMcpToolName`). |
 | `declarations` | `final List<AgentSdkToolDeclaration> declarations` | Every tool the model may call. |
 | `call` | `final Future<LlmToolAnswer> Function(String name, Map<String, Object?> arguments) call` | Runs a call and answers the model; a refusal is an answer with `isError: true`, never a throw. |
@@ -354,7 +355,7 @@ resets the provider's stall bound.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkCompletionEvent` | `const AgentSdkCompletionEvent()` | For the subclasses. |
 
 ### AgentSdkTrailed
@@ -366,19 +367,19 @@ the usage, the end.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkTrailed` | `const AgentSdkTrailed(LlmEvent event)` | Wraps a trail event. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `event` | `final LlmEvent event` | The trail event. |
 
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `toString` | `String toString()` | `AgentSdkTrailed(<event kind>)`. |
 
 ### AgentSdkConversation
@@ -390,19 +391,19 @@ conversation the run belongs to — the id a later request passes as
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkConversation` | `const AgentSdkConversation(String id)` | Wraps a conversation id. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `id` | `final String id` | The conversation id. |
 
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `toString` | `String toString()` | `AgentSdkConversation(<id>)`. |
 
 ### AgentSdkLiveness
@@ -414,20 +415,20 @@ event, a tool call being run. Counted by the stall bound and otherwise dropped.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkLiveness` | `const AgentSdkLiveness(String source, {String? unmappedType})` | Builds a liveness event. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `source` | `final String source` | What the far end did (`stream_event`, `tool call …`). |
 | `unmappedType` | `final String? unmappedType` | The type of a message the translator does not map, or null; `boundedAiRun` reports each such type once per run. |
 
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `toString` | `String toString()` | `AgentSdkLiveness(<source>)`. |
 
 ### AgentSdkUnavailableKind
@@ -437,7 +438,7 @@ event, a tool call being run. Counted by the stall bound and otherwise dropped.
 #### Values
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `notConfigured` | `notConfigured` | The build wired no transport at all. |
 | `unreachable` | `unreachable` | A backend was expected and did not answer. |
 | `noRuntime` | `noRuntime` | No usable Node.js: none was found, or the one found is below `requiredNodeMajorVersion`. |
@@ -450,21 +451,21 @@ event, a tool call being run. Counted by the stall bound and otherwise dropped.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `succeeded` | `const AgentSdkInstallOutcome.succeeded()` | A successful install. |
 | `failed` | `const AgentSdkInstallOutcome.failed(String failure)` | A failed install, with the sentence for the user. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `ok` | `final bool ok` | Whether the server is installed and passed its post-install check. |
 | `failure` | `final String? failure` | Why not; null when `ok`. |
 
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `toString` | `String toString()` | `AgentSdkInstallOutcome(ok)` or `AgentSdkInstallOutcome(failed: …)`. |
 
 Group: **The CLI-server channel**
@@ -484,13 +485,13 @@ credential.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `CliServerAiChannel` | `CliServerAiChannel({required String transportId, required VSCodeBridgeClient client})` | Wraps a JSON-RPC client. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `transportId` | `final String transportId` | The transport id reported in errors raised from the channel. |
 | `client` | `final VSCodeBridgeClient client` | The JSON-RPC client, owned by the channel. |
 | `isConnected` | `bool get isConnected` | Whether the socket is connected. |
@@ -498,7 +499,7 @@ credential.
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `connect` | `Future<void> connect()` | Connects the socket; a failed connect throws `LlmTransportException` (`unreachable`). |
 | `complete` | `Stream<AgentSdkCompletionEvent> complete(AgentSdkCompletionRequest request)` | Runs one completion. Without an agent loop the SDK's own tools are off, only the request's tools are allowed (on an in-process MCP server, `strictMcpConfig`), and `maxTurns` is 1, or `agentRunMaxTurns` with tools; with an agent loop its `maxTurns` and `permissionMode` apply. Both set `includePartialMessages` and adaptive summarized thinking. Emits `AgentSdkConversation` when the far end names a session id, and a failed result as an `LlmTransportException` (`remote`). Cancelling the subscription cancels the remote query. |
 | `close` | `Future<void> close()` | Disconnects, waiting at most `closeBound`. Idempotent. |
@@ -506,7 +507,7 @@ credential.
 #### Static Members
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `debugMessageTap` | `static void Function(String transportId, Map<String, dynamic> raw)? debugMessageTap` | Sees every raw Agent SDK message every channel receives, before translation; null except in a recording run. `@visibleForTesting`. |
 | `closeBound` | `static const closeBound = Duration(seconds: 2)` | How long `close` waits for the socket to finish closing. `@visibleForTesting`. |
 
@@ -525,13 +526,13 @@ Its id is `vscode-cli-server`.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `HostedCliServerAiTransport` | `HostedCliServerAiTransport({String host = '127.0.0.1', String? workspaceName, int minPort = defaultVSCodeBridgePort, int maxPort = maxVSCodeBridgePort, CliServerAiChannel Function(String host, int port)? channelFactory, Future<HostedServerResolution> Function(String host, int minPort, int maxPort, String? workspaceName)? resolve})` | Builds the transport; `channelFactory` and `resolve` are seams for tests. Throws `ArgumentError` for a host other than `127.0.0.1`, `::1` or `localhost`. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `host` | `final String host` | The loopback host the CLI server is expected on. |
 | `workspaceName` | `final String? workspaceName` | The workspace whose window to use, or null for the lowest-numbered responding server. |
 | `minPort` | `final int minPort` | The lowest port scanned, inclusive. |
@@ -546,7 +547,7 @@ Its id is `vscode-cli-server`.
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `probe` | `Future<bool> probe()` | Scans; true when a server was resolved. Never throws. |
 | `connect` | `Future<void> connect()` | Scans and connects a channel to the resolved port; throws `LlmTransportException` (`unreachable`) when none answers. |
 | `complete` | `Stream<AgentSdkCompletionEvent> complete(AgentSdkCompletionRequest request)` | The channel's stream, returned directly; an `unreachable` error stream when not connected. |
@@ -560,13 +561,13 @@ workspace identity and the port it answered on (for this scan only).
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkWorkspaceCandidate` | `const AgentSdkWorkspaceCandidate({required String identity, required int port})` | Builds a candidate. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `identity` | `final String identity` | What the window reports as its workspace identity — the `.code-workspace` basename, else the workspace or root folder name. Not unique. |
 | `port` | `final int port` | The loopback port it answered on. |
 | `hashCode` | `int get hashCode` | Hash of identity and port. |
@@ -574,7 +575,7 @@ workspace identity and the port it answered on (for this scan only).
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `==` | `bool operator ==(Object other)` | Equal when identity and port are equal. |
 | `toString` | `String toString()` | `AgentSdkWorkspaceCandidate(<identity> on <port>)`. |
 
@@ -586,13 +587,13 @@ configuration.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `HostedServerResolution` | `const HostedServerResolution(int? port, {List<int> pinMatches = const []})` | Builds a resolution. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `port` | `final int? port` | The port to connect to, or null when nothing matched. |
 | `pinMatches` | `final List<int> pinMatches` | Every port whose server answered to the configured pin, ascending; empty when no pin is set. |
 
@@ -613,14 +614,14 @@ child's environment is built by `agentSdkChildEnvironment`. With an
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `StandaloneNodeAiTransport` | `StandaloneNodeAiTransport({required LlmNodeResolver node, String? serverScript, AgentSdkServerInstaller? installer, String? apiKey, Set<String> scrubbedVariables = const {}, String? credentialIsolationRoot, Duration startupTimeout = const Duration(seconds: 20), void Function(String line)? onStderr, CliServerAiChannel Function(int port)? channelFactory})` | Builds the transport. `serverScript` defaults to the installer's script, else `resolveDefaultServerScript()`. Throws `ArgumentError` for an empty `apiKey`. |
 | `forApp` | `factory StandaloneNodeAiTransport.forApp({required String appDataDirectory, required LlmNodeResolver node, String? apiKey, Set<String> scrubbedVariables = const {}, void Function(String line)? onStderr})` | The transport a packaged app uses: an installer from the source found by `resolveAgentSdkServerSourceFor` into `AgentSdkServerInstaller.installDirFor(appDataDirectory)`. When `standaloneScriptEnvVar` is set, runs that script with no installer. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `node` | `LlmNodeResolution? get node` | The Node resolution the transport runs on, once a probe made it. |
 | `nodeExecutable` | `String? get nodeExecutable` | The executable the resolution named, or null. |
 | `serverScript` | `final String serverScript` | The server script to run. |
@@ -640,7 +641,7 @@ child's environment is built by `agentSdkChildEnvironment`. With an
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `install` | `Future<AgentSdkInstallOutcome> install({void Function(String line)? onProgress})` | Runs the installer on the resolved Node; fails with a sentence when there is no installer. |
 | `probe` | `Future<bool> probe()` | Checks the preconditions without starting anything: the install (when there is an installer), the script's existence and the Node (`agentSdkNodeProblemFor`). |
 | `connect` | `Future<void> connect()` | Checks the same preconditions, creates a fresh empty configuration directory when `apiKey` is set, spawns the child and connects to the announced port. Throws `LlmTransportException`: `unreachable` for a precondition, a spawn failure or an early exit (naming the child's last stderr lines), `timeout` past `startupTimeout`, `protocol` for an unreadable ready line. |
@@ -650,7 +651,7 @@ child's environment is built by `agentSdkChildEnvironment`. With an
 #### Static Members
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `stderrDrainBound` | `static const stderrDrainBound = Duration(seconds: 2)` | How long an early-exit report waits for the child's stderr to close. `@visibleForTesting`. |
 | `credentialIsolationRootFor` | `static String credentialIsolationRootFor(String appDataDirectory)` | `<appDataDirectory>/ai/isolated-config`, where an app keeps the configuration directories of children started with an explicit key. `@visibleForTesting`. |
 
@@ -667,17 +668,17 @@ never on a read of the gate.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkTransportSelector` | `AgentSdkTransportSelector(List<AgentSdkServerTransport> candidates)` | Builds a selector over the candidates, in preference order. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `candidates` | `List<AgentSdkServerTransport> get candidates` | The candidates, in preference order. |
 | `active` | `AgentSdkServerTransport? get active` | The selected transport, or null. |
 | `isAvailable` | `bool get isAvailable` | The availability gate: whether a transport is selected. |
-| `unavailableReason` | `String? get unavailableReason` | Why the gate is shut, retained for as long as it is, or null. |
+| `unavailableReason` | `String? get unavailableReason` | Why the gate is shut, retained for as long as it is, or null (also with no candidates: then only the kind says it). |
 | `unavailableKind` | `AgentSdkUnavailableKind? get unavailableKind` | The kind of unavailable: `notInstalled` when any candidate is missing only its install, else `noRuntime`, else `unreachable`; `notConfigured` with no candidates. |
 | `needsInstall` | `bool get needsInstall` | Whether a candidate is waiting for the user to install its server. |
 | `isInstalling` | `bool get isInstalling` | Whether an `install` is running. |
@@ -686,8 +687,8 @@ never on a read of the gate.
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
-| `initialize` | `Future<void> initialize()` | Probes the candidates in order and selects the first that probes and connects (the proving connection is closed again; sessions hold their own). Never throws. With no candidates the gate is shut with `llmNotConfiguredReason` and no notice. |
+| --- | --- | --- |
+| `initialize` | `Future<void> initialize()` | Probes the candidates in order and selects the first that probes and connects (the proving connection is closed again; sessions hold their own). Never throws. With no candidates the gate is shut with kind `notConfigured`, no reason and no notice. |
 | `retry` | `Future<bool> retry()` | An explicit retry: resets the once-per-episode flags, runs `initialize`, answers `isAvailable`. |
 | `install` | `Future<AgentSdkInstallOutcome> install({void Function(String line)? onProgress})` | Installs the candidate waiting for an install, then retries. Never throws; fails when nothing waits or an install is already running. |
 | `markLost` | `void markLost(LlmTransportException error)` | Closes the gate after the active transport was lost mid-use and emits one notice. |
@@ -703,19 +704,19 @@ content-free.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkNotice` | `const AgentSdkNotice(String message)` | Wraps a message. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `message` | `final String message` | The user-facing sentence. |
 
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `toString` | `String toString()` | `AgentSdkNotice: <message>`. |
 
 Group: **Conversation resume**
@@ -730,7 +731,7 @@ damaged.
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `resumeIdFor` | `Future<String?> resumeIdFor(LlmOptions options)` | The conversation id to resume, or null to start fresh. |
 | `record` | `Future<void> record(LlmOptions options, String conversationId)` | Records the id a successful call produced. |
 | `evict` | `Future<void> evict(LlmOptions options)` | Forgets the stored id after a resume-shaped failure, so the retry starts fresh. |
@@ -745,19 +746,19 @@ dropped; no operation throws for a damaged store.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkResumeStore` | `AgentSdkResumeStore(File file)` | A store backed by the file. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `file` | `final File file` | The on-disk JSON file. |
 
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `lookup` | `Future<String?> lookup(String sessionKey)` | The conversation id stored for the key, or null. |
 | `put` | `Future<void> put(String sessionKey, String conversationId)` | Stores the id under the key and flushes. |
 | `remove` | `Future<void> remove(String sessionKey)` | Removes the key's id and flushes when one was stored. |
@@ -771,19 +772,19 @@ session id always starts fresh and is never recorded.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkStoredResume` | `const AgentSdkStoredResume(AgentSdkResumeStore store)` | A strategy over the store. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `store` | `final AgentSdkResumeStore store` | The store the ids are persisted in. |
 
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `resumeIdFor` | `Future<String?> resumeIdFor(LlmOptions options)` | The stored id for the call's session id. |
 | `record` | `Future<void> record(LlmOptions options, String conversationId)` | Stores the id under the call's session id. |
 | `evict` | `Future<void> evict(LlmOptions options)` | Removes the call's session id from the store. |
@@ -800,13 +801,13 @@ remembers the last answered id as rejected for the life of the strategy, and
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkQuestResume` | `AgentSdkQuestResume({required String questHistoryRoot, required String questId, required String sessionKey})` | A strategy reading one quest session file. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `questHistoryRoot` | `final String questHistoryRoot` | Root folder holding the per-quest history subfolders. |
 | `questId` | `final String questId` | The quest whose history is read. |
 | `sessionKey` | `final String sessionKey` | Which session file to read (e.g. `default`, `chat`). |
@@ -814,7 +815,7 @@ remembers the last answered id as rejected for the life of the strategy, and
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `resumeIdFor` | `Future<String?> resumeIdFor(LlmOptions options)` | The file's non-empty `sessionId` unless rejected, else null. |
 | `record` | `Future<void> record(LlmOptions options, String conversationId)` | A no-op: the quest history is never written. |
 | `evict` | `Future<void> evict(LlmOptions options)` | Remembers the id last answered as rejected; the file is left alone. |
@@ -1016,7 +1017,7 @@ The `AgentSdkInstallOutcome` a transport reports for an install result.
 Each has its own section in its library's part below.
 
 | Function | Library | Description |
-| -------- | ------- | ----------- |
+| --- | --- | --- |
 | `probeAgentSdkModel` | `agent_sdk_live_probe.dart` | Connects a transport, asks for one tiny completion and waits at most `bound` for its first text. |
 | `agentSdkFixtureScript` | `agent_sdk_testing.dart` | The path of a spawnable fixture script this package ships. |
 | `findNodeForTests` | `agent_sdk_testing.dart` | A Node at or above `requiredNodeMajorVersion`, or null. |
@@ -1031,13 +1032,13 @@ Each has its own section in its library's part below.
 #### Constructors
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `AgentSdkProbe` | `const AgentSdkProbe(AgentSdkProbeOutcome outcome, Duration elapsed, String detail)` | Builds a result. |
 
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `outcome` | `final AgentSdkProbeOutcome outcome` | What the probe concluded. |
 | `elapsed` | `final Duration elapsed` | How long it took. |
 | `detail` | `final String detail` | The sentence a skip or a failure carries. |
@@ -1046,7 +1047,7 @@ Each has its own section in its library's part below.
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `toString` | `String toString()` | `<outcome> after <ms> ms: <detail>`. |
 
 ### AgentSdkProbeOutcome
@@ -1056,7 +1057,7 @@ Each has its own section in its library's part below.
 #### Values
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `answered` | `answered` | A model replied; run the suite. |
 | `noModel` | `noModel` | The transport connected and no model answered within the bound, the answer ended empty, or the far end failed other than as unreachable; the suite skips. |
 | `unreachable` | `unreachable` | The transport could not be reached; a failure, not a skip. |
@@ -1098,7 +1099,7 @@ receives.
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `replies` | `final List<String> replies` | Text deltas returned for each query. |
 | `behaviour` | `final FakeAiServerBehaviour behaviour` | How queries are answered. |
 | `workspaceName` | `final String workspaceName` | The workspace identity reported to the discovery scan. |
@@ -1116,13 +1117,13 @@ receives.
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `stop` | `Future<void> stop()` | Stops open-ended behaviours and closes the server socket. |
 
 #### Static Members
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `start` | `static Future<FakeAiServer> start({List<String> replies = const ['Hello from the fixture.'], FakeAiServerBehaviour behaviour = FakeAiServerBehaviour.succeed, String workspaceName = 'agent-sdk-fixture', Duration dripInterval = const Duration(milliseconds: 200), int thinkingBeats = 5, int port = 0, List<Map<String, dynamic>> recorded = const []})` | Binds a loopback server (port 0 for an ephemeral one) and starts answering. |
 
 ### FakeAiServerBehaviour
@@ -1132,7 +1133,7 @@ receives.
 #### Values
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `succeed` | `succeed` | Streams `replies` as assistant text blocks, then `done`. |
 | `echoPrompt` | `echoPrompt` | Answers with the prompt it received, as one text block. |
 | `failWithError` | `failWithError` | Sends a terminal `error` chunk. |
@@ -1153,20 +1154,20 @@ take the port. `serve` later turns the same socket into a `FakeAiServer`.
 #### Properties
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `port` | `int get port` | The held port. |
 
 #### Methods
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `serve` | `FakeAiServer serve({List<String> replies = const ['Hello from the fixture.'], FakeAiServerBehaviour behaviour = FakeAiServerBehaviour.succeed, String workspaceName = 'agent-sdk-fixture'})` | Starts answering on this port as a `FakeAiServer` (200 ms drip interval, 5 thinking beats). |
 | `release` | `Future<void> release()` | Closes the socket. |
 
 #### Static Members
 
 | Member | Declaration | Description |
-| ------ | ----------- | ----------- |
+| --- | --- | --- |
 | `bind` | `static Future<ReservedPort> bind()` | Binds an ephemeral loopback port and holds it. |
 
 ### readyPrefix
@@ -1239,5 +1240,5 @@ bound, so a slow start fails as a transport error inside a live test.
 #### Top-level getter
 
 | Constant | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `spawnDeadlinesAreOrdered` | `bool get spawnDeadlinesAreOrdered` | Whether `spawnStartupTimeout < spawnTestTimeout`, as a value a test can assert. |

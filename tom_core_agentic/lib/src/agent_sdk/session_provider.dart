@@ -165,6 +165,12 @@ final class AgentSdkSessionProvider extends LlmProvider {
   @override
   String? get unavailableReason => selector.unavailableReason;
 
+  /// False when the selector was given no transports at all: the build wired
+  /// no AI, which the view words as "not configured".
+  @override
+  bool get isConfigured =>
+      selector.unavailableKind != AgentSdkUnavailableKind.notConfigured;
+
   /// The active transport's capabilities, or [LlmCapabilities.none] when
   /// there is none — so a UI that reads capabilities before checking
   /// availability still gets a correct "nothing is offered" answer.
@@ -319,8 +325,11 @@ final class AgentSdkSessionProvider extends LlmProvider {
   /// No transport answered: the run opens, fails with the selector's reason,
   /// and ends.
   Stream<LlmEvent> _unreachable(LlmRequest request) {
-    final reason =
-        selector.unavailableReason ?? 'No AI server could be reached.';
+    // A build without transports has no far end to blame: the error carries
+    // no sentence, and the view words it from [isConfigured].
+    final reason = isConfigured
+        ? selector.unavailableReason ?? 'No AI server could be reached.'
+        : '';
     final account = _account(request, providerId: id);
     final prelude = llmRunPrelude(request, providerId: id);
     prelude.forEach(account.observe);

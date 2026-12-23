@@ -1,5 +1,9 @@
 ## Unreleased
 
+- A selector with no transports gives no reason (`tom_llm`'s
+  `llmNotConfiguredReason` is gone): its kind is `notConfigured`, and
+  `AgentSdkSessionProvider.isConfigured` answers false, so the view words
+  "not configured" (webwork 05d_woneb22).
 - `install_agent_sdk_server` prints the Node search's account through
   `tom_tool_installer`'s `agentSdkNodeSearchReport` (`tom_llm` 0.2.0 hands out
   findings, not a sentence); the busy-session test asserts the session the

@@ -249,6 +249,8 @@ void main() {
         toolServerName: 'tools',
       );
       expect(provider.isAvailable, isFalse);
+      // Configured: a transport was wired and did not answer.
+      expect(provider.isConfigured, isTrue);
       expect(provider.capabilities.canComplete, isFalse);
       expect(provider.capabilities.canEmbed, isFalse);
       expect(provider.capabilities.canUseTools, isFalse);
@@ -504,8 +506,18 @@ void main() {
       addTearDown(selector.dispose);
 
       await selector.initialize();
-      expect(selector.unavailableReason, contains('not configured'));
-      expect(selector.unavailableReason, isNot(contains('reach')));
+      // A kind, not a sentence: there is no far end whose words to pass on,
+      // and the view words "not configured" in its own texts (05d_woneb22).
+      expect(selector.unavailableKind, AgentSdkUnavailableKind.notConfigured);
+      expect(selector.unavailableReason, isNull);
+
+      final provider = AgentSdkSessionProvider(
+        sessions: testSessions(inProcess: true),
+        selector: selector,
+        toolServerName: 'tools',
+      );
+      expect(provider.isAvailable, isFalse);
+      expect(provider.isConfigured, isFalse);
     });
 
     test('the reason outlives the notice, which is consumed once', () async {
