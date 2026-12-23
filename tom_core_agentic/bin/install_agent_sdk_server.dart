@@ -65,7 +65,7 @@ Future<void> main(List<String> args) async {
   final resolution = node == null
       ? await llmNodeResolverFor()()
       : LlmNodeResolution.explicit(node);
-  stdout.writeln('Node.js: ${resolution.report}');
+  stdout.writeln('Node.js: ${agentSdkNodeSearchReport(resolution)}');
   final installer = AgentSdkServerInstaller(
     sourceDir: source,
     installDir: target,

@@ -154,10 +154,11 @@ void main() {
     expect(
       () => _run(sessions, 'default', transport),
       throwsA(
+        // The refusal names its session; a view words it (tom_ai_trail_ui).
         isA<LlmSessionBusyException>().having(
-          (e) => e.message,
-          'message',
-          'The default AI session is busy.',
+          (e) => e.sessionId,
+          'sessionId',
+          'default',
         ),
       ),
     );

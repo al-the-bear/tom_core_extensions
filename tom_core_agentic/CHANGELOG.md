@@ -1,5 +1,9 @@
 ## Unreleased
 
+- `install_agent_sdk_server` prints the Node search's account through
+  `tom_tool_installer`'s `agentSdkNodeSearchReport` (`tom_llm` 0.2.0 hands out
+  findings, not a sentence); the busy-session test asserts the session the
+  refusal names, which the views word (webwork 05d_woneb17).
 - **Breaking (the next release is 4.0.0):** `PlaceholderResolver` and
   `EditorPlaceholderBindings` take the environment `${env:NAME}` reads as a
   required `environment:` argument; the `Platform.environment` default and the
@@ -669,7 +673,6 @@ the one that remains, and takes over what only the first could do.
   (`example/require_asserts.dart`), which exits with status 2 and the corrected
   command when asserts are off, and the test requires that refusal of every
   example. `tom_core_kernel`'s samples refuse the same way.
-
 
 - **`isolate_streaming` closed its last two open classes.**
   `IsolateRequestGuard` and `IsolateExceptionRegistry` were plain `class` while
