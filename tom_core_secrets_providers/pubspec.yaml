@@ -3,7 +3,7 @@ description: >-
   Secret stores as Tom secrets providers, read and written: AWS Secrets
   Manager and Parameter Store, Azure Key Vault, GCP Secret Manager and KMS,
   Kubernetes Secrets, HashiCorp Vault.
-version: 1.6.0
+version: 1.7.0
 
 repository: https://github.com/al-the-bear/tom_core_extensions
 homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_secrets_providers
@@ -29,7 +29,7 @@ dependencies:
     path: ../../core/tom_core_secrets
   # The key wrap of the key imports, recovery shares, key files
   # (key_import.dart).
-  tom_crypto: ^1.14.0
+  tom_crypto: ^1.15.0
   # RSA-OAEP of AWS KMS's direct import form (`RSAES_OAEP_SHA_256`).
   pointycastle: ^4.0.0
 

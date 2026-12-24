@@ -50,8 +50,8 @@ and the Tom Secrets Manager's `TomTsmKeyImporter`
 (`package:tom_secrets_provider/tenant_keys.dart`). The latter imports an
 AES-256 key into a tenant's vault through the tenant key service's wrapped
 import: CKM_RSA_AES_KEY_WRAP with SHA-256 for the vault's RSA-3072 import key,
-the key pending until confirmed. It takes no RSA or EC key, so `importFile` is
-refused there (`secrets.key_import.unsupported_key`).
+the key pending until confirmed. It takes no RSA or EC key: of an uploaded
+file, only an AES-256 key reaches it (below).
 
 **AWS KMS's direct form.** `wrappingAlgorithm: TomAwsKmsKeyImporter.rsaesOaepSha256`
 imports with `RSAES_OAEP_SHA_256`: the material encrypted with RSA-OAEP
@@ -124,11 +124,26 @@ await TomTenantKeyGeneration.recoverInto(
 
 ## A key from a file
 
-`TomTenantKeyGeneration.importFile(holder, name, file, passphrase)` opens an
-encrypted PKCS #8 (PEM or DER) or PKCS #12 file in memory with `TomKeyFiles.open`
-— the passphrase is used once and disposed — and imports its private key; the
-opened key is disposed when the import is done. A plain, unencrypted key file
-is refused (`crypto.key_file.not_encrypted`).
+`TomTenantKeyGeneration.importFile(holder, name, file, [passphrase])` opens an
+uploaded key file in memory with tom_crypto's `TomKeyFiles.openKey` and imports
+its one key. The passphrase is used once and disposed, and the opened key is
+disposed when the import is done.
+
+| The file | Needs the passphrase | The key imported |
+| --- | --- | --- |
+| An encrypted PKCS #8 key, PEM or DER | yes | Its RSA or EC private key |
+| A PKCS #12 file with one private key | yes | That private key |
+| A PKCS #12 file with one secret key (a `secretBag`, as Java's `keytool -genseckey` writes it) | yes | That AES key |
+| A JSON Web Key `{"kty": "oct", "k": ...}` | no | Its AES key |
+| 32 raw bytes | no | That AES-256 key |
+
+The holder takes what it imports: an AES-256 key goes to every service, a
+private key to the services that import one, which the Tom Secrets Manager,
+holding AES-256 keys only, does not. A key it does not take is refused
+(`secrets.key_import.unsupported_key`). A plain, unencrypted PKCS #8 file is
+refused (`crypto.key_file.not_encrypted`), so is a PKCS #12 file holding more
+than one key (`crypto.key_file.several_keys`) and a protected file without its
+passphrase (`crypto.key_file.passphrase_required`).
 
 ## Permissions
 

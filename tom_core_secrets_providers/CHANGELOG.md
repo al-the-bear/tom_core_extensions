@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.7.0
+
+- **An AES key from an uploaded file:** `TomTenantKeyGeneration.importFile`
+  opens the file with tom_crypto 1.15.0's `TomKeyFiles.openKey`. Besides the
+  private key of an encrypted PKCS #8 or PKCS #12 file, it imports the AES key
+  of a PKCS #12 secret bag (as Java's keystore writes it), a JSON Web Key
+  `oct`, or 32 raw bytes, so an uploaded tenant key reaches a holder of
+  AES-256 keys only (the Tom Secrets Manager). The passphrase is optional
+  (`[TomProtectedValue? passphrase]`), needed for PKCS #8 and PKCS #12 only.
+  A PKCS #12 file holding a secret key beside its private key is now refused
+  as several keys.
+- Depends on `tom_crypto` ^1.15.0.
+
 ## 1.6.0
 
 - **AKS workload identity:** `managedIdentity: true` in `secrets.azure` (and

@@ -134,6 +134,26 @@ void main() {
           );
         });
       }
+
+      for (final (file, passphrase) in [
+        ('aes256_secret.p12', _passphrase),
+        ('aes256_secret.jwk.json', null),
+        ('aes256_secret.key', null),
+      ]) {
+        test('imports the AES-256 key of $file, wrapped', () async {
+          final fake = make();
+          final imported = await TomTenantKeyGeneration.importFile(
+            fake.importer,
+            'uploaded-secret',
+            _fixture(file),
+            passphrase == null ? null : TomProtectedValue.of(passphrase),
+          );
+          final expected = _fixture('aes256_secret.key');
+          expect(fake.imported, expected);
+          expect(_leaks(fake.bodies, expected), isFalse);
+          expect(imported.type, TomImportKeyType.aes256);
+        });
+      }
     });
   }
 

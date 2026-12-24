@@ -191,17 +191,29 @@ abstract final class TomTenantKeyGeneration {
     }
   }
 
-  /// Opens a passphrase-protected key [file] (encrypted PKCS #8 or PKCS #12,
-  /// [TomKeyFiles.open]) and imports its private key into [holder] as
-  /// [name]. The passphrase is used once and disposed; the opened key never
-  /// leaves memory in clear and is disposed when the import is done.
+  /// Opens an uploaded key [file] ([TomKeyFiles.openKey]) and imports its key
+  /// into [holder] as [name]:
+  ///
+  /// - a private key: an encrypted PKCS #8 key, or the one private key of a
+  ///   PKCS #12 file, opened with [passphrase];
+  /// - an AES key: the one secret key of a PKCS #12 file (a `secretBag`, as
+  ///   Java's keystore writes it) opened with [passphrase], a JSON Web Key
+  ///   `oct`, or the raw 32 bytes of an AES-256 key — what the Tom Secrets
+  ///   Manager, which holds AES-256 keys only, takes.
+  ///
+  /// The passphrase is used once and disposed; the opened key never leaves
+  /// memory in clear and is disposed when the import is done. A key the
+  /// holder does not take is refused by it
+  /// (`secrets.key_import.unsupported_key`); a file that is no key file, or
+  /// needs a passphrase it was not given, throws tom_crypto's
+  /// `TomKeyFileException`.
   static Future<TomImportedKey> importFile(
     TomKeyImporter holder,
     String name,
-    List<int> file,
-    TomProtectedValue passphrase,
-  ) async {
-    final key = TomKeyFiles.open(file, passphrase);
+    List<int> file, [
+    TomProtectedValue? passphrase,
+  ]) async {
+    final key = TomKeyFiles.openKey(file, passphrase).key;
     try {
       return await holder.importKey(name, key);
     } finally {
