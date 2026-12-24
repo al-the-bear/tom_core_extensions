@@ -1,5 +1,6 @@
 ## Unreleased
 
+- `FakeAiServer` handles a client that goes away mid-stream: a write to a reset socket fails through the socket's `done` future, which went unhandled and surfaced as `SocketException: Connection reset by peer` in whichever test ran next (`session_isolates_test`'s "a session that dies"); the connection is written to no more. FAKESRV-PEER-1 reproduces it (webwork coreagentictest1).
 - **Breaking:** the gate and the transports assemble no sentence for the
   user (webwork agentsdkreasons2). Their own reasons are `AgentSdkMessage`
   values (`tom_tool_installer`'s new codes): the standalone transport's

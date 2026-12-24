@@ -206,7 +206,22 @@ final class FakeAiServer {
     return _server.close();
   }
 
+  // The connections whose peer went away: written to no more.
+  final Set<Socket> _gone = Set.identity();
+
   void _handle(Socket socket) {
+    // A peer can go away mid-stream — a session isolate killed while a drip
+    // writes to it. A write to a reset socket fails through the socket's
+    // `done` future, not its stream, so it is handled here: unhandled, it
+    // surfaced as `SocketException: Connection reset by peer` in whichever
+    // test of the process was running then (webwork coreagentictest1). After
+    // that the connection is written to no more.
+    unawaited(
+      socket.done.then<void>(
+        (_) => _gone.add(socket),
+        onError: (Object _) => _gone.add(socket),
+      ),
+    );
     var buffer = <int>[];
     socket.listen(
       (chunk) {
@@ -227,7 +242,7 @@ final class FakeAiServer {
           _dispatch(socket, message);
         }
       },
-      onError: (_) {},
+      onError: (_) => _gone.add(socket),
       cancelOnError: false,
     );
   }
@@ -497,6 +512,7 @@ final class FakeAiServer {
   });
 
   void _write(Socket socket, Map<String, Object?> message) {
+    if (_gone.contains(socket)) return;
     final payload = utf8.encode(jsonEncode(message));
     final header = [
       (payload.length >> 24) & 0xff,
