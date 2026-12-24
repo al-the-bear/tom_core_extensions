@@ -1,4 +1,4 @@
-## Unreleased
+## 4.0.0
 
 - **Breaking:** the Agent SDK side's reasons are values (`tom_tool_installer`
   0.3.0's `AgentSdkMessage`), worded by the shell (webwork agentsdkreasons1):
