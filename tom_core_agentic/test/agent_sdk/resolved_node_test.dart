@@ -53,7 +53,7 @@ const _nothingNew = LlmNodeResolution(
       outcome: LlmNodeLookOutcome.absent,
     ),
     LlmNodeCandidate(
-      path: '/Users/alexis/.nvm/versions/node/*/bin/node',
+      path: '/Users/tester/.nvm/versions/node/*/bin/node',
       source: LlmNodeSource.nvm,
       outcome: LlmNodeLookOutcome.absent,
     ),

@@ -20,6 +20,8 @@ analyzer:
     # The package's reflection segment and the suite's reflection seed —
     # machine-written, rewritten by buildkit :reflectiongenerator and never
     # edited by hand.
+    # hides: 0 errors, 0 warnings, 1 info (public_member_api_docs; measured
+    # 2026-12-25) — generated members carry no docs, acceptable in machine output.
     - "lib/src/*.reflection_segment.dart"
     - "test/*.reflection.dart"
     - "example/*.reflection.dart"
