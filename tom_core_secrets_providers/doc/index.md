@@ -7,6 +7,7 @@ provider library.
 
 | Document | Covers |
 | --- | --- |
+| [configuration.md](configuration.md) | The environment variables every provider and key kind reads, each with the setting it stands in for |
 | [api/api_summary_index.md](api/api_summary_index.md) | The index of the six API summaries: every public type and constant by library, and alphabetically |
 | [key_import.md](key_import.md) | `key_import.dart` and the importers of `aws.dart`, `vault.dart`, `gcp.dart`, `azure.dart`: importing a key into AWS KMS, Vault Transit, Google Cloud KMS and Azure Managed HSM wrapped for the service's import key, a tenant key generated, imported, split into recovery shares and forgotten, a key from a passphrase-protected file, the permissions, the error keys and the tests |
 | [api/api_summary_key_import.md](api/api_summary_key_import.md) | `key_import.dart`: `TomKeyImporter`, `TomImportKeyType`, `TomImportedKey`, `TomTenantKeyGeneration`, `TomGeneratedTenantKey` |

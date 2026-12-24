@@ -64,6 +64,10 @@ The `relay:` section of the server's configuration file, beside
 default; `TomRelayConfig.fromMap` refuses a value it cannot read with
 `TomRelayConfigException` naming the key.
 
+The file is the one the command line names (`config=<path>`), else the one the
+environment variable `TOM_RELAY_CONFIG` names, else `relay.yaml` in the working
+directory when it exists (`tomRelayConfigFile`).
+
 ```yaml
 port: 47910
 relay:

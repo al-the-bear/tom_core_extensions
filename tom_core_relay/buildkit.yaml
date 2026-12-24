@@ -17,3 +17,10 @@ tom_reflection_generator:
   # implementation and the configuration class, which a program's own
   # reflection root links against once it imports the package.
   reflection_segment: true
+
+checks:
+  settings:
+    # The relay's configuration is described in doc/relay.md § Configuration,
+    # not in a doc/configuration.md of its own.
+    docs.config-reference:
+      reference: doc/relay.md
