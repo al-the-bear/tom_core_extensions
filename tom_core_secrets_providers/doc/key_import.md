@@ -44,6 +44,15 @@ Each importer reaches its service as the provider of its library does — the
 workload identity of `tom_core_cloud_credentials` (an AWS credentials source,
 an Entra ID credential, a Google token source) or Vault's token or AppRole.
 
+Two importers live in other packages, because they need code this package does
+not depend on: `tom_core_pkcs11`'s `TomPkcs11KeyImporter` (a PKCS #11 token),
+and the Tom Secrets Manager's `TomTsmKeyImporter`
+(`package:tom_secrets_provider/tenant_keys.dart`). The latter imports an
+AES-256 key into a tenant's vault through the tenant key service's wrapped
+import: CKM_RSA_AES_KEY_WRAP with SHA-256 for the vault's RSA-3072 import key,
+the key pending until confirmed. It takes no RSA or EC key, so `importFile` is
+refused there (`secrets.key_import.unsupported_key`).
+
 **AWS KMS's direct form.** `wrappingAlgorithm: TomAwsKmsKeyImporter.rsaesOaepSha256`
 imports with `RSAES_OAEP_SHA_256`: the material encrypted with RSA-OAEP
 directly, still never in clear. KMS takes it for AES and EC keys and refuses
