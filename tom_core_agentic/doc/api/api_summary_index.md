@@ -131,6 +131,7 @@ Summary: [api_summary_agent_sdk.md](api_summary_agent_sdk.md)
 | `AgentSdkSessionManager` | final class | The AI sessions of an app, run from the main isolate. |
 | `AgentSdkSessionHosting` | enum | Where a session runs. |
 | `AgentSdkServerTransport` | abstract class | The seam the provider is written against; the hosted and standalone paths implement it. |
+| `AgentSdkTransportCauses` | abstract interface class | The causes a transport records: why it is unavailable (`unavailableCause`) and what its selection has to say (`selectionCause`), as `AgentSdkMessage` values. |
 | `AgentSdkInstallableTransport` | abstract interface class | `abstract interface class`, implements `AgentSdkServerTransport`. |
 | `AgentSdkCompletionRequest` | final class | One completion request at the transport layer. |
 | `AgentSdkAgentLoop` | final class | Claude Code running its own agent loop for a request: its tools, its MCP servers and its turns, under a permission mode. |
