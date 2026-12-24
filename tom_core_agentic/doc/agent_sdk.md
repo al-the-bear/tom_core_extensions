@@ -37,6 +37,6 @@ transport reached on demand.
 | `meta` | package | `live_model_probe.dart`, `sessions/session_manager.dart`, `transport/cli_server_channel.dart`, `transport/standalone_transport.dart` | `@visibleForTesting` |
 | `tom_basics` | package | `sessions/session_manager.dart` | The diagnostics port the session manager logs run starts and ends through |
 | `tom_llm` | package | 12 of 18 files | The provider contract `AgentSdkSessionProvider` implements, the run events every transport streams, the trails and the Node search |
-| `tom_tool_installer` | package | 8 of 18 files | The Agent SDK server's installable: installing it with `npm ci` from the shipped lockfile, checking the installed payload, the Node messages, and the codes of the transports' and the gate's own reasons |
+| `tom_tool_installer` | package | 10 of 18 files | The Agent SDK server's installable: installing it with `npm ci` from the shipped lockfile, checking the installed payload, the Node messages, and the codes of the transports' and the gate's own reasons |
 | `tom_vscode_scripting_api` | package | `transport/cli_server_channel.dart`, `transport/hosted_transport.dart`, `transport/sdk_trail_translator.dart`, `transport/standalone_transport.dart` | The CLI-server wire, its 19900–19909 port scan, and the mirror of the Agent SDK's messages |
 | `prompt_sha256.dart` | module | `session_provider.dart` | `promptSha256`, the body hash a run's report carries |
