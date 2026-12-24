@@ -49,7 +49,7 @@ Sources:
 
 `agent_sdk.dart` exports the first ten files, `agent_sdk_live_probe.dart` the
 probe, and `agent_sdk_testing.dart` the four testing files.
-`agent_sdk.dart` also re-exports `package:tom_tool_installer/agent_sdk.dart`, documented in `tom_tool_installer`'s [Agent SDK API summary](../../../../basics/tom_tool_installer/doc/api/api_summary_agent_sdk.md): the server's payload, its staging and release gate, the installer (`AgentSdkServerInstaller`, `AgentSdkServerInstallResult`, `verifyAgentSdkPayloadFor`, `chooseAgentSdkPlatform`, …), `agentSdkServerScriptName`, `agentSdkServerPayloadDir`, `requiredNodeMajorVersion` and the Node sentences, and the Agent SDK's installable (`agentSdkInstallable`), `agentSdkHostPlatform` and `agentSdkInLockfile`.
+`agent_sdk.dart` also re-exports `package:tom_tool_installer/agent_sdk.dart`, documented in `tom_tool_installer`'s [Agent SDK API summary](../../../../basics/tom_tool_installer/doc/api/api_summary_agent_sdk.md): the server's payload, its staging and release gate, the installer (`AgentSdkServerInstaller`, `AgentSdkServerInstallResult`, `verifyAgentSdkPayloadFor`, `chooseAgentSdkPlatform`, …), `agentSdkServerScriptName`, `agentSdkServerPayloadDir`, `requiredNodeMajorVersion`, the Node messages and `AgentSdkMessage` (what the Agent SDK side says, as a code and parameters, worded by `tom_tool_installer_ui`), and the Agent SDK's installable (`agentSdkInstallable`), `agentSdkHostPlatform` and `agentSdkInLockfile`.
 `sessions/session_worker.dart`, `transport/sdk_trail_translator.dart` and
 `testing/echo_ai_server.dart` are internal: they are used by the exported files
 but not exported themselves.
@@ -140,6 +140,7 @@ gate checked by the caller); a backend that is itself an agent sets
 | `trails` | `LlmTrails get trails` | The sessions' consolidated trails (`sessions.trails`). |
 | `isAvailable` | `bool get isAvailable` | The availability gate, delegated to the selector. |
 | `unavailableReason` | `String? get unavailableReason` | The selector's retained explanation of a shut gate. |
+| `unavailability` | `LlmUnavailability? get unavailability` | The selector's `unavailability`: why the gate is shut, as values the shell words. |
 | `isConfigured` | `bool get isConfigured` | False when the selector has no transports (`unavailableKind` `notConfigured`): the view words "not configured". |
 | `capabilities` | `LlmCapabilities get capabilities` | The active transport's capabilities, or `LlmCapabilities.none`; `canUseTools` is also false while `agentToolsEnabled` answers false. |
 
@@ -265,12 +266,13 @@ when the user asks. The selector checks for it with `is`.
 | Member | Declaration | Description |
 | --- | --- | --- |
 | `unavailableKind` | `AgentSdkUnavailableKind? get unavailableKind` | The kind of the last false `probe`, or null. |
+| `unavailableCause` | `AgentSdkMessage? get unavailableCause` | Why the last false `probe` was false, as a value the shell words (a Node problem, the install's state), or null when the reason is the transport's own sentence alone. |
 
 #### Methods
 
 | Member | Declaration | Description |
 | --- | --- | --- |
-| `install` | `Future<AgentSdkInstallOutcome> install({void Function(String line)? onProgress})` | Installs the server's dependencies. Never throws; called only on the user's request. |
+| `install` | `Future<AgentSdkInstallOutcome> install({void Function(AgentSdkMessage step)? onProgress})` | Installs the server's dependencies, reporting its steps and npm's lines as messages. Never throws; called only on the user's request. |
 
 ### AgentSdkCompletionRequest
 
@@ -453,14 +455,14 @@ event, a tool call being run. Counted by the stall bound and otherwise dropped.
 | Member | Declaration | Description |
 | --- | --- | --- |
 | `succeeded` | `const AgentSdkInstallOutcome.succeeded()` | A successful install. |
-| `failed` | `const AgentSdkInstallOutcome.failed(String failure)` | A failed install, with the sentence for the user. |
+| `failed` | `const AgentSdkInstallOutcome.failed(AgentSdkMessage failure)` | A failed install, with the message for the user. |
 
 #### Properties
 
 | Member | Declaration | Description |
 | --- | --- | --- |
 | `ok` | `final bool ok` | Whether the server is installed and passed its post-install check. |
-| `failure` | `final String? failure` | Why not; null when `ok`. |
+| `failure` | `final AgentSdkMessage? failure` | Why not, as a message `tom_tool_installer_ui` words; null when `ok`. |
 
 #### Methods
 
@@ -633,8 +635,9 @@ child's environment is built by `agentSdkChildEnvironment`. With an
 | `id` | `String get id` | `standalone-node`. |
 | `capabilities` | `LlmCapabilities get capabilities` | The same as the hosted transport's. |
 | `isConnected` | `bool get isConnected` | Whether the channel is connected. |
-| `unavailableReason` | `String? get unavailableReason` | Why the last probe answered false, naming the remedy. |
+| `unavailableReason` | `String? get unavailableReason` | Why the last probe answered false: its own sentence (a missing script), or the developer form of `unavailableCause`. |
 | `unavailableKind` | `AgentSdkUnavailableKind? get unavailableKind` | `noRuntime`, `notInstalled` or `unreachable` after a false probe; null otherwise. |
+| `unavailableCause` | `AgentSdkMessage? get unavailableCause` | The Node problem (`nodeMissing`, `nodeNotRunnable`, `nodeTooOld`) or the install's state (`serverNotInstalled`, `serverOutdated`) behind a false probe; null otherwise. `connect` raises the same value as its exception's `cause`. |
 | `selectionNotice` | `String? get selectionNotice` | Always null. |
 | `sessionCopy` | `AgentSdkServerTransport Function()? get sessionCopy` | A transport that starts its own server on the resolved Node and script (without installer or stderr listener); null before a Node was resolved. |
 
@@ -642,7 +645,7 @@ child's environment is built by `agentSdkChildEnvironment`. With an
 
 | Member | Declaration | Description |
 | --- | --- | --- |
-| `install` | `Future<AgentSdkInstallOutcome> install({void Function(String line)? onProgress})` | Runs the installer on the resolved Node; fails with a sentence when there is no installer. |
+| `install` | `Future<AgentSdkInstallOutcome> install({void Function(AgentSdkMessage step)? onProgress})` | Runs the installer on the resolved Node; fails with `installedOutsideApp` when there is no installer. |
 | `probe` | `Future<bool> probe()` | Checks the preconditions without starting anything: the install (when there is an installer), the script's existence and the Node (`agentSdkNodeProblemFor`). |
 | `connect` | `Future<void> connect()` | Checks the same preconditions, creates a fresh empty configuration directory when `apiKey` is set, spawns the child and connects to the announced port. Throws `LlmTransportException`: `unreachable` for a precondition, a spawn failure or an early exit (naming the child's last stderr lines), `timeout` past `startupTimeout`, `protocol` for an unreadable ready line. |
 | `complete` | `Stream<AgentSdkCompletionEvent> complete(AgentSdkCompletionRequest request)` | The channel's stream, returned directly; an `unreachable` error stream when not connected. |
@@ -678,7 +681,8 @@ never on a read of the gate.
 | `candidates` | `List<AgentSdkServerTransport> get candidates` | The candidates, in preference order. |
 | `active` | `AgentSdkServerTransport? get active` | The selected transport, or null. |
 | `isAvailable` | `bool get isAvailable` | The availability gate: whether a transport is selected. |
-| `unavailableReason` | `String? get unavailableReason` | Why the gate is shut, retained for as long as it is, or null (also with no candidates: then only the kind says it). |
+| `unavailableReason` | `String? get unavailableReason` | Why the gate is shut, in English for logs, notices and tools (a value's reason in its developer form), retained for as long as it is, or null (also with no candidates: then only the kind says it). |
+| `unavailability` | `LlmUnavailability? get unavailability` | Why the gate is shut, as values the shell words: one `LlmUnavailableTransport` per failed candidate, its `AgentSdkMessage` as `cause` where it has one, else its sentence as `reason`; null when open or with no candidates. |
 | `unavailableKind` | `AgentSdkUnavailableKind? get unavailableKind` | The kind of unavailable: `notInstalled` when any candidate is missing only its install, else `noRuntime`, else `unreachable`; `notConfigured` with no candidates. |
 | `needsInstall` | `bool get needsInstall` | Whether a candidate is waiting for the user to install its server. |
 | `isInstalling` | `bool get isInstalling` | Whether an `install` is running. |
@@ -690,7 +694,7 @@ never on a read of the gate.
 | --- | --- | --- |
 | `initialize` | `Future<void> initialize()` | Probes the candidates in order and selects the first that probes and connects (the proving connection is closed again; sessions hold their own). Never throws. With no candidates the gate is shut with kind `notConfigured`, no reason and no notice. |
 | `retry` | `Future<bool> retry()` | An explicit retry: resets the once-per-episode flags, runs `initialize`, answers `isAvailable`. |
-| `install` | `Future<AgentSdkInstallOutcome> install({void Function(String line)? onProgress})` | Installs the candidate waiting for an install, then retries. Never throws; fails when nothing waits or an install is already running. |
+| `install` | `Future<AgentSdkInstallOutcome> install({void Function(AgentSdkMessage step)? onProgress})` | Installs the candidate waiting for an install, then retries. Never throws; fails with `nothingToInstall` or `installRunning`. |
 | `markLost` | `void markLost(LlmTransportException error)` | Closes the gate after the active transport was lost mid-use and emits one notice. |
 | `replaceCandidates` | `Future<void> replaceCandidates(List<AgentSdkServerTransport> candidates)` | Replaces the candidates and closes the old ones; the gate stays shut until the next `initialize` or `retry`. |
 | `dispose` | `Future<void> dispose()` | Closes every candidate and the notice stream. |
@@ -908,22 +912,22 @@ resolution.
 ### agentSdkNodeProblemFor
 
 ```dart
-Future<String?> agentSdkNodeProblemFor(LlmNodeResolution node)
+Future<AgentSdkMessage?> agentSdkNodeProblemFor(LlmNodeResolution node)
 ```
 
-Why the resolved Node cannot run the server, as a sentence naming the remedy,
-or null when it can: `agentSdkNodeMissingReason` when the resolution named no
-executable, else `agentSdkNodeProblem`. Used by the transport's probe and
+Why the resolved Node cannot run the server, as a message whose wording names
+the remedy, or null when it can: `agentSdkNodeMissing` when the resolution
+named no executable, else `agentSdkNodeProblem`. Used by the transport's probe and
 connect.
 
 ### agentSdkNodeProblem
 
 ```dart
-Future<String?> agentSdkNodeProblem(String nodeExecutable)
+Future<AgentSdkMessage?> agentSdkNodeProblem(String nodeExecutable)
 ```
 
-Runs `<nodeExecutable> --version`: the not-runnable sentence when it cannot run
-or exits non-zero, the too-old sentence when it reports a major below
+Runs `<nodeExecutable> --version`: `nodeNotRunnable` when it cannot run or
+exits non-zero, `nodeTooOld` when it reports a major below
 `requiredNodeMajorVersion`, null otherwise (an unrecognisable version passes).
 
 ### resolveDefaultServerScript

@@ -165,6 +165,11 @@ final class AgentSdkSessionProvider extends LlmProvider {
   @override
   String? get unavailableReason => selector.unavailableReason;
 
+  /// The selector's [AgentSdkTransportSelector.unavailability]: why the gate
+  /// is shut, as values the shell words.
+  @override
+  LlmUnavailability? get unavailability => selector.unavailability;
+
   /// False when the selector was given no transports at all: the build wired
   /// no AI, which the view words as "not configured".
   @override

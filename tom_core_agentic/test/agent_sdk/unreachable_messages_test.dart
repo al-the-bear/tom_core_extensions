@@ -32,23 +32,34 @@ final _sites = <String, _Site>{
   'standalone_transport.dart|\'The standalone AI server script was not found':
       const _Site.remedy(['was not found at', 'Set ', 'configure the path']),
   'standalone_transport.dart|\'Could not start the standalone AI server: \$nodeProblem':
-      // The sentence is `_nodeProblem`'s; its two answers are checked there.
+      // The reason is a value (the exception's cause), worded with its
+      // remedy by tom_tool_installer_ui (its tests hold the words): the
+      // members answer the three Node codes.
       const _Site.remedy(
-        ['Upgrade Node', 'Install ', 'point the setting'],
+        [
+          'AgentSdkMessageCode.nodeMissing',
+          'AgentSdkMessageCode.nodeNotRunnable',
+          'AgentSdkMessageCode.nodeTooOld',
+        ],
         via: [
-          'Future<String?> agentSdkNodeProblemFor(',
-          'Future<String?> agentSdkNodeProblem(',
-          'String agentSdkNodeMissingReason(',
-          'String agentSdkNodeNotRunnableReason(',
-          'String agentSdkNodeTooOldReason(',
+          'Future<AgentSdkMessage?> agentSdkNodeProblemFor(',
+          'Future<AgentSdkMessage?> agentSdkNodeProblem(',
+          'AgentSdkMessage agentSdkNodeMissing(',
+          'AgentSdkMessage agentSdkNodeNotRunnable(',
+          'AgentSdkMessage agentSdkNodeTooOld(',
         ],
       ),
   'standalone_transport.dart|\'Could not start the standalone AI server: \$installProblem':
       // The server is not installed (or is outdated); the remedy is
-      // the Install action, and the sentence links the explanation.
+      // the Install action, worded by tom_tool_installer_ui from the value
+      // (the exception's cause), which links the explanation.
       const _Site.remedy(
-        ['select Install', 'Select Install', 'agentSdkInstallExplanationUrl'],
-        via: ['String? _installProblem('],
+        [
+          'AgentSdkMessageCode.serverNotInstalled',
+          'AgentSdkMessageCode.serverOutdated',
+          'agentSdkInstallExplanationUrl',
+        ],
+        via: ['AgentSdkMessage? _installProblem('],
       ),
   'standalone_transport.dart|\'Could not start the standalone AI server: "\$nodeExecutable" is not':
       const _Site.remedy(['is not ', 'Install Node.js', 'point the setting']),
@@ -157,7 +168,7 @@ String _member(String src, String signature) {
   fail('unbalanced braces after "$signature"');
 }
 
-/// The Node sentences the standalone transport raises live with the
+/// The Node messages the standalone transport raises live with the
 /// server's installer in tom_tool_installer; a `via` member is looked up
 /// there too.
 final String _installerSource = File.fromUri(

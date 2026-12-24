@@ -1,12 +1,25 @@
 ## Unreleased
 
+- **Breaking:** the Agent SDK side's reasons are values (`tom_tool_installer`
+  0.3.0's `AgentSdkMessage`), worded by the shell (webwork agentsdkreasons1):
+  `AgentSdkInstallOutcome.failure` is an `AgentSdkMessage`; `install`'s
+  `onProgress` (the installable transport's, the standalone transport's, the
+  selector's) receives messages; `agentSdkNodeProblemFor` and
+  `agentSdkNodeProblem` answer messages. `AgentSdkInstallableTransport` has
+  `unavailableCause` (the Node problem or install state behind a false probe;
+  `StandaloneNodeAiTransport` records it, raises it as `connect`'s exception
+  `cause`, and gives its developer form as `unavailableReason`). The selector
+  and `AgentSdkSessionProvider` hand out `unavailability`
+  (`LlmUnavailability`, `tom_llm`), one failure per candidate with its cause
+  or its own sentence; `unavailableReason` stays, in English, for logs,
+  notices and the CLI. `install_agent_sdk_server` prints the values'
+  developer forms and npm's lines as written.
+
 - A selector with no transports gives no reason (`tom_llm`'s
   `llmNotConfiguredReason` is gone): its kind is `notConfigured`, and
   `AgentSdkSessionProvider.isConfigured` answers false, so the view words
   "not configured" (webwork 05d_woneb22).
-- `install_agent_sdk_server` prints the Node search's account through
-  `tom_tool_installer`'s `agentSdkNodeSearchReport` (`tom_llm` 0.2.0 hands out
-  findings, not a sentence); the busy-session test asserts the session the
+- The busy-session test asserts the session the
   refusal names, which the views word (webwork 05d_woneb17).
 - **Breaking (the next release is 4.0.0):** `PlaceholderResolver` and
   `EditorPlaceholderBindings` take the environment `${env:NAME}` reads as a

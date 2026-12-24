@@ -38,6 +38,8 @@
 library;
 
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_tool_installer/tom_tool_installer.dart'
+    show AgentSdkMessage;
 
 /// One completion request at the transport layer.
 ///
@@ -339,12 +341,14 @@ final class AgentSdkInstallOutcome {
   /// Whether the server is now installed and passed its post-install check.
   final bool ok;
 
-  /// Why it is not, as a sentence for the user; null when [ok].
-  final String? failure;
+  /// Why it is not, as a message `tom_tool_installer_ui` words for the user;
+  /// null when [ok].
+  final AgentSdkMessage? failure;
 
   const AgentSdkInstallOutcome.succeeded() : ok = true, failure = null;
 
-  const AgentSdkInstallOutcome.failed(String this.failure) : ok = false;
+  const AgentSdkInstallOutcome.failed(AgentSdkMessage this.failure)
+    : ok = false;
 
   @override
   String toString() => ok
@@ -365,12 +369,20 @@ abstract interface class AgentSdkInstallableTransport
   /// succeeded or none has run.
   AgentSdkUnavailableKind? get unavailableKind;
 
+  /// Why the last false [probe] was false, as a value the shell words (a
+  /// Node problem, the install's state, a platform refusal), or null when the
+  /// transport recorded none — the reason is then its own sentence alone
+  /// ([AgentSdkServerTransport.unavailableReason]).
+  AgentSdkMessage? get unavailableCause;
+
   /// Installs the server's dependencies. Never throws: a failed install is an
   /// outcome the user is shown, not an error the caller has to catch.
   ///
   /// Only ever called because the user asked — it downloads third-party
   /// software, and nothing in the app may do that on its own initiative.
+  ///
+  /// [onProgress] receives the install's steps and npm's lines as messages.
   Future<AgentSdkInstallOutcome> install({
-    void Function(String line)? onProgress,
+    void Function(AgentSdkMessage step)? onProgress,
   });
 }

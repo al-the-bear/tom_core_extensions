@@ -18,6 +18,8 @@ library;
 import 'dart:async';
 
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_tool_installer/tom_tool_installer.dart'
+    show AgentSdkMessage, AgentSdkMessageCode;
 
 import 'transport/transport.dart';
 
@@ -61,6 +63,7 @@ final class AgentSdkTransportSelector {
   bool _reportedUnavailable = false;
   bool _reportedSelection = false;
   String? _unavailableReason;
+  LlmUnavailability? _unavailability;
   AgentSdkUnavailableKind? _unavailableKind;
   AgentSdkInstallableTransport? _installable;
   bool _installing = false;
@@ -85,7 +88,19 @@ final class AgentSdkTransportSelector {
   ///
   /// Also a field read, for the same reason [isAvailable] is: the surface that
   /// renders a disabled control asks on every rebuild.
+  ///
+  /// For logs, notices and command-line tools: a transport whose reason is a
+  /// value ([AgentSdkInstallableTransport.unavailableCause]) contributes the
+  /// value's developer form. The shell words [unavailability] instead.
   String? get unavailableReason => _unavailableReason;
+
+  /// Why the gate is shut, as values the shell words: one
+  /// [LlmUnavailableTransport] per candidate that failed, with the
+  /// [AgentSdkMessage] it recorded as its `cause` where it has one, else its
+  /// own sentence as its `reason`. Null when the gate is open or when the
+  /// build configured no transport (the view words "not configured"). A
+  /// field read, like [unavailableReason].
+  LlmUnavailability? get unavailability => _unavailability;
 
   /// What kind of unavailable the gate is, or null when it is open.
   ///
@@ -113,17 +128,17 @@ final class AgentSdkTransportSelector {
   /// second call while one runs answers a failure rather than starting two
   /// `npm ci`s into the same folder.
   Future<AgentSdkInstallOutcome> install({
-    void Function(String line)? onProgress,
+    void Function(AgentSdkMessage step)? onProgress,
   }) async {
     final target = _installable;
     if (target == null) {
       return const AgentSdkInstallOutcome.failed(
-        'no AI server is waiting to be installed',
+        AgentSdkMessage(AgentSdkMessageCode.nothingToInstall),
       );
     }
     if (_installing) {
       return const AgentSdkInstallOutcome.failed(
-        'an install is already running',
+        AgentSdkMessage(AgentSdkMessageCode.installRunning),
       );
     }
     _installing = true;
@@ -160,12 +175,13 @@ final class AgentSdkTransportSelector {
       // kind, not a sentence: there is no far end whose words to pass on, and
       // the view that shows the control words "not configured" itself.
       _unavailableReason = null;
+      _unavailability = null;
       _unavailableKind = AgentSdkUnavailableKind.notConfigured;
       _installable = null;
       return;
     }
 
-    final failures = <String, String>{};
+    final failures = <String, LlmUnavailableTransport>{};
     final kinds = <AgentSdkUnavailableKind>{};
     AgentSdkInstallableTransport? installable;
 
@@ -175,7 +191,14 @@ final class AgentSdkTransportSelector {
         // honest answer only when nothing more specific was recorded; a
         // missing Node runtime and a stopped CLI server are both "not
         // reachable" and neither is fixable from that sentence.
-        failures[candidate.id] = candidate.unavailableReason ?? 'not reachable';
+        final cause = candidate is AgentSdkInstallableTransport
+            ? candidate.unavailableCause
+            : null;
+        failures[candidate.id] = LlmUnavailableTransport(
+          transportId: candidate.id,
+          cause: cause,
+          reason: cause == null ? candidate.unavailableReason : null,
+        );
         final kind = candidate is AgentSdkInstallableTransport
             ? candidate.unavailableKind
             : null;
@@ -196,15 +219,19 @@ final class AgentSdkTransportSelector {
         _active = candidate;
         _reportedUnavailable = false;
         _unavailableReason = null;
+        _unavailability = null;
         _unavailableKind = null;
         _installable = null;
         _announce(candidate);
         return;
       } on LlmTransportException catch (e) {
-        failures[candidate.id] = e.message;
+        failures[candidate.id] = _failureOf(candidate.id, e);
         kinds.add(AgentSdkUnavailableKind.unreachable);
       } on Object catch (e) {
-        failures[candidate.id] = e.toString();
+        failures[candidate.id] = LlmUnavailableTransport(
+          transportId: candidate.id,
+          reason: e.toString(),
+        );
         kinds.add(AgentSdkUnavailableKind.unreachable);
       }
     }
@@ -245,7 +272,7 @@ final class AgentSdkTransportSelector {
     _active = null;
     _unavailableKind = AgentSdkUnavailableKind.unreachable;
     _installable = null;
-    _report({id: error.message});
+    _report({id: _failureOf(id, error)});
   }
 
   /// Replaces the candidates — an endpoint the user moved, such as the CLI
@@ -259,6 +286,7 @@ final class AgentSdkTransportSelector {
     _candidates = candidates;
     _active = null;
     _unavailableReason = null;
+    _unavailability = null;
     _unavailableKind = null;
     _installable = null;
     for (final candidate in old) {
@@ -301,11 +329,25 @@ final class AgentSdkTransportSelector {
     _notices.add(AgentSdkNotice(notice));
   }
 
-  void _report(Map<String, String> failures) {
+  /// A connect failure or a lost transport: the [AgentSdkMessage] the
+  /// exception carries as its cause, else its own message.
+  static LlmUnavailableTransport _failureOf(
+    String id,
+    LlmTransportException error,
+  ) => switch (error.cause) {
+    final AgentSdkMessage cause => LlmUnavailableTransport(
+      transportId: id,
+      cause: cause,
+    ),
+    _ => LlmUnavailableTransport(transportId: id, reason: error.message),
+  };
+
+  void _report(Map<String, LlmUnavailableTransport> failures) {
     // Outside the once-per-episode guard, and deliberately: the *notice* is
     // rate-limited because it interrupts, and the *reason* is not because it
     // only answers when asked. A repeated failure that told the user nothing
     // new must still leave the current explanation current.
+    _unavailability = LlmUnavailability(List.unmodifiable(failures.values));
     _unavailableReason = _messageFor(failures);
     if (_reportedUnavailable) return;
     _reportedUnavailable = true;
@@ -321,17 +363,23 @@ final class AgentSdkTransportSelector {
   /// reason [AgentSdkServerTransport.unavailableReason] exists. A transport that
   /// recorded nothing still contributes its id, so the list never claims to be
   /// shorter than the set of things that were tried.
-  static String _messageFor(Map<String, String> failures) {
+  ///
+  /// The English one, for logs, notices and command-line tools; a reason that
+  /// is a value is its developer form here, and the shell words
+  /// [unavailability] instead.
+  static String _messageFor(Map<String, LlmUnavailableTransport> failures) {
+    String reasonOf(LlmUnavailableTransport f) =>
+        f.reason ?? f.cause?.toString() ?? 'not reachable';
     const lead = 'AI features are unavailable';
     if (failures.isEmpty) return '$lead: no AI server could be reached.';
     if (failures.length == 1) {
       // A reason is usually a sentence already; one full stop, not two.
-      final reason = failures.values.single;
+      final reason = reasonOf(failures.values.single);
       final stop = RegExp(r'[.!?]$').hasMatch(reason) ? '' : '.';
       return '$lead: $reason$stop';
     }
     final lines = failures.entries
-        .map((e) => '• ${e.key}: ${e.value}')
+        .map((e) => '• ${e.key}: ${reasonOf(e.value)}')
         .join('\n');
     return '$lead:\n$lines';
   }

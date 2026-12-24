@@ -279,9 +279,13 @@ and no credential store.
 - **`AgentSdkTransportSelector`** owns the availability gate. It probes the
   transports in preference order; `initialize()` never throws, because "nothing
   reachable" is the ordinary offline case. `isAvailable` is a field read, and
-  `unavailableReason` is a sentence that names the remedy — no CLI server
-  listening (and the command that starts one), the server not installed, no
-  Node at or above the floor (and where the search looked). `notices` emits
+  `unavailability` says why the gate is shut as values the shell words
+  (`tom_tool_installer_ui`'s `agentSdkUnavailabilityText`): per transport the
+  `AgentSdkMessage` it recorded — the server not installed, no Node at or
+  above the floor (and where the search looked) — or its own sentence, which
+  names the remedy (no CLI server listening, and the command that starts
+  one). `unavailableReason` is the same in English for logs, notices and
+  tools, a value in its developer form. `notices` emits
   once per unavailability episode; the reason stays current for as long as the
   gate is shut. A selector with no transports has no reason to give: its
   `unavailableKind` is `notConfigured`, the provider's `isConfigured` is false,

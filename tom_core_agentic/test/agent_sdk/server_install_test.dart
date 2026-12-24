@@ -220,8 +220,14 @@ class _InstallableTransport implements AgentSdkInstallableTransport {
       installed ? null : AgentSdkUnavailableKind.notInstalled;
 
   @override
-  String? get unavailableReason =>
-      installed ? null : 'not installed — see $agentSdkInstallExplanationUrl';
+  String? get unavailableReason => installed ? null : '$unavailableCause';
+
+  @override
+  AgentSdkMessage? get unavailableCause => installed
+      ? null
+      : const AgentSdkMessage(AgentSdkMessageCode.serverNotInstalled, {
+          'url': agentSdkInstallExplanationUrl,
+        });
 
   @override
   String? get selectionNotice => null;
@@ -241,10 +247,12 @@ class _InstallableTransport implements AgentSdkInstallableTransport {
 
   @override
   Future<AgentSdkInstallOutcome> install({
-    void Function(String line)? onProgress,
+    void Function(AgentSdkMessage step)? onProgress,
   }) async {
     installs++;
-    onProgress?.call('installing');
+    onProgress?.call(
+      const AgentSdkMessage(AgentSdkMessageCode.checkingInstall),
+    );
     await hold?.future;
     installed = true;
     return const AgentSdkInstallOutcome.succeeded();
@@ -284,12 +292,13 @@ void main() {
 
       expect(await transport.probe(), isFalse);
       expect(transport.unavailableKind, AgentSdkUnavailableKind.notInstalled);
-      expect(transport.unavailableReason, contains('not installed'));
-      expect(
-        transport.unavailableReason,
-        contains(agentSdkInstallExplanationUrl),
+      const notInstalled = AgentSdkMessage(
+        AgentSdkMessageCode.serverNotInstalled,
+        {'url': agentSdkInstallExplanationUrl},
       );
-      expect(transport.unavailableReason, contains('Install'));
+      expect(transport.unavailableCause, notInstalled);
+      // The String reason, for logs, is the value's developer form.
+      expect(transport.unavailableReason, notInstalled.toString());
       expect(
         transport.serverScript,
         '$appData$_sep$agentSdkServerPayloadDir$_sep'
@@ -303,7 +312,7 @@ void main() {
         throwsA(
           isA<LlmTransportException>()
               .having((e) => e.kind, 'kind', LlmErrorKind.unreachable)
-              .having((e) => e.message, 'message', contains('not installed')),
+              .having((e) => e.cause, 'cause', notInstalled),
         ),
       );
     });
@@ -331,13 +340,26 @@ void main() {
       expect(selector.unavailableKind, AgentSdkUnavailableKind.notInstalled);
       expect(selector.needsInstall, isTrue);
       expect(notices.single.message, contains(agentSdkInstallExplanationUrl));
+      final provider = AgentSdkSessionProvider(
+        sessions: testSessions(inProcess: true),
+        selector: selector,
+        toolServerName: 'tools',
+      );
       expect(
-        AgentSdkSessionProvider(
-          sessions: testSessions(inProcess: true),
-          selector: selector,
-          toolServerName: 'tools',
-        ).unavailableReason,
+        provider.unavailableReason,
         contains(agentSdkInstallExplanationUrl),
+      );
+      // The shell words the value: the transport and the message it recorded.
+      expect(
+        provider.unavailability,
+        const LlmUnavailability([
+          LlmUnavailableTransport(
+            transportId: 'standalone-node',
+            cause: AgentSdkMessage(AgentSdkMessageCode.serverNotInstalled, {
+              'url': agentSdkInstallExplanationUrl,
+            }),
+          ),
+        ]),
       );
     });
 
@@ -359,7 +381,12 @@ void main() {
 
       expect(selector.unavailableKind, AgentSdkUnavailableKind.noRuntime);
       expect(selector.needsInstall, isFalse);
-      expect(selector.unavailableReason, contains('Node.js'));
+      final failure = selector.unavailability!.failures.single;
+      expect(
+        (failure.cause! as AgentSdkMessage).code,
+        AgentSdkMessageCode.nodeNotRunnable,
+      );
+      expect(selector.unavailableReason, contains(_absentNode));
     });
 
     test('a build that wired nothing is notConfigured', () async {
@@ -368,6 +395,7 @@ void main() {
       await selector.initialize();
       expect(selector.unavailableKind, AgentSdkUnavailableKind.notConfigured);
       expect(selector.needsInstall, isFalse);
+      expect(selector.unavailability, isNull);
     });
 
     test('selector.install installs, then retries — one action '
@@ -379,18 +407,24 @@ void main() {
       expect(selector.needsInstall, isTrue);
 
       transport.hold = Completer<void>();
-      final lines = <String>[];
+      final lines = <AgentSdkMessage>[];
       final first = selector.install(onProgress: lines.add);
       final second = await selector.install();
       expect(second.ok, isFalse);
-      expect(second.failure, contains('already running'));
+      expect(
+        second.failure,
+        const AgentSdkMessage(AgentSdkMessageCode.installRunning),
+      );
       transport.hold!.complete();
       final outcome = await first;
 
       expect(outcome.ok, isTrue);
       expect(transport.installs, 1);
-      expect(lines, ['installing']);
+      expect(lines, [
+        const AgentSdkMessage(AgentSdkMessageCode.checkingInstall),
+      ]);
       expect(selector.isAvailable, isTrue);
+      expect(selector.unavailability, isNull);
       expect(selector.unavailableKind, isNull);
       expect(selector.needsInstall, isFalse);
     });
@@ -410,7 +444,7 @@ void main() {
       );
       expect(installer.state, AgentSdkServerInstallState.notInstalled);
 
-      final progress = <String>[];
+      final progress = <AgentSdkMessage>[];
       final result = await installer.install(
         node: _node,
         onProgress: progress.add,
@@ -429,7 +463,14 @@ void main() {
         startsWith(File(commands.execPath).parent.path),
         reason: 'npm and the SDK spawn `node` by name; it must be this one',
       );
-      expect(progress, contains('added 103 packages in 6s'));
+      expect(
+        progress,
+        contains(
+          const AgentSdkMessage(AgentSdkMessageCode.npmOutput, {
+            'line': 'added 103 packages in 6s',
+          }),
+        ),
+      );
 
       expect(installer.state, AgentSdkServerInstallState.installed);
       expect(Directory('$installDir.installing').existsSync(), isFalse);
@@ -488,7 +529,12 @@ void main() {
       addTearDown(transport.close);
       expect(await transport.probe(), isFalse);
       expect(transport.unavailableKind, AgentSdkUnavailableKind.notInstalled);
-      expect(transport.unavailableReason, contains('earlier version'));
+      expect(
+        transport.unavailableCause,
+        const AgentSdkMessage(AgentSdkMessageCode.serverOutdated, {
+          'url': agentSdkInstallExplanationUrl,
+        }),
+      );
     });
   });
 

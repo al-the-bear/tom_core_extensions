@@ -101,19 +101,23 @@ void main() {
 
       expect(await transport.probe(), isFalse);
       expect(transport.unavailableKind, AgentSdkUnavailableKind.noRuntime);
-      final reason = transport.unavailableReason!;
+      // The value the shell words (tom_tool_installer_ui words the remedy).
+      final cause = transport.unavailableCause!;
+      expect(cause.code, AgentSdkMessageCode.nodeMissing);
+      expect(cause.params['floor'], 20);
+      final findings = cause.params['findings']! as List<LlmNodeFinding>;
       expect(
-        reason,
-        contains('"/usr/local/bin/node" is v16.17.0, below 20'),
+        findings.whereType<LlmNodeFoundAt>().map((f) => f.candidate),
+        contains(
+          isA<LlmNodeCandidate>()
+              .having((c) => c.path, 'path', '/usr/local/bin/node')
+              .having((c) => c.outcome, 'outcome', LlmNodeLookOutcome.tooOld)
+              .having((c) => c.version, 'version', 'v16.17.0'),
+        ),
         reason: 'THE POINT: the v16 is named by its version',
       );
-      expect(reason, contains('nothing under ~/.nvm/versions/node'));
-      expect(reason, contains('no node on PATH (/usr/bin)'));
-      expect(
-        reason,
-        contains('point the setting'),
-        reason: 'the remedy the user can perform from the app',
-      );
+      expect(findings, contains(isA<LlmNodeNvmEmpty>()));
+      expect(findings.whereType<LlmNodeNotOnPath>().single.path, ['/usr/bin']);
       expect(transport.nodeExecutable, isNull);
       expect(runs, 1);
     });
@@ -155,10 +159,13 @@ void main() {
       expect(await transport.probe(), isFalse);
       expect(transport.unavailableKind, AgentSdkUnavailableKind.noRuntime);
       expect(
-        transport.unavailableReason,
-        agentSdkNodeNotRunnableReason('/nonexistent/agent_sdk/node'),
+        transport.unavailableCause,
+        agentSdkNodeNotRunnable('/nonexistent/agent_sdk/node'),
       );
-      expect(transport.unavailableReason, isNot(contains('was found')));
+      expect(
+        transport.unavailableCause!.code,
+        isNot(AgentSdkMessageCode.nodeMissing),
+      );
     });
   });
 
@@ -173,7 +180,12 @@ void main() {
       );
       final result = await installer.install(node: _nothingNew);
       expect(result.ok, isFalse);
-      expect(result.failure, agentSdkNodeMissingReason(_nothingNew));
+      expect(result.failure!.code, AgentSdkMessageCode.nodeMissing);
+      expect(result.failure!.params['floor'], _nothingNew.floor);
+      expect(
+        '${result.failure!.params['findings']}',
+        '${_nothingNew.findings}',
+      );
       expect(
         recorder.executables,
         isEmpty,
@@ -229,7 +241,7 @@ void main() {
         AgentSdkUnavailableKind.noRuntime,
         reason: 'Node first: Install is not offered without one',
       );
-      expect(transport.unavailableReason, contains('below 20'));
+      expect(transport.unavailableCause!.code, AgentSdkMessageCode.nodeMissing);
     });
 
     test('the floor the probe enforces is the floor the search '

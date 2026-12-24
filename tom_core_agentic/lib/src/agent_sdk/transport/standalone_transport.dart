@@ -168,6 +168,7 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
   final List<String> _stderrTail = [];
   static const _stderrTailLines = 5;
   String? _unavailableReason;
+  AgentSdkMessage? _unavailableCause;
   AgentSdkUnavailableKind? _unavailableKind;
 
   /// Set by [close] so a [connect] still waiting for the ready line can tell
@@ -278,7 +279,10 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
   @override
   bool get isConnected => _channel?.isConnected ?? false;
 
-  /// Why this transport is unavailable, as a sentence naming the remedy.
+  /// Why this transport is unavailable: its own sentence, or — where the
+  /// reason is a value ([unavailableCause]: a Node problem, the install's
+  /// state) — that value's developer form, for logs. The shell words the
+  /// cause.
   ///
   /// The two false-probe cases are the two halves of the packaging decision
   /// The script is shipped with the
@@ -291,20 +295,41 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
   @override
   AgentSdkUnavailableKind? get unavailableKind => _unavailableKind;
 
+  @override
+  AgentSdkMessage? get unavailableCause => _unavailableCause;
+
+  /// Records a false probe: [cause] (its developer form is the reason) or the
+  /// transport's own [reason].
+  void _unavailable(
+    AgentSdkUnavailableKind kind, {
+    AgentSdkMessage? cause,
+    String? reason,
+  }) {
+    _unavailableKind = kind;
+    _unavailableCause = cause;
+    _unavailableReason = reason ?? cause?.toString();
+  }
+
+  void _available() {
+    _unavailableKind = null;
+    _unavailableCause = null;
+    _unavailableReason = null;
+  }
+
   /// Runs the [installer], on the user's request, with the Node this
   /// transport resolved — the same one the server will run on, so npm picks
   /// the CLI the SDK will look for. A transport without an installer has
   /// nothing to install and says so rather than pretending to.
   @override
   Future<AgentSdkInstallOutcome> install({
-    void Function(String line)? onProgress,
+    void Function(AgentSdkMessage step)? onProgress,
   }) async {
     final installer = this.installer;
     if (installer == null) {
       return const AgentSdkInstallOutcome.failed(
-        'this AI server was installed outside the app '
-        '($standaloneScriptEnvVar), so there is nothing for the app to '
-        'install',
+        AgentSdkMessage(AgentSdkMessageCode.installedOutsideApp, {
+          'envVar': standaloneScriptEnvVar,
+        }),
       );
     }
     return agentSdkInstallOutcomeOf(
@@ -314,20 +339,19 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
 
   /// Why the [installer]'s server cannot run yet, or null when it can (or
   /// there is no installer).
-  String? _installProblem() {
+  AgentSdkMessage? _installProblem() {
     final installer = this.installer;
     if (installer == null) return null;
     return switch (installer.state) {
       AgentSdkServerInstallState.installed => null,
-      AgentSdkServerInstallState.notInstalled =>
-        'the AI server is not installed yet. This app does not ship '
-            "Anthropic's Claude Agent SDK, which it runs on; select Install "
-            'to download it with npm into this app\'s data folder (see '
-            '$agentSdkInstallExplanationUrl)',
-      AgentSdkServerInstallState.outdated =>
-        'the installed AI server is from an earlier version of this app. '
-            'Select Install to update it (see '
-            '$agentSdkInstallExplanationUrl)',
+      AgentSdkServerInstallState.notInstalled => const AgentSdkMessage(
+        AgentSdkMessageCode.serverNotInstalled,
+        {'url': agentSdkInstallExplanationUrl},
+      ),
+      AgentSdkServerInstallState.outdated => const AgentSdkMessage(
+        AgentSdkMessageCode.serverOutdated,
+        {'url': agentSdkInstallExplanationUrl},
+      ),
     };
   }
 
@@ -351,8 +375,7 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
   @override
   Future<bool> probe() async {
     if (isConnected) {
-      _unavailableReason = null;
-      _unavailableKind = null;
+      _available();
       return true;
     }
     final installProblem = _installProblem();
@@ -361,12 +384,10 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
       // without one offers a button that can only fail.
       final nodeProblem = await agentSdkNodeProblemFor(await _resolved());
       if (nodeProblem != null) {
-        _unavailableReason = nodeProblem;
-        _unavailableKind = AgentSdkUnavailableKind.noRuntime;
+        _unavailable(AgentSdkUnavailableKind.noRuntime, cause: nodeProblem);
         return false;
       }
-      _unavailableReason = installProblem;
-      _unavailableKind = AgentSdkUnavailableKind.notInstalled;
+      _unavailable(AgentSdkUnavailableKind.notInstalled, cause: installProblem);
       return false;
     }
     if (!File(serverScript).existsSync()) {
@@ -375,21 +396,21 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
       // set an environment variable points them at a script that was never
       // produced. The developer's remedy still follows, because the same
       // sentence is what a source checkout shows.
-      _unavailableReason =
-          'the AI server script was not found at "$serverScript" — set '
-          '$standaloneScriptEnvVar to an installed server\'s script, or run '
-          '`npm ci --omit=dev` in tom_core_agentic/node';
-      _unavailableKind = AgentSdkUnavailableKind.unreachable;
+      _unavailable(
+        AgentSdkUnavailableKind.unreachable,
+        reason:
+            'the AI server script was not found at "$serverScript" — set '
+            '$standaloneScriptEnvVar to an installed server\'s script, or run '
+            '`npm ci --omit=dev` in tom_core_agentic/node',
+      );
       return false;
     }
     final problem = await agentSdkNodeProblemFor(await _resolved());
     if (problem != null) {
-      _unavailableReason = problem;
-      _unavailableKind = AgentSdkUnavailableKind.noRuntime;
+      _unavailable(AgentSdkUnavailableKind.noRuntime, cause: problem);
       return false;
     }
-    _unavailableReason = null;
-    _unavailableKind = null;
+    _available();
     return true;
   }
 
@@ -446,6 +467,7 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
         LlmErrorKind.unreachable,
         'Could not start the standalone AI server: $installProblem.',
         transportId: id,
+        cause: installProblem,
       );
     }
     if (!File(serverScript).existsSync()) {
@@ -470,6 +492,7 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
         LlmErrorKind.unreachable,
         'Could not start the standalone AI server: $nodeProblem.',
         transportId: id,
+        cause: nodeProblem,
       );
     }
 
@@ -734,53 +757,52 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
   );
 }
 
-/// Why the Node [node] resolved cannot run the AI server, as a sentence naming
-/// the remedy, or null when it can: the search's own account when it found
-/// nothing ([agentSdkNodeMissingReason]), else [agentSdkNodeProblem] for the
-/// executable it named.
+/// Why the Node [node] resolved cannot run the AI server, as a message whose
+/// wording names the remedy, or null when it can: the search's own account
+/// when it found nothing ([agentSdkNodeMissing]), else [agentSdkNodeProblem]
+/// for the executable it named.
 ///
 /// One function for the transport's probe, its connect and the installer, so
-/// the three can never disagree about the same runtime, and the sentence a
-/// user sees in the availability gate is the one they get if they force a connection or
-/// press Install anyway.
-Future<String?> agentSdkNodeProblemFor(LlmNodeResolution node) async {
+/// the three can never disagree about the same runtime, and the message a
+/// user sees in the availability gate is the one they get if they force a
+/// connection or press Install anyway.
+Future<AgentSdkMessage?> agentSdkNodeProblemFor(LlmNodeResolution node) async {
   final executable = node.executable;
-  if (executable == null) return agentSdkNodeMissingReason(node);
+  if (executable == null) return agentSdkNodeMissing(node);
   return agentSdkNodeProblem(executable);
 }
 
-/// Why [nodeExecutable] cannot run the AI server, as a sentence naming the
-/// remedy, or null when it can.
+/// Why [nodeExecutable] cannot run the AI server, as a message whose wording
+/// names the remedy, or null when it can.
 ///
 /// **Why the version is checked and not only the runnability.** The Agent SDK
 /// does not run the CLI in the server process: it spawns Claude Code as a
 /// *grandchild*, which fails to parse its own bundle on an older Node. A
 /// machine whose `node` is v16 therefore starts the server perfectly well and
 /// then dies with "exited with code 1" from a process the user never asked
-/// for. Checking here converts that into the sentence it always was.
+/// for. Checking here converts that into the message it always was.
 ///
 /// **Why an unrecognisable version passes.** The check exists to catch a
 /// *known-too-old Node*, not to gatekeep identity: refusing everything it
 /// could not parse would refuse any wrapper, launcher or stand-in that works
 /// fine. Only a positively identified major below the floor is rejected.
-Future<String?> agentSdkNodeProblem(String nodeExecutable) async {
+Future<AgentSdkMessage?> agentSdkNodeProblem(String nodeExecutable) async {
   final ProcessResult result;
   try {
     result = await Process.run(nodeExecutable, const [
       '--version',
     ], runInShell: false);
   } on ProcessException {
-    return agentSdkNodeNotRunnableReason(nodeExecutable);
+    return agentSdkNodeNotRunnable(nodeExecutable);
   }
-  if (result.exitCode != 0)
-    return agentSdkNodeNotRunnableReason(nodeExecutable);
+  if (result.exitCode != 0) return agentSdkNodeNotRunnable(nodeExecutable);
 
   final match = RegExp(
     r'^v(\d+)\.\d+\.\d+',
   ).firstMatch('${result.stdout}${result.stderr}'.trim());
   final major = match == null ? null : int.tryParse(match.group(1)!);
   if (major != null && major < requiredNodeMajorVersion) {
-    return agentSdkNodeTooOldReason(nodeExecutable, major);
+    return agentSdkNodeTooOld(nodeExecutable, major);
   }
   return null;
 }

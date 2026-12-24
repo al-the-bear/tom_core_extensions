@@ -65,14 +65,20 @@ Future<void> main(List<String> args) async {
   final resolution = node == null
       ? await llmNodeResolverFor()()
       : LlmNodeResolution.explicit(node);
-  stdout.writeln('Node.js: ${agentSdkNodeSearchReport(resolution)}');
+  // A developer's tool: the values in their developer form
+  // (`AgentSdkMessage.toString`); the app words them through
+  // tom_tool_installer_ui.
+  stdout.writeln('Node.js: $resolution');
   final installer = AgentSdkServerInstaller(
     sourceDir: source,
     installDir: target,
   );
   final result = await installer.install(
     node: resolution,
-    onProgress: stdout.writeln,
+    onProgress: (step) => stdout.writeln(
+      // npm's own lines as npm wrote them; the installer's steps as values.
+      step.code == AgentSdkMessageCode.npmOutput ? step.params['line'] : step,
+    ),
   );
   if (!result.ok) {
     stderr.writeln('AI server install failed: ${result.failure}');

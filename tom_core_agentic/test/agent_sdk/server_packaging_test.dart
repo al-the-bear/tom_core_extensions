@@ -264,8 +264,13 @@ void main() {
       // "Not reachable" is true of a missing runtime, a missing script and a
       // stopped editor alike, and is actionable for none of them. Node is the
       // user's to supply, so the message has to say so.
+      // The message is a value the shell words with the remedy
+      // (tom_tool_installer_ui); the notice's English is its developer form.
       expect(reported, isNot(contains('not reachable')));
-      expect(reported, contains('Node.js'));
+      expect(
+        selector.unavailability!.failures.single.cause,
+        agentSdkNodeNotRunnable(_absentNode),
+      );
       expect(reported, contains('$requiredNodeMajorVersion'));
     });
 
@@ -316,7 +321,11 @@ void main() {
           throwsA(
             isA<LlmTransportException>()
                 .having((e) => e.kind, 'kind', LlmErrorKind.unreachable)
-                .having((e) => e.message, 'message', contains('Node')),
+                .having(
+                  (e) => e.cause,
+                  'cause',
+                  agentSdkNodeNotRunnable(_absentNode),
+                ),
           ),
         );
       },
@@ -446,8 +455,13 @@ void main() {
         hasLength(1),
         reason: 'one fault, reported once — not the same absence six times',
       );
-      expect(result.problems.single, contains('not installed'));
-      expect(result.problems.single, contains('Install'));
+      expect(
+        result.problems.single,
+        AgentSdkMessage(AgentSdkMessageCode.payloadNotInstalled, {
+          'dir': '${appData.path}${Platform.pathSeparator}ai',
+          'command': 'dart run tom_core_agentic:install_agent_sdk_server',
+        }),
+      );
     });
 
     test('a complete payload verifies', () {
@@ -473,15 +487,27 @@ void main() {
       final scope = 'node_modules$sep@anthropic-ai';
       final sdk = '$scope${sep}claude-agent-sdk';
       final cli = '$sdk-$_hostPlatform';
-      final removals = <String, String>{
-        'agent_sdk_server.js': 'the server script',
-        'package.json': "the server's manifest",
-        '$sdk${sep}sdk.mjs': "the Agent SDK's entry point",
-        'node_modules${sep}zod': 'peer "zod"',
-        '$scope${sep}sdk': 'peer "@anthropic-ai/sdk"',
-        '$cli$sep${_cliName(_hostPlatform)}': 'the Claude Code CLI for',
-        cli: 'no Claude Code CLI package',
-        sdk: 'Agent SDK is not installed',
+      final removals = <String, Matcher>{
+        'agent_sdk_server.js': _code(AgentSdkMessageCode.scriptMissing),
+        'package.json': _code(AgentSdkMessageCode.manifestMissing),
+        '$sdk${sep}sdk.mjs': _code(AgentSdkMessageCode.sdkEntryPointMissing),
+        'node_modules${sep}zod': _code(
+          AgentSdkMessageCode.sdkPeerMissing,
+          'peer',
+          'zod',
+        ),
+        '$scope${sep}sdk': _code(
+          AgentSdkMessageCode.sdkPeerMissing,
+          'peer',
+          '@anthropic-ai/sdk',
+        ),
+        '$cli$sep${_cliName(_hostPlatform)}': _code(
+          AgentSdkMessageCode.cliMissing,
+          'platform',
+          _hostPlatform,
+        ),
+        cli: _code(AgentSdkMessageCode.cliNone),
+        sdk: _code(AgentSdkMessageCode.sdkNotInstalled),
       };
 
       for (final entry in removals.entries) {
@@ -507,7 +533,7 @@ void main() {
         );
         expect(result.ok, isFalse, reason: 'removing ${entry.key} was ignored');
         expect(
-          result.problems.join(' | '),
+          result.problems,
           contains(entry.value),
           reason: 'removing ${entry.key} was reported as something else',
         );
@@ -529,7 +555,7 @@ void main() {
       );
 
       expect(result.ok, isFalse);
-      expect(result.problems.join(' | '), contains('empty'));
+      expect(result.problems, contains(_code(AgentSdkMessageCode.scriptEmpty)));
     });
 
     test('an unpruned tree fails as loudly as a missing one '
@@ -546,7 +572,14 @@ void main() {
         expectedPlatform: _hostPlatform,
       );
       expect(tooMany.ok, isFalse);
-      expect(tooMany.problems.join(' | '), contains(_foreignPlatform));
+      expect(
+        tooMany.problems,
+        contains(
+          _code(AgentSdkMessageCode.cliForeignPlatforms, 'foreign', [
+            _foreignPlatform,
+          ]),
+        ),
+      );
 
       final wrongOne = _fixturePayload(platform: _foreignPlatform);
       final missing = verifyAgentSdkPayloadFor(
@@ -554,7 +587,16 @@ void main() {
         expectedPlatform: _hostPlatform,
       );
       expect(missing.ok, isFalse);
-      expect(missing.problems.join(' | '), contains(_hostPlatform));
+      expect(
+        missing.problems,
+        contains(
+          _code(
+            AgentSdkMessageCode.cliWrongPlatform,
+            'expected',
+            _hostPlatform,
+          ),
+        ),
+      );
     });
 
     test('a host the SDK ships nothing for expects any CLI, but '
@@ -580,7 +622,7 @@ void main() {
         expectedPlatform: null,
       );
       expect(empty.ok, isFalse);
-      expect(empty.problems.join(' | '), contains('no Claude Code CLI'));
+      expect(empty.problems, contains(_code(AgentSdkMessageCode.cliNone)));
     });
 
     test('on Linux both libc builds of the host CLI are kept, '
@@ -608,7 +650,14 @@ void main() {
         expectedPlatform: 'linux-x64',
       );
       expect(refused.ok, isFalse);
-      expect(refused.problems.join(' | '), contains('linux-arm64-musl'));
+      expect(
+        refused.problems,
+        contains(
+          _code(AgentSdkMessageCode.cliForeignPlatforms, 'foreign', [
+            'linux-arm64-musl',
+          ]),
+        ),
+      );
     });
 
     test('a CLI that lost its mode is caught, which no file '
@@ -627,7 +676,16 @@ void main() {
       );
 
       expect(result.ok, isFalse);
-      expect(result.problems.join(' | '), contains('executable'));
+      expect(
+        result.problems,
+        contains(
+          _code(
+            AgentSdkMessageCode.cliNotExecutable,
+            'platform',
+            _hostPlatform,
+          ),
+        ),
+      );
     }, skip: Platform.isWindows ? 'mode bits are a POSIX notion' : null);
 
     test('a real install verifies', () {
@@ -895,4 +953,14 @@ void main() {
 int? _minimumMajor(String range) {
   final match = RegExp(r'^>=\s*(\d+)(?:\.\d+)*$').firstMatch(range.trim());
   return match == null ? null : int.parse(match.group(1)!);
+}
+
+/// A problem with [code] — and, given [param], that parameter holding
+/// [value].
+Matcher _code(AgentSdkMessageCode code, [String? param, Object? value]) {
+  var matcher = isA<AgentSdkMessage>().having((m) => m.code, 'code', code);
+  if (param != null) {
+    matcher = matcher.having((m) => m.params[param], param, value);
+  }
+  return matcher;
 }

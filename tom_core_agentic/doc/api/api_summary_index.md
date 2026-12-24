@@ -19,7 +19,7 @@ side: every public symbol of `lib/*.dart` named in some summary.
 ## Summaries
 
 | Summary | Mirrors | Covers |
-| ------- | ------- | ------ |
+| --- | --- | --- |
 | [api_summary_agent.md](api_summary_agent.md) | unit `agent` | The editor-facing agent layer: eleven YAML sidecars and their models, bridge discovery and binding, the reconnect loop, and the send engine. |
 | [api_summary_agent_sdk.md](api_summary_agent_sdk.md) | `agent_sdk.dart`, `agent_sdk_testing.dart`, `agent_sdk_live_probe.dart` | The Agent SDK client: its transports, sessions and resume, the server payloads, the stall bound, and the fake server and live probe for tests. |
 | [api_summary_agent_tools.md](api_summary_agent_tools.md) | `agent_tools.dart` | Tools an agent calls: their schemas, scopes and binding, invocation, preview-then-apply, the audit trail and the errors. |
@@ -50,7 +50,7 @@ This package summarises everything, so no count decides here.
 Summary: [api_summary_agent.md](api_summary_agent.md)
 
 | Type | Kind | Description |
-| ---- | ---- | ----------- |
+| --- | --- | --- |
 | `AgentProfile` | final class | A named persona that supplies the system prompt and per-send behaviour. |
 | `AgentProfileStore` | final class | Loads/saves the agent-profile set (`List<AgentProfile>`) as YAML. |
 | `AgentSdkClientFactory` | typedef | Builds (and connects) an [AgentSdkClient] over the VS Code bridge at [host]:[port] — the editor's transport seam. |
@@ -124,7 +124,7 @@ Summary: [api_summary_agent.md](api_summary_agent.md)
 Summary: [api_summary_agent_sdk.md](api_summary_agent_sdk.md)
 
 | Type | Kind | Description |
-| ---- | ---- | ----------- |
+| --- | --- | --- |
 | `AgentSdkSessionProvider` | final class | `final class`, extends `LlmProvider`. |
 | `AgentSdkWhenBusy` | enum | What a run does when its session already has one. |
 | `AgentSdkRunAttribution` | enum | Whom a run names as the provider that answered it, in its `LlmRunStarted` and its report. |
@@ -173,8 +173,8 @@ Summary: [api_summary_agent_sdk.md](api_summary_agent_sdk.md)
 | `agentSdkServerScriptName` | constant | The server script a packaged app ships and the standalone transport runs. |
 | `agentSdkServerPayloadDir` | constant | The name of the server's folder beside the app executable (its source) and in the app's data folder (the installed server). |
 | `requiredNodeMajorVersion` | constant | The lowest Node major version the server and the Agent SDK accept; `tom_llm`'s `llmRequiredNodeMajorVersion`. |
-| `agentSdkNodeProblemFor` | function | Why the resolved Node cannot run the server, as a sentence naming the remedy, or null when it can: `agentSdkNodeMissingReason` when the resolution named no executable, else `agentSdkNodeProblem`. |
-| `agentSdkNodeProblem` | function | Runs `<nodeExecutable> --version`: the not-runnable sentence when it cannot run or exits non-zero, the too-old sentence when it reports a major below `requiredNodeMajorVersion`, null otherwise (an unrecognisable version passes). |
+| `agentSdkNodeProblemFor` | function | Why the resolved Node cannot run the server, as a message, or null when it can: `agentSdkNodeMissing` when the resolution named no executable, else `agentSdkNodeProblem`. |
+| `agentSdkNodeProblem` | function | Runs `<nodeExecutable> --version`: `nodeNotRunnable` when it cannot run or exits non-zero, `nodeTooOld` when it reports a major below `requiredNodeMajorVersion`, null otherwise (an unrecognisable version passes). |
 | `agentSdkNodeMissingReason` | function | The sentence for a search that found no Node at or above the floor: its report of where it looked, then the remedy. |
 | `agentSdkNodeNotRunnableReason` | function | The sentence for a Node that cannot be run at all. |
 | `agentSdkNodeTooOldReason` | function | The sentence for a Node below `requiredNodeMajorVersion`. |
@@ -216,7 +216,7 @@ Summary: [api_summary_agent_sdk.md](api_summary_agent_sdk.md)
 Summary: [api_summary_agent_tools.md](api_summary_agent_tools.md)
 
 | Type | Kind | Description |
-| ---- | ---- | ----------- |
+| --- | --- | --- |
 | `AgentToolInvoke` | typedef | What a tool's body does once its arguments have been validated: it receives the context and the validated, narrowed argument map. |
 | `AgentTool` | final class | A named, declared operation on behalf of an agent. |
 | `AgentToolContext` | abstract class | What one invocation may reach and how its calls are recorded. |
@@ -265,7 +265,7 @@ Summary: [api_summary_agent_tools.md](api_summary_agent_tools.md)
 Summary: [api_summary_bearer_auth.md](api_summary_bearer_auth.md)
 
 | Type | Kind | Description |
-| ---- | ---- | ----------- |
+| --- | --- | --- |
 | `BearerAuthFailure` | final class | Raised when a bearer token cannot be accepted. |
 | `BearerAuthFailureReason` | enum | Categories of bearer-token authentication failure. |
 | `BearerTokenAuthenticator` | abstract interface class | Validates a bearer token and resolves it to a principal of type [P]. |
@@ -275,7 +275,7 @@ Summary: [api_summary_bearer_auth.md](api_summary_bearer_auth.md)
 Summary: [api_summary_isolate_streaming.md](api_summary_isolate_streaming.md)
 
 | Type | Kind | Description |
-| ---- | ---- | ----------- |
+| --- | --- | --- |
 | `BackpressureTracker` | final class | Per-stream credit ledger held by a stream producer. |
 | `IsolateCancellationException` | final class | Thrown by the executor when a cancellable request is cancelled at (or after) a checkpoint. |
 | `IsolateCancellationHandle` | final class | Per-request cancellation handle returned by [IsolateCancellationRegistry.register]. |
@@ -294,7 +294,7 @@ Summary: [api_summary_isolate_streaming.md](api_summary_isolate_streaming.md)
 Summary: [api_summary_mcp_auth.md](api_summary_mcp_auth.md)
 
 | Type | Kind | Description |
-| ---- | ---- | ----------- |
+| --- | --- | --- |
 | `bearerTokenMetaKey` | constant | The JSON-RPC `_meta` key a client places the bearer token under at `initialize`. |
 | `bearerAuthRpcErrorCode` | constant | The JSON-RPC error code an MCP server returns when a `BearerAuthFailure` is raised during `initialize`. |
 
@@ -303,7 +303,7 @@ Summary: [api_summary_mcp_auth.md](api_summary_mcp_auth.md)
 Summary: [api_summary_placeholders.md](api_summary_placeholders.md)
 
 | Type | Kind | Description |
-| ---- | ---- | ----------- |
+| --- | --- | --- |
 | `PlaceholderExpressionException` | final class | Raised when a `${{ … }}` expression throws or fails to parse during evaluation against the expression backing, or when a `${{ … }}` form is encountered by a resolver that has no expression backing (e.g. |
 | `PlaceholderExpressions` | abstract interface class | Evaluates the `${{ … }}` placeholder form against a binding scope. |
 | `PlaceholderResolver` | final class | Expands the four placeholder forms in a template, re-scanning after each pass until nothing resolvable remains. |
@@ -317,7 +317,7 @@ Summary: [api_summary_placeholders.md](api_summary_placeholders.md)
 Summary: [api_summary_utilities.md](api_summary_utilities.md)
 
 | Type | Kind | Description |
-| ---- | ---- | ----------- |
+| --- | --- | --- |
 | `ShutdownAction` | typedef | The async teardown an `AsyncShutdownCoordinator` runs on the first trigger. |
 | `ProcessTerminator` | typedef | Terminates the process with `code`. |
 | `AsyncShutdownCoordinator` | final class | Watches trigger streams of type `S` (OS signals, supervisor messages, test stimuli) and runs an async teardown to completion before terminating the process. |
