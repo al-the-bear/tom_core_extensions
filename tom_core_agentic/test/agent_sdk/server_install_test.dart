@@ -233,6 +233,9 @@ class _InstallableTransport implements AgentSdkInstallableTransport {
   String? get selectionNotice => null;
 
   @override
+  AgentSdkMessage? get selectionCause => null;
+
+  @override
   Future<bool> probe() async => installed;
 
   @override

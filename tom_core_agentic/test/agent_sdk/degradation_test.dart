@@ -327,8 +327,12 @@ void main() {
       await pumpEventQueue();
 
       expect(notices, hasLength(1));
-      expect(notices.single.message, contains('unavailable'));
-      expect(notices.single.message, contains('not reachable'));
+      // A transport that recorded nothing still names itself; the shell words
+      // the account ("not reachable").
+      expect(
+        notices.single.unavailability,
+        const LlmUnavailability([LlmUnavailableTransport(transportId: 'a')]),
+      );
     });
 
     test('a root with no transports is silent, not unreachable', () async {

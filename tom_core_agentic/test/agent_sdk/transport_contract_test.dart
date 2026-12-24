@@ -197,29 +197,24 @@ void main() {
         reason: 'an ambiguous pin is not a failure — both windows serve',
       );
 
-      final notice = transport.selectionNotice;
       expect(
-        notice,
+        transport.selectionNotice,
         isNotNull,
         reason:
             'THE POINT: resolving this quietly is what left a user '
             'unable to learn their pin had not disambiguated anything',
       );
-      expect(notice, contains('${first.port}'));
+      // The value the shell words (tom_tool_installer_ui names the cause: a
+      // pin names a workspace, not a window): both candidates, or the user
+      // cannot tell which windows collided, and the one taken.
       expect(
-        notice,
-        contains('${second.port}'),
-        reason:
-            'both candidates, or the user cannot tell which windows '
-            'collided',
-      );
-      expect(notice, contains('alpha'));
-      expect(
-        notice,
-        contains('workspace, not a window'),
-        reason:
-            'the cause, which is the part a user cannot deduce from '
-            'the symptom',
+        transport.selectionCause,
+        AgentSdkMessage(AgentSdkMessageCode.vsCodeWorkspaceAmbiguous, {
+          'count': 2,
+          'workspace': 'alpha',
+          'ports': [first.port, second.port],
+          'port': first.port,
+        }),
       );
 
       await transport.connect();
@@ -307,12 +302,16 @@ void main() {
           transport.connect(),
           throwsA(
             isA<LlmTransportException>().having(
-              (e) => e.message,
-              'message',
-              // The message must name the remedy, not just the symptom: the server
-              // is a separate thing from the editor, so "VS Code is running" is
-              // exactly the wrong conclusion for a user to draw here.
-              contains('Start CLI Server'),
+              (e) => e.cause,
+              'cause',
+              // A value whose wording names the remedy, not just the symptom
+              // (the server is a separate thing from the editor, so "VS Code
+              // is running" is exactly the wrong conclusion to draw here).
+              AgentSdkMessage(AgentSdkMessageCode.vsCodeNotServing, {
+                'host': '127.0.0.1',
+                'minPort': reserved.port,
+                'maxPort': reserved.port,
+              }),
             ),
           ),
         );

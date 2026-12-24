@@ -34,7 +34,7 @@ Sources:
 | `lib/src/agent_sdk/session_provider.dart` | `AgentSdkWhenBusy`, `AgentSdkRunAttribution`, `AgentSdkSessionProvider` |
 | `lib/src/agent_sdk/sessions/session_manager.dart` | `AgentSdkSessionHosting`, `AgentSdkSessionManager` |
 | `lib/src/agent_sdk/stall_bound.dart` | `defaultAiStallTimeout`, `boundedAiRun` |
-| `lib/src/agent_sdk/transport/transport.dart` | `AgentSdkCompletionRequest`, `AgentSdkAgentLoop`, `AgentSdkToolDeclaration`, `AgentSdkToolSet`, `AgentSdkCompletionEvent`, `AgentSdkTrailed`, `AgentSdkConversation`, `AgentSdkLiveness`, `AgentSdkServerTransport`, `AgentSdkUnavailableKind`, `AgentSdkInstallOutcome`, `AgentSdkInstallableTransport` |
+| `lib/src/agent_sdk/transport/transport.dart` | `AgentSdkCompletionRequest`, `AgentSdkAgentLoop`, `AgentSdkToolDeclaration`, `AgentSdkToolSet`, `AgentSdkCompletionEvent`, `AgentSdkTrailed`, `AgentSdkConversation`, `AgentSdkLiveness`, `AgentSdkServerTransport`, `AgentSdkUnavailableKind`, `AgentSdkInstallOutcome`, `AgentSdkTransportCauses`, `AgentSdkInstallableTransport` |
 | `lib/src/agent_sdk/transport/cli_server_channel.dart` | `agentRunMaxTurns`, `agentSdkMcpToolName`, `CliServerAiChannel` |
 | `lib/src/agent_sdk/transport/hosted_transport.dart` | `AgentSdkWorkspaceCandidate`, `discoverHostedAiWorkspaces`, `HostedServerResolution`, `HostedCliServerAiTransport` |
 | `lib/src/agent_sdk/transport/standalone_transport.dart` | `standaloneReadyPrefix`, `standaloneScriptEnvVar`, `StandaloneNodeAiTransport`, `agentSdkNodeProblemFor`, `agentSdkNodeProblem`, `resolveDefaultServerScript`, `resolveServerScriptFor`, `agentSdkServerScriptCandidates`, `agentSdkServerSourceCandidates`, `resolveAgentSdkServerSourceFor`, `agentSdkChildEnvironment` |
@@ -255,9 +255,18 @@ but silent must report `AgentSdkLiveness`.
 | `complete` | `Stream<AgentSdkCompletionEvent> complete(AgentSdkCompletionRequest request)` | Streams a completion: an `AgentSdkTrailed` per trail event in order, `AgentSdkLiveness` whenever the far end is alive and silent. Closes on completion; a failure is an `LlmTransportException` error. |
 | `close` | `Future<void> close()` | Releases the connection and everything the transport owns (for the standalone path, the child process). |
 
+### AgentSdkTransportCauses
+
+`abstract interface class`. A transport whose reasons are values the shell
+words: `unavailableCause` (`AgentSdkMessage?`, why the last false probe was
+false) and `selectionCause` (`AgentSdkMessage?`, what a working transport has
+to say once). A separate interface, so a stand-in transport needs no body for
+them; the selector checks for it with `is`.
+
 ### AgentSdkInstallableTransport
 
-`abstract interface class`, implements `AgentSdkServerTransport`. A transport
+`abstract interface class`, implements `AgentSdkServerTransport` and
+`AgentSdkTransportCauses`. A transport
 that can say which kind of unavailable it is and install what it is missing
 when the user asks. The selector checks for it with `is`.
 
@@ -517,8 +526,8 @@ Group: **The hosted transport**
 
 ### HostedCliServerAiTransport
 
-`final class`, implements `AgentSdkServerTransport`. Reaches Anthropic through
-the CLI server of a running VS Code. Discovery scans the loopback ports
+`final class`, implements `AgentSdkServerTransport` and
+`AgentSdkTransportCauses`. Reaches Anthropic through the CLI server of a running VS Code. Discovery scans the loopback ports
 `minPort`–`maxPort` with `tom_vscode_scripting_api`'s scan; with a
 `workspaceName` pin it takes the lowest port whose window reports that
 workspace, without one the lowest responding server. It never starts anything:
@@ -542,8 +551,10 @@ Its id is `vscode-cli-server`.
 | `id` | `String get id` | `vscode-cli-server`. |
 | `capabilities` | `LlmCapabilities get capabilities` | Completes and uses tools, does not embed, 180000 context tokens. |
 | `isConnected` | `bool get isConnected` | Whether the channel is connected. |
-| `unavailableReason` | `String? get unavailableReason` | Why the last `probe` answered false — the same remedy text `connect` raises. |
-| `selectionNotice` | `String? get selectionNotice` | When a pin matched more than one window: which port was taken, and why windows on one workspace cannot be told apart. Recomputed on every resolution. |
+| `unavailableReason` | `String? get unavailableReason` | The developer form of `unavailableCause`, for logs. |
+| `unavailableCause` | `AgentSdkMessage? get unavailableCause` | Why the last `probe` answered false: `vsCodeNotServing`, or `vsCodeWorkspaceNotFound` with a pin — the same value `connect` raises as its exception's `cause`. |
+| `selectionNotice` | `String? get selectionNotice` | The developer form of `selectionCause`, for logs. |
+| `selectionCause` | `AgentSdkMessage? get selectionCause` | When a pin matched more than one window: `vsCodeWorkspaceAmbiguous` (the windows' ports and the one taken). Recomputed on every resolution. |
 | `sessionCopy` | `AgentSdkServerTransport Function()? get sessionCopy` | A transport pinned to the port the last `connect` reached; null before any connect. |
 
 #### Methods
@@ -635,10 +646,11 @@ child's environment is built by `agentSdkChildEnvironment`. With an
 | `id` | `String get id` | `standalone-node`. |
 | `capabilities` | `LlmCapabilities get capabilities` | The same as the hosted transport's. |
 | `isConnected` | `bool get isConnected` | Whether the channel is connected. |
-| `unavailableReason` | `String? get unavailableReason` | Why the last probe answered false: its own sentence (a missing script), or the developer form of `unavailableCause`. |
+| `unavailableReason` | `String? get unavailableReason` | The developer form of `unavailableCause`, for logs. |
 | `unavailableKind` | `AgentSdkUnavailableKind? get unavailableKind` | `noRuntime`, `notInstalled` or `unreachable` after a false probe; null otherwise. |
-| `unavailableCause` | `AgentSdkMessage? get unavailableCause` | The Node problem (`nodeMissing`, `nodeNotRunnable`, `nodeTooOld`) or the install's state (`serverNotInstalled`, `serverOutdated`) behind a false probe; null otherwise. `connect` raises the same value as its exception's `cause`. |
+| `unavailableCause` | `AgentSdkMessage? get unavailableCause` | The missing script (`serverScriptNotFound`), the Node problem (`nodeMissing`, `nodeNotRunnable`, `nodeTooOld`) or the install's state (`serverNotInstalled`, `serverOutdated`) behind a false probe; null otherwise. `connect` raises the same value as its exception's `cause`. |
 | `selectionNotice` | `String? get selectionNotice` | Always null. |
+| `selectionCause` | `AgentSdkMessage? get selectionCause` | Always null. |
 | `sessionCopy` | `AgentSdkServerTransport Function()? get sessionCopy` | A transport that starts its own server on the resolved Node and script (without installer or stderr listener); null before a Node was resolved. |
 
 #### Methods
@@ -681,7 +693,7 @@ never on a read of the gate.
 | `candidates` | `List<AgentSdkServerTransport> get candidates` | The candidates, in preference order. |
 | `active` | `AgentSdkServerTransport? get active` | The selected transport, or null. |
 | `isAvailable` | `bool get isAvailable` | The availability gate: whether a transport is selected. |
-| `unavailableReason` | `String? get unavailableReason` | Why the gate is shut, in English for logs, notices and tools (a value's reason in its developer form), retained for as long as it is, or null (also with no candidates: then only the kind says it). |
+| `unavailableReason` | `String? get unavailableReason` | `unavailability` in its developer form, for logs and tools, retained for as long as the gate is shut, or null (also with no candidates: then only the kind says it). |
 | `unavailability` | `LlmUnavailability? get unavailability` | Why the gate is shut, as values the shell words: one `LlmUnavailableTransport` per failed candidate, its `AgentSdkMessage` as `cause` where it has one, else its sentence as `reason`; null when open or with no candidates. |
 | `unavailableKind` | `AgentSdkUnavailableKind? get unavailableKind` | The kind of unavailable: `notInstalled` when any candidate is missing only its install, else `noRuntime`, else `unreachable`; `notConfigured` with no candidates. |
 | `needsInstall` | `bool get needsInstall` | Whether a candidate is waiting for the user to install its server. |
@@ -701,21 +713,24 @@ never on a read of the gate.
 
 ### AgentSdkNotice
 
-`final class`. One sentence about AI the shell shows once: an unavailability
-explanation or a working transport's selection notice. Credential-free and
-content-free.
+`final class`. Something about AI the shell shows once, as a value it words:
+an unavailability episode's account or a working transport's selection
+notice. Credential-free and content-free.
 
 #### Constructors
 
 | Member | Declaration | Description |
 | --- | --- | --- |
-| `AgentSdkNotice` | `const AgentSdkNotice(String message)` | Wraps a message. |
+| `AgentSdkNotice` | `const AgentSdkNotice(String message, {LlmUnavailability? unavailability, AgentSdkMessage? selection})` | A notice with its values. |
+| `AgentSdkNotice.unavailable` | `AgentSdkNotice.unavailable(LlmUnavailability unavailability)` | An unavailability episode's notice; its developer form is the message. |
 
 #### Properties
 
 | Member | Declaration | Description |
 | --- | --- | --- |
-| `message` | `final String message` | The user-facing sentence. |
+| `message` | `final String message` | The notice for logs: English, a value in its developer form. |
+| `unavailability` | `final LlmUnavailability? unavailability` | Why the gate shut, for an unavailability notice. |
+| `selection` | `final AgentSdkMessage? selection` | What a working transport has to say, as a value; null for a transport whose notice is only its own sentence. |
 
 #### Methods
 

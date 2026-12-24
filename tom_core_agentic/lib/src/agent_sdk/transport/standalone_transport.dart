@@ -298,17 +298,19 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
   @override
   AgentSdkMessage? get unavailableCause => _unavailableCause;
 
-  /// Records a false probe: [cause] (its developer form is the reason) or the
-  /// transport's own [reason].
-  void _unavailable(
-    AgentSdkUnavailableKind kind, {
-    AgentSdkMessage? cause,
-    String? reason,
-  }) {
+  /// Records a false probe: its [cause], whose developer form is the reason.
+  void _unavailable(AgentSdkUnavailableKind kind, AgentSdkMessage cause) {
     _unavailableKind = kind;
     _unavailableCause = cause;
-    _unavailableReason = reason ?? cause?.toString();
+    _unavailableReason = cause.toString();
   }
+
+  /// The exception [connect] raises for [cause]: its developer form as the
+  /// message, the value as the cause the shell words.
+  LlmTransportException _failure(
+    AgentSdkMessage cause, {
+    LlmErrorKind kind = LlmErrorKind.unreachable,
+  }) => LlmTransportException(kind, '$cause', transportId: id, cause: cause);
 
   void _available() {
     _unavailableKind = null;
@@ -337,6 +339,15 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
     );
   }
 
+  /// The script [serverScript] names is not there: in a shipped app a build
+  /// defect (the packaging step never ran), in a source checkout the
+  /// developer's remedies (the variable, the setting, `npm ci`); the wording
+  /// names both.
+  AgentSdkMessage get _scriptNotFound => AgentSdkMessage(
+    AgentSdkMessageCode.serverScriptNotFound,
+    {'path': serverScript, 'envVar': standaloneScriptEnvVar},
+  );
+
   /// Why the [installer]'s server cannot run yet, or null when it can (or
   /// there is no installer).
   AgentSdkMessage? _installProblem() {
@@ -359,6 +370,9 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
   /// never a choice between candidates for it to have resolved quietly.
   @override
   String? get selectionNotice => null;
+
+  @override
+  AgentSdkMessage? get selectionCause => null;
 
   /// Checks the preconditions for starting, **without starting**.
   ///
@@ -384,10 +398,10 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
       // without one offers a button that can only fail.
       final nodeProblem = await agentSdkNodeProblemFor(await _resolved());
       if (nodeProblem != null) {
-        _unavailable(AgentSdkUnavailableKind.noRuntime, cause: nodeProblem);
+        _unavailable(AgentSdkUnavailableKind.noRuntime, nodeProblem);
         return false;
       }
-      _unavailable(AgentSdkUnavailableKind.notInstalled, cause: installProblem);
+      _unavailable(AgentSdkUnavailableKind.notInstalled, installProblem);
       return false;
     }
     if (!File(serverScript).existsSync()) {
@@ -396,18 +410,12 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
       // set an environment variable points them at a script that was never
       // produced. The developer's remedy still follows, because the same
       // sentence is what a source checkout shows.
-      _unavailable(
-        AgentSdkUnavailableKind.unreachable,
-        reason:
-            'the AI server script was not found at "$serverScript" — set '
-            '$standaloneScriptEnvVar to an installed server\'s script, or run '
-            '`npm ci --omit=dev` in tom_core_agentic/node',
-      );
+      _unavailable(AgentSdkUnavailableKind.unreachable, _scriptNotFound);
       return false;
     }
     final problem = await agentSdkNodeProblemFor(await _resolved());
     if (problem != null) {
-      _unavailable(AgentSdkUnavailableKind.noRuntime, cause: problem);
+      _unavailable(AgentSdkUnavailableKind.noRuntime, problem);
       return false;
     }
     _available();
@@ -463,20 +471,10 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
 
     final installProblem = _installProblem();
     if (installProblem != null) {
-      throw LlmTransportException(
-        LlmErrorKind.unreachable,
-        'Could not start the standalone AI server: $installProblem.',
-        transportId: id,
-        cause: installProblem,
-      );
+      throw _failure(installProblem);
     }
     if (!File(serverScript).existsSync()) {
-      throw LlmTransportException(
-        LlmErrorKind.unreachable,
-        'The standalone AI server script was not found at "$serverScript". '
-        'Set $standaloneScriptEnvVar or configure the path in settings.',
-        transportId: id,
-      );
+      throw _failure(_scriptNotFound);
     }
 
     // Before spawning, not after: an under-floor Node starts the server fine
@@ -485,15 +483,11 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
     final resolution = await _resolved();
     final nodeProblem = await agentSdkNodeProblemFor(resolution);
     if (nodeProblem != null) {
-      throw LlmTransportException(
-        // Permanent until the machine changes, so closing the availability gate is the
-        // right consequence — unlike a stalled completion, which says nothing
-        // about whether the backend can be reached.
-        LlmErrorKind.unreachable,
-        'Could not start the standalone AI server: $nodeProblem.',
-        transportId: id,
-        cause: nodeProblem,
-      );
+      // Permanent until the machine changes, so closing the availability
+      // gate (unreachable) is the right consequence — unlike a stalled
+      // completion, which says nothing about whether the backend can be
+      // reached.
+      throw _failure(nodeProblem);
     }
 
     final nodeExecutable = resolution.executable!;
@@ -502,14 +496,10 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
     try {
       isolatedConfigDir = key == null ? null : _createIsolatedConfigDir();
     } on FileSystemException catch (e) {
-      throw LlmTransportException(
-        LlmErrorKind.unreachable,
-        'Could not start the standalone AI server: no private configuration '
-        'directory could be made for the AI key '
-        '(${e.osError?.message ?? e.message}). Check that the app\'s data '
-        'directory can be written to.',
-        transportId: id,
-        cause: e,
+      throw _failure(
+        AgentSdkMessage(AgentSdkMessageCode.configDirFailed, {
+          'error': e.osError?.message ?? e.message,
+        }),
       );
     }
     _isolatedConfigDir = isolatedConfigDir;
@@ -535,15 +525,9 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
         includeParentEnvironment: false,
         runInShell: false,
       );
-    } on ProcessException catch (e) {
+    } on ProcessException {
       _removeIsolatedConfigDir();
-      throw LlmTransportException(
-        LlmErrorKind.unreachable,
-        'Could not start the standalone AI server: "$nodeExecutable" is not '
-        'runnable. Install Node.js or point the setting at it.',
-        transportId: id,
-        cause: e,
-      );
+      throw _failure(agentSdkNodeNotRunnable(nodeExecutable));
     }
     _process = process;
 
@@ -591,10 +575,8 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
     final channel = _channel;
     if (channel == null) {
       return Stream.error(
-        LlmTransportException(
-          LlmErrorKind.unreachable,
-          'The standalone AI transport is not connected.',
-          transportId: id,
+        _failure(
+          AgentSdkMessage(AgentSdkMessageCode.notConnected, {'transport': id}),
         ),
       );
     }
@@ -684,20 +666,19 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
               ready.complete(port);
             } else {
               ready.completeError(
-                LlmTransportException(
-                  LlmErrorKind.protocol,
-                  'The standalone AI server announced no port.',
-                  transportId: id,
+                _failure(
+                  const AgentSdkMessage(AgentSdkMessageCode.serverNoPort),
+                  kind: LlmErrorKind.protocol,
                 ),
               );
             }
           } on Object catch (e) {
             ready.completeError(
-              LlmTransportException(
-                LlmErrorKind.protocol,
-                'The standalone AI server sent an unreadable ready line.',
-                transportId: id,
-                cause: e,
+              _failure(
+                AgentSdkMessage(AgentSdkMessageCode.serverUnreadableReadyLine, {
+                  'error': '$e',
+                }),
+                kind: LlmErrorKind.protocol,
               ),
             );
           }
@@ -718,19 +699,20 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
         );
         if (ready.isCompleted) return;
         ready.completeError(
-          LlmTransportException(
-            LlmErrorKind.unreachable,
-            // Two exits, two different facts. A child that died on its own is a
-            // failure to start; a child we killed because someone closed the
-            // transport mid-start is not the child's doing at all, and saying so
-            // is the difference between a report that points at the cause and one
-            // that points at the corpse.
+          // Two exits, two different facts. A child that died on its own is a
+          // failure to start; a child we killed because someone closed the
+          // transport mid-start is not the child's doing at all, and saying so
+          // is the difference between a report that points at the cause and
+          // one that points at the corpse.
+          _failure(
             _closing
-                ? 'The standalone AI transport was closed while its server was '
-                      'starting.'
-                : 'The standalone AI server exited with code $code before it was '
-                      'ready.${_stderrTail.isEmpty ? ' It wrote nothing to stderr.' : ' Its last output: ${_stderrTail.join(' | ')}'}',
-            transportId: id,
+                ? const AgentSdkMessage(
+                    AgentSdkMessageCode.serverClosedWhileStarting,
+                  )
+                : AgentSdkMessage(AgentSdkMessageCode.serverExited, {
+                    'exitCode': code,
+                    'output': List<String>.unmodifiable(_stderrTail),
+                  }),
           ),
         );
       }),
@@ -739,11 +721,11 @@ final class StandaloneNodeAiTransport implements AgentSdkInstallableTransport {
     try {
       return await ready.future.timeout(
         startupTimeout,
-        onTimeout: () => throw LlmTransportException(
-          LlmErrorKind.timeout,
-          'The standalone AI server did not become ready within '
-          '${startupTimeout.inSeconds}s.',
-          transportId: id,
+        onTimeout: () => throw _failure(
+          AgentSdkMessage(AgentSdkMessageCode.serverStartTimeout, {
+            'seconds': startupTimeout.inSeconds,
+          }),
+          kind: LlmErrorKind.timeout,
         ),
       );
     } finally {

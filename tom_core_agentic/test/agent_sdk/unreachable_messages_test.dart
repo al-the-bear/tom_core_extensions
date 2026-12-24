@@ -1,114 +1,48 @@
 /// The gate's rule, enforced as a rule: when the availability gate
-/// shuts, the message says what to fix.
+/// shuts, the shell is given a value that says what to fix.
 ///
-/// `unreachable` is the one error kind that closes the gate, and its
-/// MESSAGE, not its kind, is what reaches the user. Three conditions had a test
-/// of their own sentence; nothing held the rule, so a fourth site could raise
-/// `unreachable` with a bare message and nothing would notice.
+/// `unreachable` is the one error kind that closes the gate, and what reaches
+/// the user is its reason. The transports give it as a value — an
+/// `AgentSdkMessage`, the exception's `cause` — which tom_tool_installer_ui
+/// words with the remedy (its tests hold the words); the message is that
+/// value's developer form, for logs.
 ///
 /// So the construction sites are FOUND, not listed: every
-/// `LlmTransportException(LlmErrorKind.unreachable, …)` in
-/// `lib/` is discovered by a source walk and must appear in [_sites], either as
-/// a remedy site — whose message, read out of the source, must contain the
-/// phrases that name the remedy — or as an exemption carrying its reason. A new
-/// site is unclassified, so it fails; the count is asserted as well, so a site
-/// the walk cannot see does not pass by being invisible.
+/// `LlmTransportException(LlmErrorKind.unreachable, …)` in `lib/` is
+/// discovered by a source walk and must either pass a `cause:` or appear in
+/// [_exempt] with its reason. The standalone transport raises through one
+/// helper (`_failure`), which is held to the same rule; the count is asserted
+/// as well, so a site the walk cannot see does not pass by being invisible.
 ///
 ///  spawns a stand-in server whose startup bound is 10 s.
 @Timeout(Duration(seconds: 30))
 library;
 
 import 'dart:io';
-import 'dart:isolate';
 
 import 'package:test/test.dart';
 import 'package:tom_core_agentic/agent_sdk.dart';
 import 'package:tom_llm/tom_llm.dart';
 
-/// How each discovered site is judged. Keyed by file and by the start of the
-/// message expression as it appears in source (whitespace collapsed).
-final _sites = <String, _Site>{
-  // ── remedy sites: the message names what to do ──────────────────────────
-  'standalone_transport.dart|\'The standalone AI server script was not found':
-      const _Site.remedy(['was not found at', 'Set ', 'configure the path']),
-  'standalone_transport.dart|\'Could not start the standalone AI server: \$nodeProblem':
-      // The reason is a value (the exception's cause), worded with its
-      // remedy by tom_tool_installer_ui (its tests hold the words): the
-      // members answer the three Node codes.
-      const _Site.remedy(
-        [
-          'AgentSdkMessageCode.nodeMissing',
-          'AgentSdkMessageCode.nodeNotRunnable',
-          'AgentSdkMessageCode.nodeTooOld',
-        ],
-        via: [
-          'Future<AgentSdkMessage?> agentSdkNodeProblemFor(',
-          'Future<AgentSdkMessage?> agentSdkNodeProblem(',
-          'AgentSdkMessage agentSdkNodeMissing(',
-          'AgentSdkMessage agentSdkNodeNotRunnable(',
-          'AgentSdkMessage agentSdkNodeTooOld(',
-        ],
-      ),
-  'standalone_transport.dart|\'Could not start the standalone AI server: \$installProblem':
-      // The server is not installed (or is outdated); the remedy is
-      // the Install action, worded by tom_tool_installer_ui from the value
-      // (the exception's cause), which links the explanation.
-      const _Site.remedy(
-        [
-          'AgentSdkMessageCode.serverNotInstalled',
-          'AgentSdkMessageCode.serverOutdated',
-          'agentSdkInstallExplanationUrl',
-        ],
-        via: ['AgentSdkMessage? _installProblem('],
-      ),
-  'standalone_transport.dart|\'Could not start the standalone AI server: "\$nodeExecutable" is not':
-      const _Site.remedy(['is not ', 'Install Node.js', 'point the setting']),
-  'standalone_transport.dart|\'Could not start the standalone AI server: no private configuration \'':
-      // The per-child configuration directory an explicit key
-      // needs could not be made; the remedy is a writable data directory.
-      const _Site.remedy(['directory can be written']),
-  'hosted_transport.dart|_noServerMessage': const _Site.remedy(
-    ['No VS Code CLI server', 'reports the', 'workspace'],
-    via: ['String get _noServerMessage'],
-  ),
-  'cli_server_channel.dart|\'Could not connect to the AI server on':
-      const _Site.remedy(['answered moments ago', 'Try again', 'restart']),
-
-  // ── exemptions: named, with the reason there is no remedy to state ──────
-  'hosted_transport.dart|\'The hosted AI transport is not connected.':
-      const _Site.exempt(
-        'an ordering error inside the provider — it always '
-        'connects before completing — so no user state reaches it',
-      ),
-  'standalone_transport.dart|\'The standalone AI transport is not connected.':
-      const _Site.exempt('the same ordering error, on the standalone side'),
-  'session_manager.dart|message,': const _Site.exempt(
-    're-raises, for the availability gate in the main isolate, the failure a session '
-    'isolate\'s transport already reported — its message is that '
-    'transport\'s own, classified at the transport\'s site',
-  ),
-  'standalone_transport.dart|_closing ?': const _Site.exempt(
-    'two exits: a close the user asked for mid-start (no '
-    'fault to fix), and the child crashing before it was ready — whose '
-    'cause only the child knows, so the message carries its last stderr '
-    'lines instead of a remedy',
-  ),
+/// The sites that raise `unreachable` with no value, keyed by file and the
+/// start of the message expression (whitespace collapsed), with the reason.
+const _exempt = <String, String>{
+  'session_manager.dart|message,':
+      're-raises, for the availability gate in the main isolate, the failure '
+      'a session isolate\'s transport already reported — the value did not '
+      'cross the isolate boundary, only its developer form; the selector '
+      'words such a loss as "not reachable"',
 };
 
-class _Site {
-  final List<String> phrases;
-  final List<String>? via;
-  final String? reason;
-  const _Site.remedy(this.phrases, {this.via}) : reason = null;
-  const _Site.exempt(this.reason) : phrases = const [], via = null;
-}
+/// How many sites pass a value: the hosted transport's two (no server, not
+/// connected), the channel's connect, the standalone transport's helper.
+const _valueSites = 4;
 
 class _Found {
   final String file;
-  final String source;
   final String key;
-  final String message;
-  _Found(this.file, this.source, this.key, this.message);
+  final String call;
+  _Found(this.file, this.key, this.call);
 }
 
 String _flat(String s) => s
@@ -128,19 +62,24 @@ List<_Found> _discover() {
     const marker = 'LlmErrorKind.unreachable,';
     var at = src.indexOf(marker);
     while (at >= 0) {
-      // The kind is the constructor's first argument, but comments may sit
-      // between them — so: the nearest constructor before it, with no
-      // statement ending in between (comments stripped before looking).
-      final ctor = src.lastIndexOf('LlmTransportException(', at);
+      // The kind is the constructor's first argument (or the helper's
+      // default), but comments may sit between them — so: the nearest
+      // constructor or helper before it, with no statement ending in between
+      // (comments stripped before looking).
+      final ctor = [
+        src.lastIndexOf('LlmTransportException(', at),
+        src.lastIndexOf('LlmTransportException _failure(', at),
+      ].reduce((a, b) => a > b ? a : b);
       final between = ctor < 0
           ? ';'
           : src.substring(ctor, at).replaceAll(RegExp(r'//[^\n]*'), '');
       if (!between.contains(';')) {
-        final end = src.indexOf('transportId:', at);
-        final message = _flat(src.substring(at + marker.length, end));
+        // The call, to the end of its statement.
+        final end = src.indexOf(';', at);
+        final call = _flat(src.substring(at + marker.length, end));
         final name = f.uri.pathSegments.last;
-        final head = message.length > 70 ? message.substring(0, 70) : message;
-        found.add(_Found(name, src, '$name|$head', message));
+        final head = call.length > 40 ? call.substring(0, 40) : call;
+        found.add(_Found(name, '$name|$head', call));
       }
       at = src.indexOf(marker, at + marker.length);
     }
@@ -148,102 +87,78 @@ List<_Found> _discover() {
   return found;
 }
 
-/// The member [signature] opens: a `=>` body to its `;`, a block body to its
-/// matching brace.
-String _member(String src, String signature) {
-  final start = src.indexOf(signature);
-  expect(start, isNot(-1), reason: '"$signature" not found');
-  final arrow = src.indexOf('=>', start);
-  final block = src.indexOf('{', start);
-  if (arrow >= 0 && (block < 0 || arrow < block)) {
-    return _flat(src.substring(start, src.indexOf(';\n', arrow)));
-  }
-  var depth = 0;
-  for (var i = block; i < src.length; i++) {
-    if (src[i] == '{') depth++;
-    if (src[i] == '}' && --depth == 0) {
-      return _flat(src.substring(start, i + 1));
-    }
-  }
-  fail('unbalanced braces after "$signature"');
-}
-
-/// The Node messages the standalone transport raises live with the
-/// server's installer in tom_tool_installer; a `via` member is looked up
-/// there too.
-final String _installerSource = File.fromUri(
-  Isolate.resolvePackageUriSync(
-    Uri.parse('package:tom_tool_installer/src/io/agent_sdk_server.dart'),
-  )!,
-).readAsStringSync();
-
-_Site? _classify(String key) {
-  for (final entry in _sites.entries) {
-    if (key.startsWith(entry.key)) return entry.value;
-  }
-  return null;
-}
-
 void main() {
-  group('every shut gate says what to fix', () {
+  group('every shut gate gives the shell a value', () {
     late final List<_Found> found = _discover();
 
-    test('every unreachable construction site is classified', () {
-      final unclassified = [
+    test('every unreachable construction site passes a cause, or is exempt '
+        'with its reason', () {
+      final bare = [
         for (final f in found)
-          if (_classify(f.key) == null) '${f.key}…',
+          if (!f.call.contains('cause:') &&
+              !_exempt.keys.any((k) => f.key.startsWith(k)))
+            '${f.key}…',
       ];
       expect(
-        unclassified,
+        bare,
         isEmpty,
         reason:
-            'these raise `unreachable` — which closes the AI gate — and '
-            'nobody decided whether their message tells the user what to '
-            'fix. Add each to _sites: a remedy site with the phrases that '
-            'name the fix, or an exemption with its reason:\n'
-            '${unclassified.join('\n')}',
+            'these raise `unreachable` — which closes the AI gate — with no '
+            'value the shell can word. Pass an AgentSdkMessage as the cause, '
+            'or exempt the site with its reason:\n${bare.join('\n')}',
       );
     });
 
     test('the count of sites is the count of classifications', () {
-      // Both directions: a site the walk cannot see would leave a
-      // classification with nothing behind it.
       expect(
         found,
-        hasLength(_sites.length),
+        hasLength(_valueSites + _exempt.length),
         reason: 'found: ${found.map((f) => f.key).join('\n')}',
       );
-      for (final key in _sites.keys) {
+      for (final key in _exempt.keys) {
         expect(
           found.where((f) => f.key.startsWith(key)),
           hasLength(1),
-          reason: 'classification "$key" matches no single site',
+          reason: 'exemption "$key" matches no single site',
         );
       }
     });
 
-    test('every remedy site\'s message names the remedy', () {
-      for (final f in found) {
-        final site = _classify(f.key);
-        if (site == null || site.reason != null) continue;
-        final text = site.via == null
-            ? f.message
-            : site.via!
-                  .map((v) => _member('${f.source}\n$_installerSource', v))
-                  .join(' ');
-        for (final phrase in site.phrases) {
-          expect(
-            text,
-            contains(phrase),
-            reason: '${f.key}…: the message no longer says "$phrase"',
-          );
-        }
+    test('the standalone transport raises only through its helper, and every '
+        'raise names a value', () {
+      final src = File(
+        'lib/src/agent_sdk/transport/standalone_transport.dart',
+      ).readAsStringSync();
+      expect(
+        'LlmTransportException('.allMatches(src),
+        hasLength(1),
+        reason: 'one construction: the helper',
+      );
+      final calls = RegExp(r'_failure\(\s*([^\s,)]+)').allMatches(src);
+      expect(calls, isNotEmpty);
+      for (final call in calls) {
+        expect(
+          call.group(1),
+          anyOf(
+            startsWith('AgentSdkMessage('),
+            startsWith('const'),
+            startsWith('agentSdkNode'),
+            isIn([
+              'AgentSdkMessage',
+              'installProblem',
+              'nodeProblem',
+              '_scriptNotFound',
+            ]),
+            startsWith('_closing'),
+          ),
+          reason: 'a raise whose cause is not a message: ${call.group(0)}',
+        );
       }
     });
 
     test('every exemption says why', () {
-      for (final site in _sites.values.where((s) => s.reason != null)) {
-        expect(site.reason!.length, greaterThan(30));
+      for (final reason in _exempt.values) {
+        expect(reason.length, greaterThan(30));
       }
     });
   });
@@ -285,7 +200,7 @@ void main() {
         expect(error, isA<LlmTransportException>());
         final e = error! as LlmTransportException;
         expect(e.kind, LlmErrorKind.unreachable);
-        expect(e.message, contains('exited with code 7'));
+        expect((e.cause! as AgentSdkMessage).params['exitCode'], 7);
         expect(
           e.message,
           contains('Cannot find module'),
@@ -337,7 +252,7 @@ void main() {
         final e = await earlyExit(
           '(sleep 0.3; echo "Error: late cause" >&2) &\n',
         );
-        expect(e.message, contains('exited with code 7'));
+        expect((e.cause! as AgentSdkMessage).params['exitCode'], 7);
         expect(
           e.message,
           contains('late cause'),

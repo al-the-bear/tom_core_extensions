@@ -38,6 +38,8 @@ import 'dart:async';
 import 'package:meta/meta.dart';
 import 'package:tom_vscode_scripting_api/tom_vscode_scripting_api.dart';
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_tool_installer/tom_tool_installer.dart'
+    show AgentSdkMessage, AgentSdkMessageCode;
 
 import 'transport.dart';
 import 'sdk_trail_translator.dart';
@@ -91,17 +93,19 @@ final class CliServerAiChannel {
   /// the falsehood is what gets translated here.
   Future<void> connect() async {
     if (!await client.connect()) {
+      // Reached only after the server was found — the hosted scan saw it, or
+      // the standalone child printed its ready line — so the likeliest cause
+      // is that it went away in between. That is what the wording says to do
+      // something about.
+      final cause = AgentSdkMessage(AgentSdkMessageCode.serverConnectFailed, {
+        'host': client.host,
+        'port': client.port,
+      });
       throw LlmTransportException(
         LlmErrorKind.unreachable,
-        // Reached only after the server was found — the hosted scan saw it, or
-        // the standalone child printed its ready line — so the likeliest cause
-        // is that it went away in between. That is what the sentence says to
-        // do something about.
-        'Could not connect to the AI server on ${client.host}:${client.port}, '
-        'which answered moments ago. Try again; if it keeps failing, restart '
-        'what runs it — the VS Code window for the hosted server, this app '
-        'for the standalone one.',
+        '$cause',
         transportId: transportId,
+        cause: cause,
       );
     }
   }

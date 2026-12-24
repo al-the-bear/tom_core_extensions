@@ -32,14 +32,31 @@ import 'transport/transport.dart';
 /// and nothing is degraded by it.
 ///
 /// They share this type because they share the only thing the shell does with
-/// them: show one sentence, once, and forget it. The shell already flattens
-/// both to strings at its boundary, so a reader downstream could not act on the
-/// distinction even if it were encoded here.
+/// them: show it once, and forget it. What is shown is a value the shell words
+/// in its reader's language: the [unavailability] an unavailability episode
+/// reports, or the [selection] a working transport has to say. [message] is
+/// the same in English (a value in its developer form), for logs.
 final class AgentSdkNotice {
-  /// A user-facing explanation. Credential-free and content-free.
+  /// The notice for logs: English, credential-free and content-free; a value
+  /// in its developer form.
   final String message;
 
-  const AgentSdkNotice(this.message);
+  /// Why the gate shut, for an unavailability notice; null for a selection
+  /// notice.
+  final LlmUnavailability? unavailability;
+
+  /// What a working transport has to say, as a value; null for an
+  /// unavailability notice, and for a transport whose notice is only its own
+  /// sentence ([message]).
+  final AgentSdkMessage? selection;
+
+  const AgentSdkNotice(this.message, {this.unavailability, this.selection});
+
+  /// The notice of an unavailability episode: [unavailability], its
+  /// developer form as the [message].
+  AgentSdkNotice.unavailable(LlmUnavailability this.unavailability)
+    : message = '$unavailability',
+      selection = null;
 
   @override
   String toString() => 'AgentSdkNotice: $message';
@@ -89,15 +106,15 @@ final class AgentSdkTransportSelector {
   /// Also a field read, for the same reason [isAvailable] is: the surface that
   /// renders a disabled control asks on every rebuild.
   ///
-  /// For logs, notices and command-line tools: a transport whose reason is a
-  /// value ([AgentSdkInstallableTransport.unavailableCause]) contributes the
-  /// value's developer form. The shell words [unavailability] instead.
+  /// For logs and command-line tools: [unavailability] in its developer form.
+  /// The shell words [unavailability] instead.
   String? get unavailableReason => _unavailableReason;
 
   /// Why the gate is shut, as values the shell words: one
   /// [LlmUnavailableTransport] per candidate that failed, with the
-  /// [AgentSdkMessage] it recorded as its `cause` where it has one, else its
-  /// own sentence as its `reason`. Null when the gate is open or when the
+  /// [AgentSdkMessage] it recorded as its `cause` (every transport of this
+  /// package records one), else — a transport from elsewhere — its own
+  /// sentence as its `reason`. Null when the gate is open or when the
   /// build configured no transport (the view words "not configured"). A
   /// field read, like [unavailableReason].
   LlmUnavailability? get unavailability => _unavailability;
@@ -191,8 +208,8 @@ final class AgentSdkTransportSelector {
         // honest answer only when nothing more specific was recorded; a
         // missing Node runtime and a stopped CLI server are both "not
         // reachable" and neither is fixable from that sentence.
-        final cause = candidate is AgentSdkInstallableTransport
-            ? candidate.unavailableCause
+        final cause = candidate is AgentSdkTransportCauses
+            ? (candidate as AgentSdkTransportCauses).unavailableCause
             : null;
         failures[candidate.id] = LlmUnavailableTransport(
           transportId: candidate.id,
@@ -319,18 +336,24 @@ final class AgentSdkTransportSelector {
   /// **clears** the flag rather than leaving it set: the next time there is
   /// something to say it is a new fact, and a latched flag would swallow it.
   void _announce(AgentSdkServerTransport transport) {
-    final notice = transport.selectionNotice;
+    final selection = transport is AgentSdkTransportCauses
+        ? (transport as AgentSdkTransportCauses).selectionCause
+        : null;
+    final notice = selection?.toString() ?? transport.selectionNotice;
     if (notice == null) {
       _reportedSelection = false;
       return;
     }
     if (_reportedSelection) return;
     _reportedSelection = true;
-    _notices.add(AgentSdkNotice(notice));
+    _notices.add(AgentSdkNotice(notice, selection: selection));
   }
 
   /// A connect failure or a lost transport: the [AgentSdkMessage] the
-  /// exception carries as its cause, else its own message.
+  /// exception carries as its cause, else its own message — unless that is
+  /// a value's developer form (`agentSdk.…`) whose value did not survive the
+  /// way here (a session isolate re-raises only the message): then nothing,
+  /// which the shell words "not reachable", rather than a developer form.
   static LlmUnavailableTransport _failureOf(
     String id,
     LlmTransportException error,
@@ -338,6 +361,9 @@ final class AgentSdkTransportSelector {
     final AgentSdkMessage cause => LlmUnavailableTransport(
       transportId: id,
       cause: cause,
+    ),
+    _ when error.message.startsWith('agentSdk.') => LlmUnavailableTransport(
+      transportId: id,
     ),
     _ => LlmUnavailableTransport(transportId: id, reason: error.message),
   };
@@ -347,40 +373,21 @@ final class AgentSdkTransportSelector {
     // rate-limited because it interrupts, and the *reason* is not because it
     // only answers when asked. A repeated failure that told the user nothing
     // new must still leave the current explanation current.
-    _unavailability = LlmUnavailability(List.unmodifiable(failures.values));
-    _unavailableReason = _messageFor(failures);
+    //
+    // The transports' reasons are the account, not a diagnostics appendix:
+    // "no AI server could be reached" is true of a missing Node runtime, an
+    // uninstalled server and an editor whose CLI server was never started,
+    // and actionable for none of them. A transport that recorded nothing
+    // still contributes its id, so the account never claims to be shorter
+    // than the set of things that were tried; the shell words it
+    // (tom_tool_installer_ui's `agentSdkUnavailabilityText`).
+    final unavailability = LlmUnavailability(
+      List.unmodifiable(failures.values),
+    );
+    _unavailability = unavailability;
+    _unavailableReason = '$unavailability';
     if (_reportedUnavailable) return;
     _reportedUnavailable = true;
-    _notices.add(AgentSdkNotice(_messageFor(failures)));
-  }
-
-  /// The sentence a user is shown.
-  ///
-  /// The transports' reasons are the message, not a diagnostics appendix. "No
-  /// AI server could be reached" is true of a missing Node runtime, an
-  /// uninstalled server payload and an editor whose CLI server was never
-  /// started — and it is actionable for none of them, which is the whole
-  /// reason [AgentSdkServerTransport.unavailableReason] exists. A transport that
-  /// recorded nothing still contributes its id, so the list never claims to be
-  /// shorter than the set of things that were tried.
-  ///
-  /// The English one, for logs, notices and command-line tools; a reason that
-  /// is a value is its developer form here, and the shell words
-  /// [unavailability] instead.
-  static String _messageFor(Map<String, LlmUnavailableTransport> failures) {
-    String reasonOf(LlmUnavailableTransport f) =>
-        f.reason ?? f.cause?.toString() ?? 'not reachable';
-    const lead = 'AI features are unavailable';
-    if (failures.isEmpty) return '$lead: no AI server could be reached.';
-    if (failures.length == 1) {
-      // A reason is usually a sentence already; one full stop, not two.
-      final reason = reasonOf(failures.values.single);
-      final stop = RegExp(r'[.!?]$').hasMatch(reason) ? '' : '.';
-      return '$lead: $reason$stop';
-    }
-    final lines = failures.entries
-        .map((e) => '• ${e.key}: ${reasonOf(e.value)}')
-        .join('\n');
-    return '$lead:\n$lines';
+    _notices.add(AgentSdkNotice.unavailable(unavailability));
   }
 }

@@ -21,6 +21,8 @@
 library;
 
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_tool_installer/tom_tool_installer.dart'
+    show AgentSdkMessage, AgentSdkMessageCode;
 
 import '../prompt_sha256.dart';
 import 'resume.dart';
@@ -331,9 +333,14 @@ final class AgentSdkSessionProvider extends LlmProvider {
   /// and ends.
   Stream<LlmEvent> _unreachable(LlmRequest request) {
     // A build without transports has no far end to blame: the error carries
-    // no sentence, and the view words it from [isConfigured].
+    // no sentence, and the view words it from [isConfigured]. Otherwise the
+    // message is the selector's account in its developer form (or, with none
+    // recorded, `noServerReachable`'s): the shell words [unavailability].
     final reason = isConfigured
-        ? selector.unavailableReason ?? 'No AI server could be reached.'
+        ? selector.unavailableReason ??
+              const AgentSdkMessage(
+                AgentSdkMessageCode.noServerReachable,
+              ).toString()
         : '';
     final account = _account(request, providerId: id);
     final prelude = llmRunPrelude(request, providerId: id);

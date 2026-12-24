@@ -265,6 +265,10 @@ abstract class AgentSdkServerTransport {
   ///
   /// Null means "no reason recorded" — either the transport was never probed,
   /// or the probe succeeded. Implementations set it on every false probe.
+  ///
+  /// A String for logs and tools; a transport that also implements
+  /// [AgentSdkTransportCauses] gives the value the shell words
+  /// ([AgentSdkTransportCauses.unavailableCause]) and its developer form here.
   String? get unavailableReason => null;
 
   /// Something the user should be told **once** about a transport that is
@@ -276,6 +280,9 @@ abstract class AgentSdkServerTransport {
   /// not see it resolve. A fact like that has to reach the user through the
   /// same channel as a failure — it is worth exactly one sentence and never a
   /// second — but it must not be phrased or delivered as one.
+  ///
+  /// A String for logs; [AgentSdkTransportCauses.selectionCause] is the value
+  /// the shell words.
   String? get selectionNotice => null;
 
   /// A function that builds, in another isolate, an unconnected transport
@@ -356,6 +363,24 @@ final class AgentSdkInstallOutcome {
       : 'AgentSdkInstallOutcome(failed: $failure)';
 }
 
+/// A transport whose reasons are values the shell words: why its last probe
+/// failed and what it has to say once while it works, as
+/// [AgentSdkMessage]s.
+///
+/// A separate interface rather than members of [AgentSdkServerTransport], so a
+/// stand-in that has nothing to say needs no body for them; the selector asks
+/// with `is`.
+abstract interface class AgentSdkTransportCauses {
+  /// Why the last false probe was false, as a value the shell words (a Node
+  /// problem, the install's state, a server that does not answer), or null
+  /// when the probe succeeded or none has run.
+  AgentSdkMessage? get unavailableCause;
+
+  /// The selection notice ([AgentSdkServerTransport.selectionNotice]) as a
+  /// value the shell words, or null when there is nothing to say.
+  AgentSdkMessage? get selectionCause;
+}
+
 /// A transport that can say **which kind** of unavailable it is, and that can
 /// install what it is missing when the user asks it to.
 ///
@@ -364,16 +389,10 @@ final class AgentSdkInstallOutcome {
 /// other implementation — the hosted one, the suites' stand-ins — would carry
 /// a member whose only honest body is "nothing". The selector asks with `is`.
 abstract interface class AgentSdkInstallableTransport
-    implements AgentSdkServerTransport {
+    implements AgentSdkServerTransport, AgentSdkTransportCauses {
   /// The kind of the last false [probe], or null when the last probe
   /// succeeded or none has run.
   AgentSdkUnavailableKind? get unavailableKind;
-
-  /// Why the last false [probe] was false, as a value the shell words (a
-  /// Node problem, the install's state, a platform refusal), or null when the
-  /// transport recorded none — the reason is then its own sentence alone
-  /// ([AgentSdkServerTransport.unavailableReason]).
-  AgentSdkMessage? get unavailableCause;
 
   /// Installs the server's dependencies. Never throws: a failed install is an
   /// outcome the user is shown, not an error the caller has to catch.

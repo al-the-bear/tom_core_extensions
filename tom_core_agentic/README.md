@@ -284,8 +284,8 @@ and no credential store.
   `AgentSdkMessage` it recorded — the server not installed, no Node at or
   above the floor (and where the search looked) — or its own sentence, which
   names the remedy (no CLI server listening, and the command that starts
-  one). `unavailableReason` is the same in English for logs, notices and
-  tools, a value in its developer form. `notices` emits
+  one); every transport of this package records a message. `unavailableReason`
+  is its developer form, for logs and tools. `notices` emits
   once per unavailability episode; the reason stays current for as long as the
   gate is shut. A selector with no transports has no reason to give: its
   `unavailableKind` is `notConfigured`, the provider's `isConfigured` is false,

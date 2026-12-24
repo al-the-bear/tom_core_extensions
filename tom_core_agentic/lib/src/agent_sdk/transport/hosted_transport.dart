@@ -43,6 +43,8 @@ library;
 
 import 'package:tom_vscode_scripting_api/tom_vscode_scripting_api.dart';
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_tool_installer/tom_tool_installer.dart'
+    show AgentSdkMessage, AgentSdkMessageCode;
 
 import 'transport.dart';
 import 'cli_server_channel.dart';
@@ -127,7 +129,8 @@ final class HostedServerResolution {
 }
 
 /// Reaches Anthropic through the CLI server of a running VS Code.
-final class HostedCliServerAiTransport implements AgentSdkServerTransport {
+final class HostedCliServerAiTransport
+    implements AgentSdkServerTransport, AgentSdkTransportCauses {
   /// The loopback host the CLI server is expected on.
   final String host;
 
@@ -154,8 +157,8 @@ final class HostedCliServerAiTransport implements AgentSdkServerTransport {
   _resolve;
 
   CliServerAiChannel? _channel;
-  String? _unavailableReason;
-  String? _selectionNotice;
+  AgentSdkMessage? _unavailableCause;
+  AgentSdkMessage? _selectionCause;
 
   HostedCliServerAiTransport({
     this.host = '127.0.0.1',
@@ -210,22 +213,29 @@ final class HostedCliServerAiTransport implements AgentSdkServerTransport {
   /// not only in the race where it disappears between the scan and the
   /// handshake.
   @override
-  String? get unavailableReason => _unavailableReason;
+  String? get unavailableReason => _unavailableCause?.toString();
 
   @override
-  String? get selectionNotice => _selectionNotice;
+  AgentSdkMessage? get unavailableCause => _unavailableCause;
+
+  /// The developer form of [selectionCause], for logs.
+  @override
+  String? get selectionNotice => _selectionCause?.toString();
+
+  @override
+  AgentSdkMessage? get selectionCause => _selectionCause;
 
   @override
   Future<bool> probe() async {
     try {
       final resolution = await _resolveAndRecord();
       final reachable = resolution.port != null;
-      _unavailableReason = reachable ? null : _noServerMessage;
+      _unavailableCause = reachable ? null : _noServerMessage;
       return reachable;
     } on Object {
       // A probe answers a question; it does not raise one.
-      _unavailableReason = _noServerMessage;
-      _selectionNotice = null;
+      _unavailableCause = _noServerMessage;
+      _selectionCause = null;
       return false;
     }
   }
@@ -238,26 +248,25 @@ final class HostedCliServerAiTransport implements AgentSdkServerTransport {
   /// than latched, so closing the second window clears it without a restart.
   Future<HostedServerResolution> _resolveAndRecord() async {
     final resolution = await _resolve(host, minPort, maxPort, workspaceName);
-    _selectionNotice = _ambiguityNoticeFor(resolution);
+    _selectionCause = _ambiguityNoticeFor(resolution);
     return resolution;
   }
 
-  /// The sentence for a pin that matched more than one window, or null.
+  /// The notice for a pin that matched more than one window, or null.
   ///
   /// It says which port was taken, because "several matched" without naming
   /// the outcome tells a user there is a problem and not what happened; and it
   /// names the cause — a pin selects a *workspace*, and two windows on one
   /// workspace are identical to it — because that is the part a user cannot
   /// deduce from the symptom.
-  String? _ambiguityNoticeFor(HostedServerResolution resolution) {
+  AgentSdkMessage? _ambiguityNoticeFor(HostedServerResolution resolution) {
     if (resolution.pinMatches.length < 2) return null;
-    final ports = resolution.pinMatches.join(', ');
-    return '${resolution.pinMatches.length} VS Code windows report the '
-        'workspace "$workspaceName" (ports $ports). AI is using '
-        '${resolution.port}. A pin names a workspace, not a window, so two '
-        'windows with the same workspace open cannot be told apart — every '
-        'one of them reaches the same Anthropic account, so this changes '
-        'nothing unless you meant a particular window.';
+    return AgentSdkMessage(AgentSdkMessageCode.vsCodeWorkspaceAmbiguous, {
+      'count': resolution.pinMatches.length,
+      'workspace': workspaceName,
+      'ports': List<int>.unmodifiable(resolution.pinMatches),
+      'port': resolution.port,
+    });
   }
 
   /// The one explanation of "no server answered", shared by [probe] and
@@ -275,26 +284,35 @@ final class HostedCliServerAiTransport implements AgentSdkServerTransport {
   /// that covers both. It costs nothing to leave open, because the remedy is
   /// the same either way, and the fact the user is actually missing is that
   /// the server is not automatic.
-  String get _noServerMessage => workspaceName == null
-      ? 'VS Code is not serving AI on $host:$minPort–$maxPort. The CLI '
-            'server does not start with the editor, so this is the ordinary '
-            'state of a running VS Code: use the Tom extension\'s "Start CLI '
-            'Server" command in the window you want — or open a window first, '
-            'if none is running.'
-      : 'No VS Code CLI server on $host:$minPort–$maxPort reports the '
-            'workspace "$workspaceName". A window reports the name of its '
-            '.code-workspace file without the extension, which is often '
-            'not the name of its folder.';
+  ///
+  /// A value ([AgentSdkMessageCode.vsCodeNotServing],
+  /// [AgentSdkMessageCode.vsCodeWorkspaceNotFound]) the shell words with the
+  /// remedy: the CLI server does not start with the editor, and a pin names
+  /// a window's `.code-workspace` file, not its folder.
+  AgentSdkMessage get _noServerMessage => workspaceName == null
+      ? AgentSdkMessage(AgentSdkMessageCode.vsCodeNotServing, {
+          'host': host,
+          'minPort': minPort,
+          'maxPort': maxPort,
+        })
+      : AgentSdkMessage(AgentSdkMessageCode.vsCodeWorkspaceNotFound, {
+          'host': host,
+          'minPort': minPort,
+          'maxPort': maxPort,
+          'workspace': workspaceName,
+        });
 
   @override
   Future<void> connect() async {
     if (isConnected) return;
     final port = (await _resolveAndRecord()).port;
     if (port == null) {
+      final cause = _noServerMessage;
       throw LlmTransportException(
         LlmErrorKind.unreachable,
-        _noServerMessage,
+        '$cause',
         transportId: id,
+        cause: cause,
       );
     }
     final channel = _channelFactory?.call(host, port) ?? _buildChannel(port);
@@ -340,11 +358,15 @@ final class HostedCliServerAiTransport implements AgentSdkServerTransport {
   Stream<AgentSdkCompletionEvent> complete(AgentSdkCompletionRequest request) {
     final channel = _channel;
     if (channel == null) {
+      final cause = AgentSdkMessage(AgentSdkMessageCode.notConnected, {
+        'transport': id,
+      });
       return Stream.error(
         LlmTransportException(
           LlmErrorKind.unreachable,
-          'The hosted AI transport is not connected.',
+          '$cause',
           transportId: id,
+          cause: cause,
         ),
       );
     }

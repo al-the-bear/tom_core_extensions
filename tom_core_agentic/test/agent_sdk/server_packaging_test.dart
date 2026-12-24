@@ -291,13 +291,18 @@ void main() {
         addTearDown(transport.close);
 
         expect(await transport.probe(), isFalse);
-        expect(transport.unavailableReason, contains('was not found'));
-        expect(transport.unavailableReason, contains(standaloneScriptEnvVar));
-        expect(transport.unavailableReason, isNot(contains('Node.js')));
         // A transport with no installer is a developer's tool (a shipped app
         // uses `forApp`, whose missing server is `notInstalled`), so the
-        // remedies are a developer's.
-        expect(transport.unavailableReason, contains('npm ci'));
+        // remedies its wording names are a developer's (the variable, the
+        // setting, npm ci) — and nothing about Node.
+        expect(
+          transport.unavailableCause!.code,
+          AgentSdkMessageCode.serverScriptNotFound,
+        );
+        expect(
+          transport.unavailableCause!.params['envVar'],
+          standaloneScriptEnvVar,
+        );
       },
     );
 

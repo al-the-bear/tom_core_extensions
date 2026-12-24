@@ -1,3 +1,20 @@
+## Unreleased
+
+- **Breaking:** the gate and the transports assemble no sentence for the
+  user (webwork agentsdkreasons2). Their own reasons are `AgentSdkMessage`
+  values (`tom_tool_installer`'s new codes): the standalone transport's
+  missing script and start failures, the hosted transport's silent port
+  range and ambiguous pin, the channel's failed connect, the provider's
+  `noServerReachable`. Each is raised as the `LlmTransportException`'s
+  `cause` (its developer form the message) and recorded through the new
+  `AgentSdkTransportCauses` (`unavailableCause`, `selectionCause`;
+  `AgentSdkInstallableTransport` extends it, `HostedCliServerAiTransport`
+  implements it). `AgentSdkNotice` carries the `unavailability` an episode
+  reports or the `selection` a working transport has to say; its `message`
+  and the selector's `unavailableReason` are developer forms, for logs and
+  the CLI. The selector's English summary is gone: the shell words the
+  `LlmUnavailability` (`tom_tool_installer_ui`).
+
 ## 4.0.0
 
 - **Breaking:** the Agent SDK side's reasons are values (`tom_tool_installer`

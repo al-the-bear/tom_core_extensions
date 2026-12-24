@@ -88,11 +88,10 @@ void main() {
         connecting,
         throwsA(
           isA<LlmTransportException>().having(
-            (e) => e.message,
-            'message',
-            allOf(
-              contains('closed while its server was starting'),
-              isNot(contains('exited with code')),
+            (e) => e.cause,
+            'cause',
+            const AgentSdkMessage(
+              AgentSdkMessageCode.serverClosedWhileStarting,
             ),
           ),
         ),
@@ -117,13 +116,9 @@ void main() {
         transport.connect(),
         throwsA(
           isA<LlmTransportException>().having(
-            (e) => e.message,
-            'message',
-            allOf(
-              contains('exited with code'),
-              contains('before it was ready'),
-              isNot(contains('closed while')),
-            ),
+            (e) => (e.cause as AgentSdkMessage?)?.code,
+            'cause',
+            AgentSdkMessageCode.serverExited,
           ),
         ),
       );
@@ -147,12 +142,11 @@ void main() {
           isA<LlmTransportException>()
               .having((e) => e.kind, 'kind', LlmErrorKind.timeout)
               .having(
-                (e) => e.message,
-                'message',
-                contains(
-                  'did not become '
-                  'ready',
-                ),
+                (e) => e.cause,
+                'cause',
+                const AgentSdkMessage(AgentSdkMessageCode.serverStartTimeout, {
+                  'seconds': 0,
+                }),
               ),
         ),
       );
