@@ -28,7 +28,7 @@ transport reached on demand.
 ## Dependencies
 
 | Dependency | Kind | Imported by | For |
-| ---------- | ---- | ----------- | --- |
+| --- | --- | --- | --- |
 | `dart:async` | dart | 8 of 18 files | Streams, completers and timers: a run's events, the stall bound's timer, the session isolates' ports |
 | `dart:convert` | dart | `resume.dart`, `testing/echo_ai_server.dart`, `testing/fake_ai_server.dart`, `transport/standalone_transport.dart` | JSON: the resume store and a quest's session file, the CLI-server wire, the stand-in servers' replies |
 | `dart:io` | dart | `resume.dart`, `testing/echo_ai_server.dart`, `testing/fake_ai_server.dart`, `testing/fixture_scripts.dart`, `testing/node_runtime.dart`, `transport/standalone_transport.dart` | The resume store and a quest's session file, starting the Node server, the stand-in servers' sockets |
