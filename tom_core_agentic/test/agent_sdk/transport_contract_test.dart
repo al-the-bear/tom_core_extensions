@@ -681,7 +681,16 @@ void main() {
           throwsA(
             isA<LlmTransportException>()
                 .having((e) => e.kind, 'kind', LlmErrorKind.remote)
-                .having((e) => e.message, 'message', contains('401')),
+                .having((e) => e.message, 'message', contains('401'))
+                // A value the shell words (webwork agentsdkreasons3).
+                .having(
+                  (e) => e.cause,
+                  'cause',
+                  const AgentSdkMessage(
+                    AgentSdkMessageCode.credentialRejected,
+                    {'status': 401},
+                  ),
+                ),
           ),
         );
         expect(

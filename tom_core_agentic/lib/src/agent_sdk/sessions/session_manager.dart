@@ -23,6 +23,12 @@ import 'dart:isolate';
 import 'package:meta/meta.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_tool_installer/tom_tool_installer.dart'
+    show
+        AgentSdkMessage,
+        AgentSdkMessageCode,
+        agentSdkFromRunCause,
+        agentSdkRunCause;
 
 import '../transport/transport.dart';
 import 'session_worker.dart';
@@ -284,7 +290,13 @@ class _Session {
       await (_starting ??= manager._zone.run(() => _open(transport)));
     } on Object catch (e) {
       _starting = null;
-      _fail(run, 'The $id AI session could not start (${e.runtimeType}).');
+      _fail(
+        run,
+        AgentSdkMessage(AgentSdkMessageCode.sessionStartFailed, {
+          'session': id,
+          'type': '${e.runtimeType}',
+        }),
+      );
       return;
     }
     if (run.cancelled) return;
@@ -355,11 +367,21 @@ class _Session {
             _fromWorker((message as Map).cast<String, Object?>());
           }
         });
-        exits.listen((_) => _died('The $id AI session stopped.'));
+        exits.listen(
+          (_) => _died(
+            AgentSdkMessage(AgentSdkMessageCode.sessionStopped, {
+              'session': id,
+            }),
+          ),
+        );
         errors.listen(
           (error) => _died(
-            'The $id AI session failed '
-            '(${error is List && error.isNotEmpty ? _firstLine(error.first) : 'unknown error'}).',
+            AgentSdkMessage(AgentSdkMessageCode.sessionFailed, {
+              'session': id,
+              'error': error is List && error.isNotEmpty
+                  ? _firstLine(error.first)
+                  : 'unknown error',
+            }),
           ),
         );
         _isolate = await Isolate.spawn(
@@ -438,12 +460,17 @@ class _Session {
     if (event case LlmRunError(
       errorKind: LlmErrorKind.unreachable,
       :final message,
+      :final cause,
     )) {
+      // The session isolate's transport reported it; its value crossed as
+      // the run error's cause and goes back into the exception the
+      // availability gate reads.
       run.onFailure?.call(
         LlmTransportException(
           LlmErrorKind.unreachable,
           message,
           transportId: run.transportId,
+          cause: cause == null ? null : agentSdkFromRunCause(cause),
         ),
       );
     }
@@ -480,9 +507,18 @@ class _Session {
   }
 
   /// Ends [run] as failed with [message] and frees the session.
-  void _fail(_Run run, String message) {
+  /// Ends [run] for [cause], a value the trail words; the run error's message
+  /// is its developer form.
+  void _fail(_Run run, AgentSdkMessage cause) {
     if (!run.ended) {
-      _deliver(run, LlmRunError(LlmErrorKind.protocol, message));
+      _deliver(
+        run,
+        LlmRunError(
+          LlmErrorKind.protocol,
+          '$cause',
+          cause: agentSdkRunCause(cause),
+        ),
+      );
       _deliver(
         run,
         run.account.end(
@@ -528,20 +564,26 @@ class _Session {
   void debugKill() => _isolate?.kill(priority: Isolate.immediate);
 
   /// The isolate exited or failed without being asked to.
-  void _died(String message) {
+  ///
+  /// The run in it ends for [cause]; the trail's notice says the session
+  /// failed and carries the isolate's own error line, when there is one.
+  void _died(AgentSdkMessage cause) {
     if (_toWorker == null) return;
     final run = this.run;
     _release();
-    if (run != null) _fail(run, message);
+    if (run != null) _fail(run, cause);
     _trails.record(
       id,
-      LlmSessionClosed(LlmSessionCloseReason.failed, message: message),
+      LlmSessionClosed(
+        LlmSessionCloseReason.failed,
+        message: cause.params['error'] as String?,
+      ),
     );
     manager.diagnostics.log(
       TomDiagnosticEvent(
         operation: 'ai.session.failed',
         level: TomDiagnosticLevel.warn,
-        fields: {'session': id, 'reason': message},
+        fields: {'session': id, 'reason': '$cause'},
       ),
     );
   }
@@ -577,7 +619,10 @@ class _Session {
       if (run.cancelled) {
         _free(run);
       } else {
-        _fail(run, 'The $id AI session was closed.');
+        _fail(
+          run,
+          AgentSdkMessage(AgentSdkMessageCode.sessionClosed, {'session': id}),
+        );
       }
     }
     _trails.record(id, LlmSessionClosed(reason, message: message));

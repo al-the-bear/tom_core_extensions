@@ -22,7 +22,7 @@ library;
 
 import 'package:tom_llm/tom_llm.dart';
 import 'package:tom_tool_installer/tom_tool_installer.dart'
-    show AgentSdkMessage, AgentSdkMessageCode;
+    show AgentSdkMessage, AgentSdkMessageCode, agentSdkRunCause;
 
 import '../prompt_sha256.dart';
 import 'resume.dart';
@@ -342,10 +342,18 @@ final class AgentSdkSessionProvider extends LlmProvider {
                 AgentSdkMessageCode.noServerReachable,
               ).toString()
         : '';
+    // The cause is the gate's account, which the trail words; with none
+    // recorded, `noServerReachable`. A build without transports has none.
+    final cause = isConfigured
+        ? agentSdkRunCause(
+            selector.unavailability ??
+                const AgentSdkMessage(AgentSdkMessageCode.noServerReachable),
+          )
+        : null;
     final account = _account(request, providerId: id);
     final prelude = llmRunPrelude(request, providerId: id);
     prelude.forEach(account.observe);
-    final error = LlmRunError(LlmErrorKind.unreachable, reason);
+    final error = LlmRunError(LlmErrorKind.unreachable, reason, cause: cause);
     account.observe(error);
     return Stream.fromIterable([
       ...prelude,

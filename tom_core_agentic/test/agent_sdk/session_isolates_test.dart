@@ -16,6 +16,8 @@ import 'package:test/test.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_agentic/agent_sdk.dart';
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_tool_installer/tom_tool_installer.dart'
+    show agentSdkFromRunCause;
 
 import 'support/requests.dart';
 import 'package:tom_core_agentic/agent_sdk_testing.dart';
@@ -259,6 +261,12 @@ void main() {
     await done.future;
 
     expect(events.whereType<LlmRunError>(), isNotEmpty);
+    // The session's end is a value the trail words (webwork
+    // agentsdkreasons3): killed, the isolate exits.
+    expect(
+      events.whereType<LlmRunError>().single.cause,
+      const LlmCause('agentSdk.sessionStopped', {'session': 'default'}),
+    );
     expect((events.last as LlmRunEnded).outcome, LlmRunOutcome.failed);
     expect(
       [
@@ -293,11 +301,17 @@ void main() {
     final events = await provider
         .run(testRequest(purpose: 'generate', instruction: 'x'))
         .toList();
-    expect(
-      events.whereType<LlmRunError>().single.errorKind,
-      LlmErrorKind.unreachable,
-    );
+    final error = events.whereType<LlmRunError>().single;
+    expect(error.errorKind, LlmErrorKind.unreachable);
+    // The transport's value crossed the isolate as the run error's cause,
+    // and the gate in the main isolate has it back (webwork
+    // agentsdkreasons3).
+    expect(error.cause?.code, startsWith('agentSdk.'));
     expect(provider.isAvailable, isFalse);
+    expect(
+      provider.unavailability?.failures.single.cause,
+      allOf(isA<AgentSdkMessage>(), agentSdkFromRunCause(error.cause!)),
+    );
   });
 
   test('tool calls from two sessions run against two '

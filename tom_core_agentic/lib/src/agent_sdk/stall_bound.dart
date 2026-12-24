@@ -14,6 +14,8 @@ library;
 import 'dart:async';
 
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_tool_installer/tom_tool_installer.dart'
+    show AgentSdkMessage, AgentSdkMessageCode, agentSdkRunCause;
 
 import 'transport/transport.dart';
 
@@ -149,10 +151,16 @@ Stream<LlmEvent> boundedAiRun(
 
   /// Ends the run because nothing has arrived for [stallGap].
   void abandonAsStalled() {
+    // The message is the developer's account; the view words the cause.
     final error = LlmRunError(
       LlmErrorKind.timeout,
       'The AI server accepted the request and then sent nothing for '
       '${_describe(stallGap)}.',
+      cause: agentSdkRunCause(
+        AgentSdkMessage(AgentSdkMessageCode.runStalled, {
+          'seconds': stallGap.inMilliseconds / 1000,
+        }),
+      ),
     );
     end([
       LlmStall(stallGap),
@@ -199,10 +207,18 @@ Stream<LlmEvent> boundedAiRun(
                 LlmErrorKind.protocol,
                 'The AI transport failed (${error.runtimeType}).',
                 transportId: transportId,
-                cause: error,
+                cause: AgentSdkMessage(AgentSdkMessageCode.transportFailed, {
+                  'type': '${error.runtimeType}',
+                }),
               );
         onFailure?.call(failure);
-        final reported = LlmRunError(failure.kind, failure.message);
+        // The transport's value, when it has one, crosses as the run error's
+        // cause; a far end's own text stays the message and has none.
+        final reported = LlmRunError(
+          failure.kind,
+          failure.message,
+          cause: agentSdkRunCause(failure.cause),
+        );
         end([reported, ended(LlmRunOutcome.failed, error: reported)]);
       },
       onDone: () => end([ended(LlmRunOutcome.completed)]),

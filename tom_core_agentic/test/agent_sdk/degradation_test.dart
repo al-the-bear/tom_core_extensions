@@ -18,6 +18,8 @@ import 'dart:async';
 import 'package:test/test.dart';
 import 'package:tom_core_agentic/agent_sdk.dart';
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_tool_installer/tom_tool_installer.dart'
+    show agentSdkFromRunCause, agentSdkRunCause;
 
 import 'support/requests.dart';
 import 'package:tom_core_agentic/agent_sdk_testing.dart';
@@ -471,6 +473,34 @@ void main() {
       expect(selector.isAvailable, isFalse);
       expect(selector.unavailableReason, contains('CLI server does not start'));
     });
+
+    test(
+      'a run started while the gate is shut carries the gate\'s account '
+      'as its cause, which the trail words (webwork agentsdkreasons3)',
+      () async {
+        final transport = _DeadTransport('hosted')
+          ..unavailableReason = 'the CLI server does not start';
+        final selector = AgentSdkTransportSelector([transport]);
+        addTearDown(selector.dispose);
+        await selector.initialize();
+        expect(selector.isAvailable, isFalse);
+
+        final provider = AgentSdkSessionProvider(
+          sessions: testSessions(inProcess: true),
+          selector: selector,
+          toolServerName: 'tools',
+          connectOnDemand: true,
+        );
+        final events = await provider
+            .run(testRequest(purpose: 'generate', instruction: 'x'))
+            .toList();
+        final error = events.whereType<LlmRunError>().single;
+        expect(error.errorKind, LlmErrorKind.unreachable);
+        expect(error.cause?.code, 'llm.unavailable');
+        expect(error.cause, agentSdkRunCause(selector.unavailability));
+        expect(agentSdkFromRunCause(error.cause!), selector.unavailability);
+      },
+    );
 
     test('a successful selection clears a reason it had set', () async {
       // The first draft of this test put a dead transport in front of a live

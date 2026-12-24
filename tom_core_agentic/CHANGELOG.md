@@ -1,3 +1,18 @@
+## 5.0.1
+
+- **A run's failures carry their cause as a value** (webwork
+  agentsdkreasons3, tom_llm 0.2.1, tom_tool_installer 0.4.1): the run error
+  of a rejected credential, a failed run the far end gave no text for, an
+  unreadable message, a transport failure nobody described, a stall, an AI
+  session that could not start, stopped, failed or was closed, and a run
+  started while the gate is shut (the gate's `LlmUnavailability`) carries an
+  `LlmCause` the trail words; its message is the developer form. A far end's
+  own text stays the message, with no cause. The cause crosses from a
+  session's isolate, and the session manager hands its value back to the
+  availability gate in the main isolate (the gate no longer words such a loss
+  as "not reachable"). The transport exceptions of the channel carry the
+  same `AgentSdkMessage`s as their `cause`.
+
 ## 5.0.0
 
 - `FakeAiServer` handles a client that goes away mid-stream: a write to a reset socket fails through the socket's `done` future, which went unhandled and surfaced as `SocketException: Connection reset by peer` in whichever test ran next (`session_isolates_test`'s "a session that dies"); the connection is written to no more. FAKESRV-PEER-1 reproduces it (webwork coreagentictest1).

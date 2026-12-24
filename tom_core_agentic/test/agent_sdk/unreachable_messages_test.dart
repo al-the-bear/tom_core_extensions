@@ -26,17 +26,17 @@ import 'package:tom_llm/tom_llm.dart';
 
 /// The sites that raise `unreachable` with no value, keyed by file and the
 /// start of the message expression (whitespace collapsed), with the reason.
-const _exempt = <String, String>{
-  'session_manager.dart|message,':
-      're-raises, for the availability gate in the main isolate, the failure '
-      'a session isolate\'s transport already reported — the value did not '
-      'cross the isolate boundary, only its developer form; the selector '
-      'words such a loss as "not reachable"',
-};
+///
+/// None today: the session manager's re-raise, for the availability gate in
+/// the main isolate, of the failure a session isolate's transport reported
+/// passes the value that crossed as the run error's cause (webwork
+/// agentsdkreasons3).
+const _exempt = <String, String>{};
 
 /// How many sites pass a value: the hosted transport's two (no server, not
-/// connected), the channel's connect, the standalone transport's helper.
-const _valueSites = 4;
+/// connected), the channel's connect, the standalone transport's helper, and
+/// the session manager's re-raise in the main isolate.
+const _valueSites = 5;
 
 class _Found {
   final String file;

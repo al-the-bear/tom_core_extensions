@@ -232,13 +232,16 @@ final class CliServerAiChannel {
                   _isCredentialRejection(message.raw)) ||
               (message is SdkAssistantMessage &&
                   message.error == 'authentication_failed')) {
+            final cause = AgentSdkMessage(
+              AgentSdkMessageCode.credentialRejected,
+              {'status': message.raw['error_status'] ?? 401},
+            );
             abandon(
               LlmTransportException(
                 LlmErrorKind.remote,
-                'The AI provider rejected the credential '
-                '(HTTP ${message.raw['error_status'] ?? 401}). Check the API key '
-                'or sign-in the AI server uses.',
+                '$cause',
                 transportId: transportId,
+                cause: cause,
               ),
             );
             return;
@@ -250,13 +253,16 @@ final class CliServerAiChannel {
           }
           translator.translate(message).forEach(controller.add);
           if (message case SdkResultMessage(isError: true, :final result)) {
+            // The far end's own text is shown as it came; only a failure it
+            // gave no text for is a value of ours.
+            final own = result ?? _resultErrors(message.raw);
+            const failed = AgentSdkMessage(AgentSdkMessageCode.runFailed);
             controller.addError(
               LlmTransportException(
                 LlmErrorKind.remote,
-                result ??
-                    _resultErrors(message.raw) ??
-                    'The AI server reported a failed run.',
+                own ?? '$failed',
                 transportId: transportId,
+                cause: own == null ? failed : null,
               ),
             );
           }
@@ -369,7 +375,9 @@ final class CliServerAiChannel {
       LlmErrorKind.protocol,
       'The AI server sent something the adapter could not read: $error',
       transportId: transportId,
-      cause: error,
+      cause: AgentSdkMessage(AgentSdkMessageCode.messageUnreadable, {
+        'error': '$error',
+      }),
     ),
   };
 

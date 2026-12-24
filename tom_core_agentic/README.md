@@ -292,6 +292,11 @@ and no credential store.
   and the view words "not configured" itself.
   Every place this package raises `unreachable` says what to fix, and
   `test/agent_sdk/unreachable_messages_test.dart` holds each site to it.
+  A run's own failures say it the same way: the run error of a rejected
+  credential, a stall, a session that stopped, failed or was closed, or a run
+  started while the gate is shut carries an `LlmCause` (`tom_tool_installer`'s
+  `agentSdkRunCause`) that the trail words; a far end's own text stays the
+  run error's message, shown as it came.
 - **`AgentSdkServerInstaller`** installs the server's dependencies on the
   user's request; see [Installing the server](#installing-the-server).
 

@@ -164,6 +164,22 @@ void main() {
     },
   );
 
+  test('a stall\'s run error carries its gap as a value the trail words '
+      '(webwork agentsdkreasons3)', () async {
+    final transport = _ScriptedTransport(_silence);
+    final provider = await _providerOver(
+      transport,
+      stallGap: const Duration(milliseconds: 200),
+    );
+    final events = await provider.run(_request).toList();
+    final error = events.whereType<LlmRunError>().single;
+    expect(error.errorKind, LlmErrorKind.timeout);
+    expect(
+      error.cause,
+      const LlmCause('agentSdk.runStalled', {'seconds': 0.2}),
+    );
+  });
+
   test('a stall leaves the availability gate open', () async {
     final transport = _ScriptedTransport(_silence);
     final provider = await _providerOver(

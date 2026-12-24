@@ -858,8 +858,9 @@ Stream<LlmEvent> boundedAiRun(
 The transport's events as the run's trail: `prelude` first, then every
 `AgentSdkTrailed` event in order, ending in exactly one `LlmRunEnded` — the far
 end's own, `completed` when the stream ends without one, `failed` after an
-`LlmRunError` when the stream errors, and `timeout` after an `LlmStall` when
-nothing at all arrives for `stallGap`. Every event resets the gap, liveness
+`LlmRunError` when the stream errors (its `cause` the transport exception's
+value, `agentSdkRunCause`), and `timeout` after an `LlmStall` when nothing at
+all arrives for `stallGap` (cause `runStalled`). Every event resets the gap, liveness
 included. The stream never errors. `onFailure` observes a transport failure,
 `onUnmapped` is told once per run of each unmapped message type, and
 `onConversation` receives each `AgentSdkConversation` id. Cancelling the
