@@ -238,6 +238,71 @@ void main() {
         _key('secrets.kubernetes.binary_not_text'),
       );
     });
+
+    test('K8S-09: annotations are written beside the labels, replace the '
+        "ones the provider wrote and keep everyone else's; a listing answers "
+        'them', () async {
+      const reference = 'tom-secrets-manager/reference';
+      const version = 'tom-secrets-manager/version';
+      await provider.putSecret(
+        'db',
+        'v1',
+        labels: {'app': 'billing'},
+        annotations: {
+          reference: 'local:[env:prod]fleet/Db/Main#password',
+          version: '2026-12-24T10:00:00Z r1',
+        },
+      );
+      final created = api.secrets['tsm/db']!['metadata'];
+      expect(created['annotations'], {
+        reference: 'local:[env:prod]fleet/Db/Main#password',
+        version: '2026-12-24T10:00:00Z r1',
+        TomKubernetesSecretsProvider.annotationsRecord: '$reference,$version',
+      });
+
+      // Someone else annotates the Secret; the next put replaces only the
+      // provider's own annotations (the version, the dropped reference).
+      api.secrets['tsm/db']!['metadata']['annotations']['note'] = 'kept';
+      await provider.putSecret(
+        'db',
+        'v2',
+        annotations: {version: '2026-12-25T08:00:00Z r2'},
+      );
+      expect(api.secrets['tsm/db']!['metadata']['annotations'], {
+        'note': 'kept',
+        version: '2026-12-25T08:00:00Z r2',
+        TomKubernetesSecretsProvider.annotationsRecord: version,
+      });
+
+      final listed = await provider.listSecrets(prefix: 'db');
+      expect(listed.single.annotations, {
+        'note': 'kept',
+        version: '2026-12-25T08:00:00Z r2',
+      }, reason: 'the record is the provider\'s own, not listed');
+
+      // A put without annotations removes the provider's and its record.
+      await provider.putSecret('db', 'v3');
+      expect(api.secrets['tsm/db']!['metadata']['annotations'], {
+        'note': 'kept',
+      });
+    });
+
+    test('K8S-10: annotation keys Kubernetes refuses, the record key and '
+        'annotations over 256 KiB are refused before sending', () async {
+      for (final annotations in <Map<String, String>>[
+        {'has space': 'x'},
+        {'a/b/c': 'x'},
+        {TomKubernetesSecretsProvider.annotationsRecord: 'x'},
+        {'big': 'x' * (TomKubernetesSecretsProvider.annotationsLimit + 1)},
+      ]) {
+        await expectLater(
+          provider.putSecret('db', 'v', annotations: annotations),
+          _key('secrets.write.invalid'),
+          reason: '${annotations.keys}',
+        );
+      }
+      expect(api.secrets, isEmpty);
+    });
   });
 
   group('in the cluster', () {

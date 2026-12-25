@@ -18,7 +18,7 @@ server (writable) or from mounted files. One library,
 Source: `lib/src/kubernetes/`.
 
 | File | Declares |
-| ---- | -------- |
+| --- | --- |
 | `kubernetes/kubernetes_secrets_provider.dart` | `TomKubernetesSecretsProvider` |
 
 References are `secret:kubernetes:[<namespace>/]<name>[#<key>]`.
@@ -61,13 +61,14 @@ throws `secrets.kubernetes.config.not_in_cluster`. `mounted` reads
 `<root>/<name>/<key>` and cannot write or list (`secrets.write.unsupported`).
 
 | Member | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `defaultServiceAccountDir` · `valueKey` | static | `/var/run/secrets/kubernetes.io/serviceaccount`; `value`. |
-| `labelKey` · `labelValue` · `secretName` | `static final RegExp` | What Kubernetes takes. |
+| `labelKey` · `labelValue` · `secretName` | `static final RegExp` | What Kubernetes takes (an annotation key is a `labelKey`). |
+| `annotationsRecord` · `annotationsLimit` | static const | `tom-writer/annotations`, the annotation recording the keys the provider wrote; 262144, the bytes an object's annotations may hold. |
 | `namespace` · `mountRoot` · `name` · `writer` | | The settings (`mountRoot` `null` through the API server). |
 | `fetch` | `Future<TomSecretPayload> fetch(TomSecretReference reference)` | The Secret's keys as a map (a single `value` key as the secret itself), version `resourceVersion`; `secrets.kubernetes.binary_not_text` for a key that is not text. |
-| `putSecret` | `Future<TomSecretWritten> putSecret(String path, Object value, {Map<String, String> labels = const {}})` | Creates or replaces the Secret (data and labels; other metadata kept; one retry on a conflict). |
+| `putSecret` | `Future<TomSecretWritten> putSecret(String path, Object value, {Map<String, String> labels = const {}, Map<String, String> annotations = const {}})` | Creates or replaces the Secret (data and labels; other metadata kept; one retry on a conflict). `annotations` replace those the provider wrote before (`annotationsRecord`) and keep the others; keys as label keys, at most `annotationsLimit` bytes together. |
 | `deleteSecret` | `Future<bool> deleteSecret(String path)` | Deletes it; whether there was one. |
-| `listSecrets` | `Future<List<TomSecretListing>> listSecrets({Map<String, String> labels = const {}, String prefix = ''})` | By `labelSelector` and prefix (`<namespace>/...`), every page. |
+| `listSecrets` | `Future<List<TomSecretListing>> listSecrets({Map<String, String> labels = const {}, String prefix = ''})` | By `labelSelector` and prefix (`<namespace>/...`), every page; each with its annotations (the record left out). |
 | `call` | `Future<Map<String, Object?>> call(String method, String resource, {Map<String, String> query, Map<String, Object?>? body, String? path, bool write = false})` | An API-server request; with `write`, `secrets.write.denied` (401/403), `.conflict` (409), `.not_found`, `.failed`. |
 | `close` | `Future<void> close()` | Closes the HTTP client. |

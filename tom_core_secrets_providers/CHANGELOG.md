@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.8.0
+
+### Added
+
+- `TomKubernetesSecretsProvider.putSecret` takes `annotations` beside the
+  labels: values a label cannot hold (a reference with slashes, a version
+  longer than 63). They replace the annotations an earlier put of the provider
+  wrote (recorded in `tom-writer/annotations`, `annotationsRecord`) and keep
+  everyone else's; keys are label keys, and the object's annotations together
+  hold at most 256 KiB (`annotationsLimit`). `listSecrets` answers each
+  Secret's annotations (`TomSecretListing.annotations`, tom_core_secrets
+  1.3.0).
+
 ## 1.7.0
 
 - **An AES key from an uploaded file:** `TomTenantKeyGeneration.importFile`

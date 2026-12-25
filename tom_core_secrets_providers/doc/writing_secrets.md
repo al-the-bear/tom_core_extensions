@@ -10,12 +10,12 @@ secrets port's `TomWritableSecretsProvider`
 ## The writers
 
 | Provider | Library | `putSecret` | `deleteSecret` | `listSecrets` | Labels are |
-| -------- | ------- | ----------- | -------------- | ------------- | ---------- |
+| --- | --- | --- | --- | --- | --- |
 | `TomAwsSecretsProvider` | `aws.dart` | `PutSecretValue`, or `CreateSecret` when there is none; tags set by `TagResource` / `UntagResource` | `DeleteSecret`, at once (`ForceDeleteWithoutRecovery`) or after `recoveryWindowDays` | `ListSecrets` (every page), tags filtered here | tags |
 | `TomAwsParameterStoreProvider` | `aws.dart` | `PutParameter` as `SecureString`, overwriting (`kmsKeyId`, else `aws/ssm`); tags by `AddTagsToResource` / `RemoveTagsFromResource` | `DeleteParameter` | `DescribeParameters` (the prefix as `BeginsWith`), each parameter's tags read and filtered here | tags |
 | `TomAzureKeyVaultSecretsProvider` | `azure.dart` | `PUT secrets/<name>` with `tags` — a new version | `DELETE secrets/<name>`; the vault keeps it recoverable (soft delete) | `GET secrets` (every `nextLink`), tags filtered here | tags |
 | `TomGcpSecretManagerProvider` | `gcp.dart` | `addVersion`, after creating the secret (automatic replication) or setting its labels (`updateMask=labels`) | `DELETE` of the secret | `GET secrets` (every page), labels filtered here | labels: `[a-z][a-z0-9_-]{0,62}` keys, `[a-z0-9_-]{0,63}` values |
-| `TomKubernetesSecretsProvider` | `kubernetes.dart` | `POST`, or `PUT` with the read `resourceVersion` (one retry on a conflict); other metadata kept | `DELETE` | `GET` with `labelSelector` (every `continue`) | labels: Kubernetes' syntax |
+| `TomKubernetesSecretsProvider` | `kubernetes.dart` | `POST`, or `PUT` with the read `resourceVersion` (one retry on a conflict); other metadata kept; `annotations` beside the labels ([kubernetes_secrets.md](kubernetes_secrets.md#annotations)) | `DELETE` | `GET` with `labelSelector` (every `continue`) | labels: Kubernetes' syntax |
 
 **The writer.** Each provider takes `writer` (default `tom`): every secret it
 writes carries `tom-writer: <writer>`, whatever the labels given say, so a
@@ -35,7 +35,7 @@ or name outside them — the writer's included — is refused with
 ## Failures
 
 | Key | When |
-| --- | ---- |
+| --- | --- |
 | `secrets.write.denied` | The store refused for want of permission: AWS `AccessDeniedException`, a 401 or 403 from Key Vault, Secret Manager or the API server. |
 | `secrets.write.invalid` | A path, label or value the store does not take. |
 | `secrets.write.unsupported` | A Kubernetes provider over mounted files: it cannot write or list. |

@@ -143,6 +143,16 @@ class TomKubernetesSecretsProvider implements TomWritableSecretsProvider {
     r'^([a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?/)?[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$',
   );
 
+  /// The annotation recording which annotation keys this provider wrote
+  /// (comma-separated; a key holds no comma), so a later [putSecret]
+  /// replaces exactly those and keeps everyone else's. Never written by a
+  /// caller, and left out of a listing's annotations.
+  static const String annotationsRecord = 'tom-writer/annotations';
+
+  /// The most an object's annotations may hold, keys and values together:
+  /// Kubernetes' limit, 256 KiB.
+  static const int annotationsLimit = 256 * 1024;
+
   /// A Secret name Kubernetes takes (a DNS subdomain).
   static final RegExp secretName = RegExp(
     r'^[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?$',
@@ -236,11 +246,20 @@ class TomKubernetesSecretsProvider implements TomWritableSecretsProvider {
   /// Creates the Secret [path] (type `Opaque`) or replaces its data and
   /// labels, keeping its other metadata; a concurrent change is retried
   /// once. Answers the new `resourceVersion`.
+  ///
+  /// [annotations] are written beside the labels: they replace the
+  /// annotations an earlier put of this provider wrote (recorded in
+  /// [annotationsRecord]) and keep every other one. Unlike a label, an
+  /// annotation's value is any text (a reference with slashes, a version);
+  /// its key is a label key, and the object's annotations together hold at
+  /// most [annotationsLimit] bytes. With no [annotations] and none written
+  /// before, the Secret's annotations stay as they are.
   @override
   Future<TomSecretWritten> putSecret(
     String path,
     Object value, {
     Map<String, String> labels = const {},
+    Map<String, String> annotations = const {},
   }) async {
     _refuseMounted(path);
     final (ns, secret) = _split(path);
@@ -273,6 +292,19 @@ class TomKubernetesSecretsProvider implements TomWritableSecretsProvider {
         );
       }
     }
+    for (final key in annotations.keys) {
+      if (!labelKey.hasMatch(key) || key == annotationsRecord) {
+        throw TomSecretsException(
+          'secrets.write.invalid',
+          key == annotationsRecord
+              ? 'The annotation "$key" is the provider\'s own record.'
+              : 'Kubernetes takes the annotation key "$key" only as a label '
+                    'key: an optional DNS prefix and /, then letters, digits, '
+                    '-, _ and . (at most 63).',
+          parameters: {'provider': name, 'path': path},
+        );
+      }
+    }
     final encoded = {
       for (final e in data.entries) e.key: base64.encode(utf8.encode(e.value)),
     };
@@ -298,7 +330,12 @@ class TomKubernetesSecretsProvider implements TomWritableSecretsProvider {
               'apiVersion': 'v1',
               'kind': 'Secret',
               'type': 'Opaque',
-              'metadata': {'name': secret, 'namespace': ns, 'labels': all},
+              'metadata': {
+                'name': secret,
+                'namespace': ns,
+                'labels': all,
+                'annotations': ?_annotations(path, const {}, annotations),
+              },
               'data': encoded,
             },
             path: path,
@@ -308,6 +345,12 @@ class TomKubernetesSecretsProvider implements TomWritableSecretsProvider {
           final metadata = Map<String, Object?>.of(
             (existing['metadata'] as Map? ?? const {}).cast<String, Object?>(),
           )..['labels'] = all;
+          final merged = _annotations(
+            path,
+            metadata['annotations'] as Map? ?? const {},
+            annotations,
+          );
+          if (merged != null) metadata['annotations'] = merged;
           written = await call(
             'PUT',
             _resource(ns, secret),
@@ -324,6 +367,42 @@ class TomKubernetesSecretsProvider implements TomWritableSecretsProvider {
         if (e.key != 'secrets.write.conflict' || attempt > 0) rethrow;
       }
     }
+  }
+
+  /// The annotations a put leaves on the object: [existing] without the
+  /// keys [annotationsRecord] names, then [written] and a record of its
+  /// keys; `null` when nothing is to change (no [written], no record).
+  Map<String, String>? _annotations(
+    String path,
+    Map<Object?, Object?> existing,
+    Map<String, String> written,
+  ) {
+    final recorded = existing[annotationsRecord];
+    if (written.isEmpty && recorded == null) return null;
+    final previous = recorded is String && recorded.isNotEmpty
+        ? recorded.split(',').toSet()
+        : const <String>{};
+    final result = <String, String>{
+      for (final e in existing.entries)
+        if (e.key != annotationsRecord && !previous.contains(e.key))
+          '${e.key}': '${e.value}',
+      ...written,
+      if (written.isNotEmpty)
+        annotationsRecord: (written.keys.toList()..sort()).join(','),
+    };
+    final size = result.entries.fold<int>(
+      0,
+      (sum, e) => sum + utf8.encode(e.key).length + utf8.encode(e.value).length,
+    );
+    if (size > annotationsLimit) {
+      throw TomSecretsException(
+        'secrets.write.invalid',
+        'The Secret\'s annotations would hold $size bytes; Kubernetes takes '
+            'at most $annotationsLimit.',
+        parameters: {'provider': name, 'path': path},
+      );
+    }
+    return result;
   }
 
   @override
@@ -383,6 +462,11 @@ class TomKubernetesSecretsProvider implements TomWritableSecretsProvider {
           TomSecretListing(
             path: path,
             labels: itemLabels,
+            annotations: {
+              for (final e
+                  in ((metadata['annotations'] as Map?) ?? const {}).entries)
+                if (e.key != annotationsRecord) '${e.key}': '${e.value}',
+            },
             version: metadata['resourceVersion'] as String?,
             updated: DateTime.tryParse(
               '${metadata['creationTimestamp']}',
