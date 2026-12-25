@@ -501,10 +501,10 @@ packages:
     dependency: transitive
     description:
       name: petitparser
-      sha256: e26319313eacfffd9bd6050936e8f737348774320a1413df686c5568abfa14f8
+      sha256: c57b021ad4ce3cb6a3bb9b8d7dbd204b4d4326456c06557255dc11d454ed2db5
       url: "https://pub.dev"
     source: hosted
-    version: "7.3.0"
+    version: "7.4.0"
   pointycastle:
     dependency: transitive
     description:
@@ -773,10 +773,10 @@ packages:
     dependency: transitive
     description:
       name: tom_basics
-      sha256: "8a8e0fd5510bb8059023809cf62f1f4ae359a8fc070b81e00a7b0d20280b1db9"
+      sha256: "912ef13b83593de3306f4697a1bd5a2809454b03ce3b07d16d00b1660330f4d2"
       url: "https://pub.dev"
     source: hosted
-    version: "3.7.0"
+    version: "3.8.0"
   tom_basics_console:
     dependency: transitive
     description:
@@ -834,15 +834,15 @@ packages:
       path: "../../core/tom_core_server"
       relative: true
     source: path
-    version: "1.46.0"
+    version: "1.46.1"
   tom_crypto:
     dependency: transitive
     description:
       name: tom_crypto
-      sha256: beacae20f2d1e5b53ddd5b2b2ed9f3a949ab443fdb65ca06950217be2fafea4a
+      sha256: "6e57aa7447d28297bea3afb064f6af278ac95ebc49db787cfef79016df0f7ca4"
       url: "https://pub.dev"
     source: hosted
-    version: "1.15.0"
+    version: "1.15.1"
   tom_dcli:
     dependency: transitive
     description:

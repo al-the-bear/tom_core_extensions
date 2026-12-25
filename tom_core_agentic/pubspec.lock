@@ -349,10 +349,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_basics
-      sha256: "8a8e0fd5510bb8059023809cf62f1f4ae359a8fc070b81e00a7b0d20280b1db9"
+      sha256: "912ef13b83593de3306f4697a1bd5a2809454b03ce3b07d16d00b1660330f4d2"
       url: "https://pub.dev"
     source: hosted
-    version: "3.7.0"
+    version: "3.8.0"
   tom_file_system:
     dependency: "direct main"
     description:
