@@ -10,7 +10,7 @@ version: 5.0.1
 repository: https://github.com/al-the-bear/tom_core_extensions
 
 environment:
-  sdk: ^3.10.8
+  sdk: ^3.13.0
 
 dependencies:
   meta: ^1.15.0
