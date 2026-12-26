@@ -1,6 +1,6 @@
 # tom_core_secrets_providers
 
-Published on pub.dev as [`tom_core_secrets_providers` 1.8.0](https://pub.dev/packages/tom_core_secrets_providers).
+Published on pub.dev as [`tom_core_secrets_providers` 1.8.1](https://pub.dev/packages/tom_core_secrets_providers).
 
 > **Attribution.** The Tom Framework is developed by Peter Nicolai Alexis Kyaw.
 > These packages are BSD-3-Clause licensed and published on pub.dev.
@@ -40,7 +40,7 @@ Add it from pub.dev:
 ```yaml
 dependencies:
   tom_core_server: ^1.13.0
-  tom_core_secrets_providers: ^1.8.0
+  tom_core_secrets_providers: ^1.8.1
 ```
 
 Dart SDK `^3.10.0`. A server imports the library of the provider it registers;
@@ -619,7 +619,7 @@ The import per service, its permissions, the error keys
 
 ## Status
 
-Version **1.8.0**. `dart test` runs the unit suites, which drive each cloud
+Version **1.8.1**. `dart test` runs the unit suites, which drive each cloud
 provider against `MockClient` stand-ins — fakes of each API for the writes —
 and the three examples. The tests tagged
 `emulator` run against each provider's emulator and skip themselves when it does

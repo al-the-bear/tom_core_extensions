@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.1
+
+- Takes tom_crypto 1.18.0. The test doubles of the key services hand out
+  their wrapping keys as SubjectPublicKeyInfo, as AWS KMS, Vault Transit and
+  Google Cloud KMS do, so the importer's SPKI reading is what the tests
+  exercise.
+
 ## 1.8.0
 
 ### Added

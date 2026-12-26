@@ -67,8 +67,9 @@ abstract class FakeKeyService {
   );
 }
 
-String _pkcs1Pem(RSAPublicKey key) =>
-    RsaKeyHelper.encodePublicKeyToPemPKCS1(key);
+/// The wrapping key as the services hand it out: an X.509
+/// SubjectPublicKeyInfo (PEM `PUBLIC KEY`; AWS sends its DER).
+String _spkiPem(RSAPublicKey key) => RsaKeyHelper.encodePublicKeyToPemSpki(key);
 
 /// AWS KMS: `CreateKey`, GetParametersForImport, ImportKeyMaterial,
 /// CreateAlias.
@@ -111,7 +112,7 @@ class FakeAwsKms extends FakeKeyService {
         });
       case 'GetParametersForImport':
         askedAlgorithm = body['WrappingAlgorithm']! as String;
-        final der = RsaKeyHelper.decodePEM(_pkcs1Pem(publicKey));
+        final der = RsaKeyHelper.decodePEM(_spkiPem(publicKey));
         return FakeKeyService.json({
           'KeyId': body['KeyId'],
           'ImportToken': base64.encode([1, 2, 3]),
@@ -148,7 +149,7 @@ class FakeVaultTransit extends FakeKeyService {
   Future<http.Response> answer(http.Request request) async {
     if (request.url.path.endsWith('/transit/wrapping_key')) {
       return FakeKeyService.json({
-        'data': {'public_key': _pkcs1Pem(publicKey)},
+        'data': {'public_key': _spkiPem(publicKey)},
       });
     }
     if (request.url.path.endsWith('/import')) {
@@ -186,7 +187,7 @@ class FakeGcpKms extends FakeKeyService {
           '${path.substring(4).split('?').first}'
           '${request.method == 'POST' ? '/${request.url.queryParameters['importJobId']}' : ''}',
       'state': state,
-      if (state == 'ACTIVE') 'publicKey': {'pem': _pkcs1Pem(publicKey)},
+      if (state == 'ACTIVE') 'publicKey': {'pem': _spkiPem(publicKey)},
     };
     if (request.method == 'POST' && path.endsWith('/importJobs')) {
       return FakeKeyService.json(job('PENDING_GENERATION'));
