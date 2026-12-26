@@ -13,7 +13,7 @@
 ## Overview
 
 | Type | Kind | Purpose |
-| ---- | ---- | ------- |
+| --- | --- | --- |
 | `TomNativeCrypto` | abstract final class | Loads libsodium and BoringSSL and installs the engine and the signer behind tom_crypto |
 | `TomSodiumArgon2Engine` | class | A `TomArgon2Engine` over libsodium's `crypto_pwhash` |
 | `TomBoringJwsSigner` | class | A `TomJwsSigner` over BoringSSL: RS256 and ES256 |
@@ -136,7 +136,7 @@ or `dart test --run-skipped --tags benchmark`, which fails when a figure misses
 its target. On mbp (Apple Silicon), AOT:
 
 | Operation | Native | Target | Pure Dart |
-| --------- | ------ | ------ | --------- |
+| --- | --- | --- | --- |
 | Argon2id, 19 MiB, t=2, p=1 | 15–17 ms | 60 ms | 191 ms |
 | Argon2id, 64 MiB, t=2, p=1 | ~60 ms | 100 ms | ~600 ms |
 | RS256 sign, RSA 3072 | 1.5 ms | 3.4 ms | 5.2 ms |
@@ -152,5 +152,5 @@ was chosen over the host's OpenSSL because it ships with the package.
 ## Error keys
 
 | Key | Raised when |
-| --- | ----------- |
-| `native_crypto.error.boringssl` | BoringSSL refused to convert a key or could not complete a signature (`TomNativeCryptoException`, `operation` parameter). A signature that does not verify is `false`, not an error. |
+| --- | --- |
+| `native_crypto.error.boringssl` | BoringSSL refused to convert a key or could not complete a signature (`TomNativeCryptoException`). The message ends with BoringSSL's own error texts (e.g. `error:04000065:RSA routines:OPENSSL_internal:BAD_E_VALUE`); the parameters are `operation` and `boringssl`, the list of those texts. A signature that does not verify is `false`, not an error. |

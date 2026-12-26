@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart' as jwt;
@@ -24,6 +25,37 @@ void main() {
       expect(native, jwt.JWTAlgorithm.RS256.sign(private, body));
       expect(jwt.JWTAlgorithm.RS256.verify(public, body, native), isTrue);
       expect(signer.verify('RS256', public, body, native), isTrue);
+    });
+
+    test('an OpenSSL 3 key, whose d is reduced modulo lambda(n), signs '
+        'natively as in Dart', () {
+      final pem = File('test/fixtures/openssl3_lambda_private.pem')
+          .readAsStringSync();
+      final key = jwt.RSAPrivateKey(pem);
+      // pointycastle's exponent for this key is wrong; the signer must not
+      // hand it to BoringSSL.
+      expect(key.key.publicExponent, isNot(BigInt.from(65537)));
+      final native = signer.sign('RS256', key, body)!;
+      expect(native, jwt.JWTAlgorithm.RS256.sign(key, body));
+      final public = jwt.RSAPublicKey.raw(RsaKeyHelper.publicKeyOf(key.key));
+      expect(signer.verify('RS256', public, body, native), isTrue);
+    });
+
+    test('a signing failure names BoringSSL\'s own reason', () {
+      // A 384-bit key is too small for a SHA-256 PKCS #1 v1.5 signature.
+      final (tiny, _) = rsaKeyPairOf(384);
+      expect(
+        () => signer.sign('RS256', tiny, body),
+        throwsA(
+          isA<TomNativeCryptoException>()
+              .having((e) => e.key, 'key', 'native_crypto.error.boringssl')
+              .having(
+                (e) => e.defaultUserMessage,
+                'message',
+                matches(RegExp(r'RS256 sign: error:[0-9A-F]+:RSA')),
+              ),
+        ),
+      );
     });
 
     test('a 3072-bit key signs and verifies', () {

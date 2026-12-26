@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2
+
+- **Fixed: RS256 signing with an OpenSSL 3 key.** The signer handed BoringSSL
+  pointycastle's `RSAPrivateKey.publicExponent`, which inverts `d` modulo
+  (p−1)(q−1) and is wrong for about every second key whose private exponent was
+  reduced modulo λ(n), as `openssl genpkey` writes them with OpenSSL 3.
+  BoringSSL then refused to sign (`BAD_E_VALUE`), so a server whose key file
+  came from OpenSSL 3 failed every login. The exponent is now tom_crypto
+  1.19.0's `RsaKeyHelper.publicExponentOf`.
+- **Changed:** a `TomNativeCryptoException` names BoringSSL's own error texts,
+  in its message and its `boringssl` parameter, instead of discarding them.
+
 ## 0.1.1
 
 - **Fixed: a converted key is reused only for what it was converted for.**

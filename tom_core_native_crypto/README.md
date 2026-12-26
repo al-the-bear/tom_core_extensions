@@ -1,6 +1,6 @@
 # tom_core_native_crypto
 
-Published on pub.dev as [`tom_core_native_crypto` 0.1.1](https://pub.dev/packages/tom_core_native_crypto).
+Published on pub.dev as [`tom_core_native_crypto` 0.1.2](https://pub.dev/packages/tom_core_native_crypto).
 
 > **Attribution.** The Tom Framework is developed by Peter Nicolai Alexis Kyaw.
 > These packages are BSD-3-Clause licensed and published on pub.dev.
@@ -50,7 +50,7 @@ is dearer than RS256; natively it is by far the cheapest.
 ```yaml
 dependencies:
   tom_core_server: ^1.16.0
-  tom_core_native_crypto: ^0.1.1
+  tom_core_native_crypto: ^0.1.2
 ```
 
 Dart SDK `^3.13.3`.
@@ -88,8 +88,11 @@ converted to a BoringSSL key once, on first use, and kept with the
 key of the wrong kind answer `null` and are computed in Dart.
 
 A failure BoringSSL reports while converting a key or signing is a
-`TomNativeCryptoException` (`native_crypto.error.boringssl`); a signature that
-does not verify is `false`, never an exception.
+`TomNativeCryptoException` (`native_crypto.error.boringssl`) naming BoringSSL's
+own error texts; a signature that does not verify is `false`, never an
+exception. An RSA key's public exponent is computed from its private one
+(tom_crypto's `RsaKeyHelper.publicExponentOf`), so keys written by OpenSSL 3
+sign as pointycastle's own do.
 
 ## API
 

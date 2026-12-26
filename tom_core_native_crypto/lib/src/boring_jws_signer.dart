@@ -86,7 +86,11 @@ class TomBoringJwsSigner implements TomJwsSigner {
   // ---------------------------------------------------------------------------
 
   static _NativeKey _rsaPrivate(pc.RSAPrivateKey key) {
-    final n = key.modulus!, e = key.publicExponent!, d = key.privateExponent!;
+    // Not key.publicExponent: pointycastle inverts d modulo (p-1)(q-1), which
+    // is wrong for many OpenSSL 3 keys (d reduced modulo lambda(n)), and
+    // BoringSSL refuses to sign with a pair whose e does not fit d.
+    final n = key.modulus!, d = key.privateExponent!;
+    final e = RsaKeyHelper.publicExponentOf(key);
     final p = key.p!, q = key.q!;
     final rsa = ssl.RSA_new();
     _check(
@@ -352,12 +356,42 @@ class TomBoringJwsSigner implements TomJwsSigner {
 
   static void _check(bool ok, String what) {
     if (ok) return;
-    ssl.ERR_clear_error();
+    final reasons = _errorQueue();
     throw TomNativeCryptoException(
       'native_crypto.error.boringssl',
-      'BoringSSL could not compute $what.',
-      parameters: {'operation': what},
+      'BoringSSL could not compute $what'
+          '${reasons.isEmpty ? '' : ': ${reasons.join('; ')}'}.',
+      parameters: {'operation': what, 'boringssl': reasons},
     );
+  }
+
+  /// BoringSSL's error queue of this thread as its own texts, oldest first;
+  /// the queue is emptied.
+  static List<String> _errorQueue() {
+    final reasons = <String>[];
+    final buffer = _alloc<ffi.Char>(_errorTextLength);
+    try {
+      for (
+        var code = ssl.ERR_get_error();
+        code != 0;
+        code = ssl.ERR_get_error()
+      ) {
+        ssl.ERR_error_string_n(code, buffer, _errorTextLength);
+        reasons.add(_cString(buffer.cast<ffi.Uint8>()));
+      }
+    } finally {
+      _alloc.free(buffer);
+      ssl.ERR_clear_error();
+    }
+    return reasons;
+  }
+
+  static const int _errorTextLength = 256;
+
+  static String _cString(ffi.Pointer<ffi.Uint8> text) {
+    final bytes = text.asTypedList(_errorTextLength);
+    final end = bytes.indexOf(0);
+    return String.fromCharCodes(bytes.sublist(0, end < 0 ? bytes.length : end));
   }
 }
 

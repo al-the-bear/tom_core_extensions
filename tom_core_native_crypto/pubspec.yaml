@@ -4,7 +4,7 @@ description: >-
   verification (BoringSSL) for Tom servers, installed behind tom_crypto's
   TomPasswordHasher and TomJws with one call. Both libraries ship through Dart
   build hooks, so a program using this package is built with `dart build cli`.
-version: 0.1.1
+version: 0.1.2
 
 repository: https://github.com/al-the-bear/tom_core_extensions
 homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_native_crypto
@@ -29,8 +29,12 @@ dependencies:
   tom_basics: ^3.5.0
   # The seams this package fills: TomPasswordHasher.globalSettingArgon2Engine
   # and TomJws.globalSettingSigner.
-  tom_crypto: ^1.8.0
+  tom_crypto: ^1.19.0
 
 dev_dependencies:
   lints: ^6.0.0
   test: ^1.25.6
+
+# Test keys, never used for anything real (test/fixtures/README.md).
+false_secrets:
+  - /test/fixtures/
