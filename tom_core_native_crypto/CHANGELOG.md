@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1
+
+- **Fixed: a converted key is reused only for what it was converted for.**
+  `TomBoringJwsSigner` caches the BoringSSL form of a key per key object; a
+  cache hit answered any request, so a key converted for RS256 signed an RS384
+  or ES256 request with an RS256 signature, and a private key converted for
+  signing verified. It now declines what a first conversion declines.
+- Tests and the example use key pairs of their own instead of tom_crypto's
+  former sample keys.
+
 ## 0.1.0
 
 - **Native Argon2 and native RS256/ES256 for Tom servers.**

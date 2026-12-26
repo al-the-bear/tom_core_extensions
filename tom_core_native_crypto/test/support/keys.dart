@@ -27,11 +27,17 @@ import 'package:tom_crypto/tom_crypto.dart';
   );
 }
 
-/// tom_crypto's sample RSA pair (2048 bits), as dart_jsonwebtoken keys.
-(jwt.RSAPrivateKey, jwt.RSAPublicKey) rsaKeyPair() => (
-  jwt.RSAPrivateKey.raw(TomJwtConfiguration.sampleRsaPrivateKey),
-  jwt.RSAPublicKey.raw(TomJwtConfiguration.sampleRsaPublicKey),
-);
+/// The RSA pair of the test process (2048 bits), generated once, as
+/// dart_jsonwebtoken keys: tom_crypto commits no key.
+(jwt.RSAPrivateKey, jwt.RSAPublicKey) rsaKeyPair() => _rsaPair;
+
+final _rsaPair = rsaKeyPairOf(2048);
+
+/// The private key of [rsaKeyPair], as a pointycastle key.
+pc.RSAPrivateKey get testRsaPrivateKey => _rsaPair.$1.key;
+
+/// The public key of [rsaKeyPair], as a pointycastle key.
+pc.RSAPublicKey get testRsaPublicKey => _rsaPair.$2.key;
 
 /// A fresh RSA pair of [bits], as dart_jsonwebtoken keys.
 (jwt.RSAPrivateKey, jwt.RSAPublicKey) rsaKeyPairOf(int bits) {

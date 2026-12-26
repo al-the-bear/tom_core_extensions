@@ -9,9 +9,6 @@ import 'package:tom_core_native_crypto/tom_core_native_crypto.dart';
 import 'package:tom_crypto/tom_crypto.dart';
 
 Future<void> main() async {
-  // The token below encrypts its private claims with tom_crypto's published
-  // sample RSA pair, which only development mode permits.
-  TomDevMode.enabled = true;
   await TomNativeCrypto.install();
   assert(TomNativeCrypto.isInstalled);
 
@@ -38,13 +35,16 @@ Future<void> main() async {
           .generateKeyPair();
   final private = jwt.ECPrivateKey.raw(pair.privateKey);
   final public = jwt.ECPublicKey.raw(pair.publicKey);
+  // The RSA pair that would encrypt private claims: this example's own, since
+  // tom_crypto commits no key.
+  final rsa = getRsaKeyPair(RsaKeyHelper.getSecureRandom());
   final token = TomServerJwtToken(
     {'sub': 'alice'},
     signingConfiguration: TomJwtConfiguration(
       private,
       jwt.JWTAlgorithm.ES256,
-      TomJwtConfiguration.sampleRsaPrivateKey,
-      TomJwtConfiguration.sampleRsaPublicKey,
+      rsa.privateKey as RSAPrivateKey,
+      rsa.publicKey as RSAPublicKey,
     ),
   ).getJWT('tom');
   final dart = jwt.JWT.verify(token, public, issuer: 'tom');

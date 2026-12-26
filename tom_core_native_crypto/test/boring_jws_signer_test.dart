@@ -15,9 +15,6 @@ void main() {
     utf8.encode('eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJhIn0'),
   );
 
-  setUpAll(() => TomDevMode.enabled = true);
-  tearDownAll(() => TomDevMode.enabled = null);
-
   group('RS256', () {
     final (private, public) = rsaKeyPair();
 
@@ -91,6 +88,20 @@ void main() {
       expect(signer.verify('RS256', rsaPrivate, body, Uint8List(256)), isNull);
     });
 
+    test('a key converted once is not reused for another algorithm or '
+        'role', () {
+      // The conversion is cached per key object: a cache hit must decline
+      // what a first conversion declines, not sign RS384 or ES256 with the
+      // RS256 key it converted.
+      final (private, public) = rsaKeyPairOf(2048);
+      expect(signer.sign('RS256', private, body), isNotNull);
+      expect(signer.sign('RS384', private, body), isNull);
+      expect(signer.sign('ES256', private, body), isNull);
+      expect(signer.verify('RS256', private, body, Uint8List(256)), isNull);
+      expect(signer.verify('RS256', public, body, Uint8List(256)), isFalse);
+      expect(signer.sign('RS256', public, body), isNull);
+    });
+
     test('an EC key on another curve', () {
       final (k1Private, _) = ecKeyPair(curve: 'secp384r1');
       expect(signer.sign('ES256', k1Private, body), isNull);
@@ -127,8 +138,8 @@ void main() {
         final config = TomJwtConfiguration(
           private,
           algorithm,
-          TomJwtConfiguration.sampleRsaPrivateKey,
-          TomJwtConfiguration.sampleRsaPublicKey,
+          testRsaPrivateKey,
+          testRsaPublicKey,
         )..keyId = 'k1';
         final token = TomServerJwtToken({
           'sub': 'alice',

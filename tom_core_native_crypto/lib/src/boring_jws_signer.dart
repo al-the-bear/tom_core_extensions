@@ -53,7 +53,16 @@ class TomBoringJwsSigner implements TomJwsSigner {
     required bool private,
   }) {
     final cached = _converted[key];
-    if (cached != null) return cached;
+    if (cached != null) {
+      // A key converted once is reused only for what it was converted for:
+      // its algorithm, and its role (a private key signs, a public key
+      // verifies). Anything else is declined, as a first conversion would
+      // decline it — never answered with a signature of another algorithm.
+      final fits =
+          algorithm == (cached.isEc ? 'ES256' : 'RS256') &&
+          private == (key is jwt.RSAPrivateKey || key is jwt.ECPrivateKey);
+      return fits ? cached : null;
+    }
     final native = switch ((algorithm, key)) {
       ('RS256', final jwt.RSAPrivateKey k) when private => _rsaPrivate(k.key),
       ('RS256', final jwt.RSAPublicKey k) when !private => _rsaPublic(k.key),

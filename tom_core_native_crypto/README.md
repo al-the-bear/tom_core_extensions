@@ -1,6 +1,6 @@
 # tom_core_native_crypto
 
-Published on pub.dev as [`tom_core_native_crypto` 0.1.0](https://pub.dev/packages/tom_core_native_crypto).
+Published on pub.dev as [`tom_core_native_crypto` 0.1.1](https://pub.dev/packages/tom_core_native_crypto).
 
 > **Attribution.** The Tom Framework is developed by Peter Nicolai Alexis Kyaw.
 > These packages are BSD-3-Clause licensed and published on pub.dev.
@@ -8,7 +8,7 @@ Published on pub.dev as [`tom_core_native_crypto` 0.1.0](https://pub.dev/package
 Native password hashing and native token signing for Tom servers:
 
 | What | Library | Behind |
-| ---- | ------- | ------ |
+| --- | --- | --- |
 | Argon2id and Argon2i, one lane | libsodium (`crypto_pwhash`, through package `sodium`) | tom_crypto's `TomPasswordHasher.globalSettingArgon2Engine` |
 | RS256 and ES256, signing and verification | BoringSSL (through package `boring`, the bindings `package:webcrypto` is built on) | tom_crypto's `TomJws.globalSettingSigner` — token minting and `tom_core_server`'s `verifyBearerToken` |
 
@@ -33,7 +33,7 @@ with more than one lane, HS256, another curve — is computed in Dart.
 Measured on an Apple Silicon core (mbp), AOT-compiled, with `tool/bench.dart`:
 
 | Operation | Pure Dart (tom_crypto) | Native (this package) | Target: twice the reference |
-| --------- | ---------------------- | --------------------- | --------------------------- |
+| --- | --- | --- | --- |
 | Argon2id, OWASP minimum (19 MiB, t=2, p=1) | 191 ms | 15–17 ms | 60 ms (reference argon2 30 ms) |
 | Argon2id, tom_crypto's default (64 MiB, t=2, p=1) | ~600 ms | ~60 ms | the 50–100 ms band |
 | RS256 sign, RSA 3072 | 5.2 ms | 1.5 ms | 3.4 ms (OpenSSL 1.7 ms) |
@@ -50,7 +50,7 @@ is dearer than RS256; natively it is by far the cheapest.
 ```yaml
 dependencies:
   tom_core_server: ^1.16.0
-  tom_core_native_crypto: ^0.1.0
+  tom_core_native_crypto: ^0.1.1
 ```
 
 Dart SDK `^3.13.3`.
@@ -94,7 +94,7 @@ does not verify is `false`, never an exception.
 ## API
 
 | Type | What it is |
-| ---- | ---------- |
+| --- | --- |
 | `TomNativeCrypto` | `install()` loads libsodium and BoringSSL and installs both; `isInstalled`, `uninstall()` |
 | `TomSodiumArgon2Engine` | The `TomArgon2Engine` over libsodium |
 | `TomBoringJwsSigner` | The `TomJwsSigner` over BoringSSL |

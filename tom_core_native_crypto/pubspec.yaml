@@ -4,7 +4,7 @@ description: >-
   verification (BoringSSL) for Tom servers, installed behind tom_crypto's
   TomPasswordHasher and TomJws with one call. Both libraries ship through Dart
   build hooks, so a program using this package is built with `dart build cli`.
-version: 0.1.0
+version: 0.1.1
 
 repository: https://github.com/al-the-bear/tom_core_extensions
 homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_native_crypto
