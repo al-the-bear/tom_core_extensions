@@ -13,7 +13,7 @@ access. It carries bytes; what they mean stays between the ends.
 | `package:tom_core_relay/tom_core_relay.dart` | The relay server: `TomRelayApp`, `TomRelayConfig`, the rendezvous, the mailbox and the proofs, the tunnels, the limits, the annotated `TomRelayService` |
 | `package:tom_core_relay/client.dart` | Deprecated: re-exports [`tom_core_relay_client`](../tom_core_relay_client/README.md), the clients as a package of their own (`TomRelayClient`, `TomRelayPacer`, `TomRelayTunnelHost`, `TomRelayTunnelDevice`, `TomRelayTunnelSession`) without `tom_core_server` in its closure; it goes in the next major version |
 
-> **Status:** version 0.2.0. The API is unstable; version numbers are
+> **Status:** version 0.2.1. The API is unstable; version numbers are
 > publishing counters, and any release may break you.
 
 ## Features
@@ -40,7 +40,7 @@ access. It carries bytes; what they mean stays between the ends.
 
 ```yaml
 dependencies:
-  tom_core_relay: ^0.2.0
+  tom_core_relay: ^0.2.1
 ```
 
 A relay program initialises reflection (its own root, linked against this

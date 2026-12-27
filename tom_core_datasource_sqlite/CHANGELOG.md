@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- **Fixed:** the reflection segment is regenerated: it was behind
+  tom_core_server's current types (found by `buildkit :check`'s
+  `generated.fresh`).
+
 ## 0.1.0
 
 The first release: the SQLite driver of the Tom Framework's SQL data sources,

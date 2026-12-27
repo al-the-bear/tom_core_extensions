@@ -43,7 +43,7 @@ module's `example/<module>/migrations_sqlite/` tree.
 ```yaml
 dependencies:
   tom_core_server: ^1.20.0
-  tom_core_datasource_sqlite: ^0.1.0
+  tom_core_datasource_sqlite: ^0.1.1
 ```
 
 Dart SDK `^3.10.0`. Build a program that uses it with `dart build cli`.
@@ -120,6 +120,6 @@ dart run example/sqlite_datasource_example.dart
 
 ## Status
 
-Version **0.1.0**. `dart test` runs every suite against SQLite files in the
+Version **0.1.1**. `dart test` runs every suite against SQLite files in the
 system's temporary directory — no server, no container — and the example runs
 as a test of its own.

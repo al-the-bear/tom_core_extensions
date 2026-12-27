@@ -3,7 +3,7 @@ description: >-
   The SQLite driver of the Tom Framework's SQL data sources: SqliteDatasource,
   registered as the data-source type "sqlite", for tom_core_server's
   repositories, migrations and shared tenancy on one database file.
-version: 0.1.0
+version: 0.1.1
 
 repository: https://github.com/al-the-bear/tom_core_extensions
 homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_datasource_sqlite

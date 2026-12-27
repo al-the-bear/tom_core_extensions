@@ -3,7 +3,7 @@ description: >-
   A relay for Tom servers and their clients: WebSocket rendezvous, a
   store-and-forward mailbox with recipient proof, a reverse tunnel for servers
   behind NAT, and the paced clients.
-version: 0.2.0
+version: 0.2.1
 
 repository: https://github.com/al-the-bear/tom_core_extensions
 homepage: https://github.com/al-the-bear/tom_core_extensions/tree/main/tom_core_relay
