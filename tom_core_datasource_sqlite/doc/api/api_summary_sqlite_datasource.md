@@ -22,7 +22,7 @@ For settings, the write gate, session locks and the error keys, see
 Source: `lib/src/sqlite_datasource.dart`.
 
 | File | Declares |
-| ---- | -------- |
+| --- | --- |
 | `sqlite_datasource.dart` | `SqliteDatasource`, `SqliteDatasourceException` |
 
 A program opens the driver from configuration (`type: sqlite`), which finds it
@@ -56,13 +56,13 @@ SqliteDatasource()
 #### Static Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `memory` | `String` | `:memory:` — the `databaseName` of an in-memory database. |
 
 #### Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `busyTimeoutMs` | `int` | How long a statement waits for another process's lock on the file, and a writer of this isolate for the one before it (default `30000`). |
 | `journalMode` | `String` | The journal mode of a file database (default `wal`). |
 | `foreignKeys` | `bool` | Whether SQLite enforces foreign keys (default `true`). |
@@ -81,7 +81,7 @@ SqliteDatasource()
 #### Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `connect` | `Future<void> connect()` | *(override)* Opens the pool; an in-memory database's holds one connection. |
 | `openLink` | `Future<TomSqlLink> openLink()` | *(override)* Opens a connection: the busy timeout, the journal mode and `synchronous = NORMAL` for a file, foreign keys, `regexp`. |
 | `closeLink` | `Future<void> closeLink(TomSqlLink link)` | *(override)* Releases the write gate it holds and closes its statements and connection. |
@@ -116,7 +116,7 @@ the file.
 SqliteDatasourceException(
   String key,
   String defaultUserMessage, {
-  Map<String, dynamic>? parameters,
+  Map<String, Object?>? parameters,
   StackTrace? stack,
   Object? rootException,
   bool autoLog = false,

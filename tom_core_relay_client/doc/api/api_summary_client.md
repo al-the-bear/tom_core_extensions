@@ -174,7 +174,7 @@ TomRelayClient(
   Future<WebSocket> Function(Uri url, Map<String, String> headers)? connect,
   TomRelayPacer? pacer,
   this.timeout = const Duration(seconds: 30),
-}) : _http = httpClient ?? http.Client(),
+})
 ```
 
 #### Members

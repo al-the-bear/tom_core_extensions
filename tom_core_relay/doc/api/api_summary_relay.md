@@ -604,7 +604,6 @@ The relay's readiness analyzer.
 
 ```dart
 TomRelayReadiness(this.state, {TomFrameworkReadinessAnalyzer? framework})
-  : framework = framework ?? TomFrameworkReadinessAnalyzer()
 ```
 
 #### Members

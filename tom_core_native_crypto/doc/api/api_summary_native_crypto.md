@@ -22,7 +22,7 @@ For what each computes and declines, the build, and the measurements, see
 Source: `lib/src/`.
 
 | File | Declares |
-| ---- | -------- |
+| --- | --- |
 | `native_crypto.dart` | `TomNativeCrypto` |
 | `sodium_argon2_engine.dart` | `TomSodiumArgon2Engine` |
 | `boring_jws_signer.dart` | `TomBoringJwsSigner`, `TomNativeCryptoException` |
@@ -49,13 +49,13 @@ Not constructible.
 #### Static Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `isInstalled` | `bool` | *(getter)* Whether `install` has installed the engine and the signer and both are still the installed ones. |
 
 #### Static Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `install` | `static Future<void> install()` | Loads libsodium (once) and BoringSSL and installs them as `TomPasswordHasher.globalSettingArgon2Engine` and `TomJws.globalSettingSigner`. Calling it again installs the instances already loaded. Throws what loading a native library throws when the bundle's libraries are missing. |
 | `uninstall` | `static void uninstall()` | Removes what `install` installed. Test support. |
 
@@ -77,14 +77,14 @@ TomSodiumArgon2Engine(SodiumSumo sodium)
 #### Static Properties
 
 | Property | Type | Description |
-| -------- | ---- | ----------- |
+| --- | --- | --- |
 | `supportedVersion` | `int` | `0x13` — the Argon2 version libsodium computes. |
 | `argon2iMinimumIterations` | `int` | `3` — the fewest passes libsodium accepts for Argon2i. |
 
 #### Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `derive` | `Uint8List? derive(TomArgon2Request request)` | *(override)* The derived key, or `null` for Argon2d, version 1.0, more than one lane, a salt that is not 16 bytes, an output, a pass count or a memory size outside libsodium's bounds, or Argon2i with fewer than three passes. |
 
 ### TomBoringJwsSigner
@@ -104,7 +104,7 @@ TomBoringJwsSigner()
 #### Methods
 
 | Method | Signature | Description |
-| ------ | --------- | ----------- |
+| --- | --- | --- |
 | `sign` | `Uint8List? sign(String algorithm, jwt.JWTKey key, Uint8List body)` | *(override)* The signature, or `null` for another algorithm than RS256/ES256 or a key of the wrong kind (a public key, another curve). Throws `TomNativeCryptoException` when BoringSSL refuses the key. |
 | `verify` | `bool? verify(String algorithm, jwt.JWTKey key, Uint8List body, Uint8List signature)` | *(override)* Whether the signature verifies; `null` as for `sign`. A malformed signature is `false`. |
 
@@ -122,7 +122,7 @@ could not complete. Key: `native_crypto.error.boringssl`, with the
 TomNativeCryptoException(
   String key,
   String defaultUserMessage, {
-  Map<String, dynamic>? parameters,
+  Map<String, Object?>? parameters,
   Object? rootException,
 })
 ```
