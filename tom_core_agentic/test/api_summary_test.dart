@@ -19,6 +19,7 @@
 library;
 
 import 'dart:io';
+
 import 'package:test/test.dart';
 
 /// [path] with `/` between segments on every platform, as the documents and
@@ -480,7 +481,7 @@ void _unitRules() {
       test('its Overview table names every exported name', () {
         // A small unit's prose page Overview mirrors its surface as well, so
         // it is held to all of it — types, top-level functions and
-        // constants alike. tool/check_doc_overview_types.py compares types
+        // constants alike. The docs.overview-types rule compares types
         // only and skips a unit that exports none, which is exactly `mcp_auth`
         // and exactly the surface most easily got wrong.
         final sources = _exportedSources(unit);
