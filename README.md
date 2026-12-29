@@ -39,9 +39,10 @@ applications belongs in `tom_modules`.
 | [`tom_core_relay`](tom_core_relay/README.md) | A relay for Tom servers and their clients: WebSocket rendezvous (pairing under a nameplate and ticket, links), a store-and-forward mailbox read with the recipient's single-use proof, a reverse tunnel through which devices reach a server behind NAT end to end encrypted (Noise NK, X25519 + ML-KEM-768), its clients re-exported where the server shares them | `tom_core_server`, `tom_core_relay_client`, `tom_secure_link` |
 | [`tom_core_relay_client`](tom_core_relay_client/README.md) | The relay's clients without the server: pairing, links and the mailbox paced under the relay's per-address limits, the reverse tunnel's device and server ends with the end-to-end stream, the recipient proof and the tunnel wire; no `tom_core_server` in its closure, for phone and desktop apps | `tom_secure_link`, `http`, `crypto` |
 
-Each package keeps its user documentation in its own `doc/` folder. The
-documentation gates of `tom_core` (`tom_ai/core/tool/check_gates.py`) read this
-repository as well, so its packages are held to the same rules as the core's.
+Each package keeps its user documentation in its own `doc/` folder. The rules
+of `buildkit :check` hold this repository as they hold `tom_core`
+(`buildkit :check --scope "$PWD"` here); the settings are the agent container's
+`buildkit_master.yaml`, its `scopes:` entry for `tom_ai/core_extension`.
 
 ## License
 
