@@ -11,6 +11,6 @@ analyzer:
   errors:
     # This package takes workspace packages by relative path, the workspace's
     # development mode (`_agent_guidelines/dart/project_republishing.md`).
-    # It reaches pub.dev from the staged copy `_bin/publishing/` builds, which
+    # It reaches pub.dev from the staged copy `buildkit :publish` builds, which
     # writes every path dependency as a version.
     invalid_dependency: ignore
