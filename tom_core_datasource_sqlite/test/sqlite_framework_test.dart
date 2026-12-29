@@ -1,10 +1,13 @@
 /// tom_core_server's framework on SQLite: a repository, the reference
 /// migrations in SQLite's words applied by the migration orchestrator, the
 /// tables the stores create on first use, and the job queue working on them —
-/// each schema checked against the framework's declarations.
+/// each schema checked against the framework's declarations — and the
+/// versioning table's down script checksum, added to a table written before it
+/// and checked by a rollback.
 library;
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:test/test.dart';
 import 'package:tom_core_server/tom_core_server.dart';
@@ -296,5 +299,78 @@ CREATE TABLE tom_tenant (
         expect(report.converged, isTrue, reason: report.describe());
       },
     );
+
+    test('SFW-10: a versioning table written before the down script '
+        'checksum gains the column, records the down scripts, and a rollback '
+        'refuses a down script edited since', () async {
+      const schema = 'lite_rb';
+      final table = '${schema}_versioning';
+      for (final t in [table, 'lite_rb_one', 'lite_rb_two']) {
+        await dsi.datasource.executeCommand('DROP TABLE IF EXISTS $t');
+      }
+      // The versioning table as the adaptor wrote it before the column.
+      await dsi.datasource.executeCommand('''
+CREATE TABLE $table (
+  installedRank INTEGER PRIMARY KEY AUTOINCREMENT,
+  version INTEGER NOT NULL DEFAULT -1,
+  description VARCHAR(500) NOT NULL DEFAULT '',
+  script TEXT NOT NULL DEFAULT '',
+  checksum VARCHAR(200) NOT NULL DEFAULT '',
+  installedBy VARCHAR(63) NOT NULL DEFAULT '',
+  installedOn DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  executionTimeMs INTEGER NOT NULL DEFAULT 0,
+  success INTEGER NOT NULL DEFAULT 0
+)''');
+      final root = Directory.systemTemp.createTempSync('lite_rollback_');
+      addTearDown(() => root.deleteSync(recursive: true));
+      final dir = Directory('${root.path}/system/$sqliteTestDatasource/$schema')
+        ..createSync(recursive: true);
+      void file(String name, String sql) =>
+          File('${dir.path}/$name').writeAsStringSync(sql);
+      file('[0]-create_one.sql', 'CREATE TABLE lite_rb_one (id INTEGER);');
+      file('[0]-create_one.down.sql', 'DROP TABLE lite_rb_one;');
+      file('[1]-create_two.sql', 'CREATE TABLE lite_rb_two (id INTEGER);');
+      file('[1]-create_two.down.sql', 'DROP TABLE lite_rb_two;');
+
+      TomDbMigrations.resetRuns();
+      final result = await TomDbMigrations.migrateAll(root.path);
+      expect(result.failed, isEmpty, reason: '$result');
+      final recorded = await dsi.datasource.executeQuery<TomDbVersion>(
+        'SELECT installedRank, version, description, checksum, downChecksum, '
+        'installedBy, installedOn, executionTimeMs, success, script '
+        'FROM $table ORDER BY installedRank',
+      );
+      expect(recorded.map((v) => v.downChecksum), [
+        TomSqlMigrationAdaptor.checksumOf('DROP TABLE lite_rb_one;'),
+        TomSqlMigrationAdaptor.checksumOf('DROP TABLE lite_rb_two;'),
+      ]);
+
+      file('[1]-create_two.down.sql', 'DROP TABLE lite_rb_one;');
+      await expectLater(
+        TomDbMigrations.rollback(
+          root.path,
+          datasource: sqliteTestDatasource,
+          schema: schema,
+          toVersion: 0,
+        ),
+        throwsA(
+          isA<TomServerException>().having(
+            (e) => e.key,
+            'key',
+            'sqlite_migration.rollback_migration.down_script_changed',
+          ),
+        ),
+      );
+      file('[1]-create_two.down.sql', 'DROP TABLE lite_rb_two;');
+      expect(
+        await TomDbMigrations.rollback(
+          root.path,
+          datasource: sqliteTestDatasource,
+          schema: schema,
+          toVersion: 0,
+        ),
+        [1],
+      );
+    });
   });
 }
