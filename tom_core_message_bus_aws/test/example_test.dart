@@ -1,7 +1,7 @@
 /// The package example runs to the end against LocalStack: its checks
 /// throw on a violated expectation, so exit code 0 is the verification.
 ///
-/// `@Tags(['aws'])`: run by `tool/run_aws_tests.sh`.
+/// `@Tags(['aws'])`: run by `testkit :test --profile aws`.
 @Tags(['aws'])
 library;
 

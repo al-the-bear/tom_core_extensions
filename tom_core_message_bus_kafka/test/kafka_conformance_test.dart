@@ -1,7 +1,7 @@
 /// The bus's conformance suite against a Kafka REST proxy, and the server's bus
 /// relay publishing through the adapter.
 ///
-/// `@Tags(['kafka'])`, self-skipping unless `tool/run_kafka_tests.sh`
+/// `@Tags(['kafka'])`, self-skipping unless `testkit :test --profile kafka`
 /// started a proxy and named it in `TOM_KAFKA_REST_TEST_URL`.
 @Tags(['kafka'])
 library;
@@ -19,7 +19,8 @@ final String? _url = Platform.environment['TOM_KAFKA_REST_TEST_URL'];
 
 void main() {
   final skip = _url == null
-      ? 'TOM_KAFKA_REST_TEST_URL is not set — run tool/run_kafka_tests.sh'
+      ? 'TOM_KAFKA_REST_TEST_URL is not set — run '
+            'testkit :test --profile kafka'
       : null;
 
   Future<TomKafkaMessageBus> connect() =>

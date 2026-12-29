@@ -1,5 +1,5 @@
 /// Writing to Secrets Manager and Parameter Store against LocalStack,
-/// started by `tool/run_aws_emulator_tests.sh`: put, read back, a second
+/// started by `testkit :test --profile aws`: put, read back, a second
 /// version, tags with the writer's, listing by labels, delete. Skips itself
 /// when nothing answers at `AWS_TEST_ENDPOINT` (default
 /// `http://127.0.0.1:14566/`). LocalStack does not enforce IAM, so the
@@ -38,7 +38,7 @@ void main() async {
   final reachable = await _reachable();
   final skip = reachable
       ? null
-      : 'No LocalStack at $_endpoint — run tool/run_aws_emulator_tests.sh';
+      : 'No LocalStack at $_endpoint — run testkit :test --profile aws';
   // Unique per run, so a run against a long-lived LocalStack sees its own.
   final run = Random().nextInt(1 << 30).toRadixString(36);
 

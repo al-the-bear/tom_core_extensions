@@ -2,8 +2,8 @@
 /// The message bus over Azure Service Bus: two consumer groups receiving every
 /// order, and a message no consumer can handle dead-lettered.
 ///
-/// Needs Service Bus at `TOM_AZURE_SB_CONNECTION` — by default the emulator,
-/// as `tool/run_azure_tests.sh` starts it (AMQP on `TOM_AZURE_SB_AMQP_PORT`,
+/// Needs Service Bus at `TOM_AZURE_SB_CONNECTION` — by default the emulator, as
+/// `testkit :test --profile azure` starts it (AMQP on `TOM_AZURE_SB_AMQP_PORT`,
 /// 15672, and the management API on `TOM_AZURE_SB_HTTP_PORT`, 15300). Run with
 /// `dart run example/azure_message_bus_example.dart`; every step checks its own
 /// result.

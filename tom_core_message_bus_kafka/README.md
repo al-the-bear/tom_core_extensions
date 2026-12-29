@@ -11,7 +11,7 @@ offset commit, redelivery in place, and ordering per key. It passes the bus's
 conformance suite, the ordering test included, against a real cluster.
 
 | Library | Holds |
-| ------- | ----- |
+| --- | --- |
 | `package:tom_core_message_bus_kafka/tom_core_message_bus_kafka.dart` | `TomKafkaMessageBus` |
 
 ## Overview
@@ -56,7 +56,7 @@ front of the cluster.
 ## Features
 
 | Feature | What it does |
-| ------- | ------------ |
+| --- | --- |
 | `TomKafkaMessageBus.connect` | Answers a bus over the REST proxy at a URI once the proxy named its cluster; a proxy that does not is refused with `message_bus.kafka.unreachable`. |
 | `TomKafkaMessageBus(proxy, ...)` | A bus over the proxy at `proxy`, with the HTTP client given or a `TomResilientClient`. |
 | A topic per topic | A Kafka topic of the same name, created on first use with `partitions` partitions (3) and the optional `replicationFactor`; a topic that exists is taken as it is. |
@@ -101,7 +101,7 @@ runs two checked steps against a REST proxy: two consumer groups each receiving
 an order, and a message rejected without requeue arriving on the dead-letter
 topic with its reason. It reads the proxy address from
 `TOM_KAFKA_REST_TEST_URL` (`http://127.0.0.1:8082` by default);
-`tool/run_kafka_tests.sh` shows the two containers it needs.
+the `kafka` test profile of `buildkit.yaml` shows the two containers it needs.
 
 ```bash
 dart run example/kafka_message_bus_example.dart
@@ -127,7 +127,7 @@ dart run example/kafka_message_bus_example.dart
 ## Documentation
 
 | Document | Covers |
-| -------- | ------ |
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of this package's documentation |
 | [doc/kafka_message_bus.md](doc/kafka_message_bus.md) | Connecting, the REST proxy, the mapping onto Kafka, groups, settling and dead letters, ordering per key, the error keys and running the suite |
 | [doc/api/api_summary_kafka_message_bus.md](doc/api/api_summary_kafka_message_bus.md) | Every public member, with signatures |
@@ -136,7 +136,7 @@ dart run example/kafka_message_bus_example.dart
 ## Dependencies
 
 | Dependency | Kind | For |
-| ---------- | ---- | --- |
+| --- | --- | --- |
 | `http` | runtime | The requests to the REST proxy |
 | `tom_core_message_bus` | runtime | `TomMessageBus`, `TomBusMessage`, `TomBusCodec`, `TomBusTrace`, `tomDispatch`, `tomDeadLetter`, `tomCheckSubscription`, `TomBusException` |
 | `tom_core_kernel` | runtime | `TomResilientClient`, the exception base and `tomLog` |
@@ -148,6 +148,6 @@ dart run example/kafka_message_bus_example.dart
 Version **0.1.0**. `dart test` runs the offline unit suite
 (`test/kafka_bus_test.dart`, against a mock proxy); the tests tagged `kafka` —
 the bus's conformance suite, the relay and shared-group tests and the example —
-skip themselves without a proxy. `tool/run_kafka_tests.sh` starts Redpanda and
-Confluent REST Proxy in Docker, runs them and fails when every one of them
+skip themselves without a proxy. `testkit :test --profile kafka` starts Redpanda
+and Confluent REST Proxy in Docker, runs them and fails when every one of them
 skipped: all 23 pass, MB-C18, the ordering test, among them.

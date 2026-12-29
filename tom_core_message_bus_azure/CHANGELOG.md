@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The `azure` suite runs with `testkit :test --profile azure`, declared in the
+  `test-profiles:` section of `buildkit.yaml` over
+  `tool/emulator/docker-compose.yaml`; `tool/run_azure_tests.sh` is gone.
+
 ## 0.1.0
 
 The first release: the Azure adapter of the Tom message bus, in

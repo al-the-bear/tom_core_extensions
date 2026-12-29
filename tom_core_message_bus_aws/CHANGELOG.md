@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The `aws` suite runs with `testkit :test --profile aws`, declared in the
+  `test-profiles:` section of `buildkit.yaml`; `tool/run_aws_tests.sh` is gone.
+
 ## 0.1.1
 
 - The signer comes from `tom_core_cloud_credentials` instead of

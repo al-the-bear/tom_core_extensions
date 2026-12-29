@@ -6,8 +6,8 @@
 /// `AZURE_TENANT_ID` / `AZURE_CLIENT_ID` / `AZURE_CLIENT_SECRET`, or uses the
 /// host's managed identity. So that this example runs anywhere, a stand-in
 /// answers Entra ID's token endpoint and Key Vault's REST API in-process;
-/// against Azure drop the `httpClient` argument. `tool/run_azure_emulator_tests.sh`
-/// runs the same flow against Lowkey Vault.
+/// against Azure drop the `httpClient` argument.
+/// `testkit :test --profile azure` runs the same flow against Lowkey Vault.
 ///
 /// Run with `dart run example/azure_secrets_example.dart`.
 library;

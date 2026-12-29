@@ -11,7 +11,7 @@ JetStream's `+ACK`, `-NAK` and `+TERM`. It passes the bus's conformance suite
 against a real server.
 
 | Library | Holds |
-| ------- | ----- |
+| --- | --- |
 | `package:tom_core_message_bus_nats/tom_core_message_bus_nats.dart` | `TomNatsMessageBus` |
 
 ## Overview
@@ -54,7 +54,7 @@ Dart SDK `^3.10.0`. The server must run with JetStream enabled
 ## Features
 
 | Feature | What it does |
-| ------- | ------------ |
+| --- | --- |
 | `TomNatsMessageBus.connect` | Connects to a NATS server and answers a bus that owns the connection; an unreachable server is refused with `message_bus.nats.unreachable`. |
 | `TomNatsMessageBus(client, ...)` | A bus over a `dart_nats` `Client` connected by the caller — with whatever TLS and credentials that connection carries. |
 | A stream per topic | `TOMBUS_<topic>_<hash>`, holding the subject `<subjectPrefix>.<topic>`, created on first use with the bus's `retention` as its maximum age. |
@@ -120,7 +120,7 @@ dart run example/nats_message_bus_example.dart
 ## Documentation
 
 | Document | Covers |
-| -------- | ------ |
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of this package's documentation |
 | [doc/nats_message_bus.md](doc/nats_message_bus.md) | Connecting, the mapping onto JetStream, groups, settling and dead letters, retention and the duplicate window, the error keys and running the suite |
 | [doc/api/api_summary_nats_message_bus.md](doc/api/api_summary_nats_message_bus.md) | Every public member, with signatures |
@@ -129,7 +129,7 @@ dart run example/nats_message_bus_example.dart
 ## Dependencies
 
 | Dependency | Kind | For |
-| ---------- | ---- | --- |
+| --- | --- | --- |
 | `dart_nats` | runtime | The NATS client: the connection, JetStream streams, durable pull consumers, ack / nak / term |
 | `tom_core_message_bus` | runtime | `TomMessageBus`, `TomBusMessage`, `TomBusCodec`, `TomBusTrace`, `tomDispatch`, `tomDeadLetter`, `tomCheckSubscription`, `TomBusException` |
 | `tom_core_kernel` | runtime | The exception base and `tomLog` |
@@ -140,10 +140,10 @@ dart run example/nats_message_bus_example.dart
 
 Version **0.1.0**. `dart test` runs the offline unit suite
 (`test/nats_bus_test.dart`); the tests tagged `nats` — the bus's conformance
-suite, the relay tests, the refusals and the example — skip themselves without
-a server. `tool/run_nats_tests.sh` starts `nats:2.10-alpine` with JetStream in
-Docker, runs them and fails when every one of them skipped: 27 pass and MB-C18,
-the ordering test, is skipped because the bus declares no ordering per key.
-Among them is NB-V1 (`test/nats_invalidation_test.dart`): the server's
+suite, the relay tests, the refusals and the example — skip themselves without a
+server. `testkit :test --profile nats` starts `nats:2.10-alpine` with JetStream
+in Docker, runs them and fails when every one of them skipped: 27 pass and
+MB-C18, the ordering test, is skipped because the bus declares no ordering per
+key. Among them is NB-V1 (`test/nats_invalidation_test.dart`): the server's
 `TomBusInvalidationChannel` between two isolates over NATS, a grant revoked on
 one node refused on the other within the channel's bound.

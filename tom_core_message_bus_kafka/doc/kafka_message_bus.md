@@ -55,7 +55,7 @@ final bus = TomKafkaMessageBus(
 ```
 
 | Parameter | Default | Meaning |
-| --------- | ------- | ------- |
+| --- | --- | --- |
 | `partitions` | 3 | The partition count of a topic the bus creates — the most consumers of a group that read at once. |
 | `replicationFactor` | the cluster's default | The replication factor of a topic the bus creates. |
 | `fetchWait` | 500 ms | How long one fetch waits for records; also the longest a `cancel` waits, and the pause before a failed fetch or dead letter is tried again. |
@@ -70,7 +70,7 @@ The bus speaks the Kafka REST Proxy API as Confluent REST Proxy
 (`cp-kafka-rest`) serves it:
 
 | Call | API | For |
-| ---- | --- | --- |
+| --- | --- | --- |
 | `GET /v3/clusters` | v3 | The cluster id |
 | `POST /v3/clusters/<cluster>/topics`, `GET .../topics/<topic>` | v3 | Creating a topic, and telling an existing one from a refusal |
 | `POST /topics/<topic>` | v2 | Producing a record (`application/vnd.kafka.json.v2+json`) |
@@ -109,7 +109,7 @@ once publishes them in sequence, or passes a client with another policy.
 ## The Mapping onto Kafka
 
 | Contract | Kafka |
-| -------- | ----- |
+| --- | --- |
 | A topic | A Kafka topic of the same name, created with `partitions` partitions on first use |
 | A consumer group | A Kafka consumer group of the same name |
 | An ephemeral group | A consumer group of the bus's own, `<group>.<bus id>`, that commits no offset |
@@ -206,7 +206,7 @@ is decoded, the handler runs inside `TomBusTrace.delivering`, and the outcome
 is mapped onto Kafka:
 
 | Outcome | What the consumer does |
-| ------- | ---------------------- |
+| --- | --- |
 | Acknowledged (the handler returned or called `ack`) | Commits the record's offset |
 | Requeued (the handler threw or called `reject()`) below `maxDeliveries` | Waits `redeliveryDelay` and handles the record again, as the next attempt |
 | Requeued at attempt `maxDeliveries` | A dead letter with the reason `max-deliveries`, then the commit |
@@ -276,7 +276,7 @@ made it. A second call is the same close.
 Every refusal is a `TomBusException`, with its key and parameters.
 
 | Key | Raised when | Parameters |
-| --- | ----------- | ---------- |
+| --- | --- | --- |
 | `message_bus.kafka.unreachable` | The proxy did not name its cluster, at `connect` or on first use | `proxy` |
 | `message_bus.kafka.invalid_topic` | A topic that is no Kafka topic name, on `publish` or `subscribe` | `topic` |
 | `message_bus.kafka.topic_failed` | The topic could not be created and does not exist | `topic` |
@@ -302,24 +302,23 @@ The bus's own keys — `message_bus.closed`, `message_bus.subscribe.invalid`,
 ## Verification
 
 | Suite | Settles |
-| ----- | ------- |
+| --- | --- |
 | `test/kafka_bus_test.dart` | Offline, against a mock proxy. KB-U1 a topic that is no Kafka topic name refused with `message_bus.kafka.invalid_topic`; KB-U2 a message surviving its record envelope; KB-U3 an unreachable proxy refused at `connect` with `message_bus.kafka.unreachable`; KB-U4 a topic the cluster refuses to create (`message_bus.kafka.topic_failed`); KB-U5 a topic that exists taken as it is; KB-U6 a record the cluster does not take (`message_bus.kafka.publish_failed`); KB-U7 a consumer instance the proxy refuses (`message_bus.kafka.consumer_failed`); KB-U8 a closed bus refusing to publish (`message_bus.closed`); KB-U9 ordering per key declared. |
 | `test/kafka_conformance_test.dart` | Tagged `kafka`. The bus's conformance suite, MB-C1 to MB-C20, against a REST proxy in front of a cluster, MB-C18 included; KB-I1 a message queued on `TomBusRelay` reaching a Kafka consumer once, under its id and key; KB-I2 two consumers of a group sharing its partitions, each of sixty keyed records handled once and both consumers handling some. Skips itself unless `TOM_KAFKA_REST_TEST_URL` names a proxy. |
 | `test/example_test.dart` | Tagged `kafka`. The example runs to the end against the proxy. |
 
 ```bash
-dart test                     # the unit suite; the kafka tests skip
-./tool/run_kafka_tests.sh     # the kafka suite against Redpanda and REST Proxy containers
+dart test                       # the unit suite; the kafka tests skip
+testkit :test --profile kafka   # the kafka suite against Redpanda and REST Proxy
 ```
 
-`tool/run_kafka_tests.sh` starts two containers on a Docker network of their
-own: Redpanda (`redpandadata/redpanda:v24.2.7`, one container serving the
-Kafka API, with 1 GB of memory) as the cluster, and Confluent REST Proxy
-(`confluentinc/cp-kafka-rest:7.7.1`) in front of it on `127.0.0.1:18092`
-(`KAFKA_REST_TEST_PORT` overrides the port, `REDPANDA_IMAGE` and
-`KAFKA_REST_IMAGE` the images). It waits until the proxy answers
-`/v3/clusters`, runs `dart test --tags kafka` with `TOM_KAFKA_REST_TEST_URL`
-pointing at it, and removes both containers and the network. A run in which
-every test skipped is reported as a failure, because it means the proxy never
-answered. It needs Docker. The suite's result: 23 passed, none skipped; the
-nine untagged unit tests pass without a cluster.
+The `kafka` test profile of `buildkit.yaml` starts two containers from
+`tool/emulator/docker-compose.yaml`, on a Docker network of their own: Redpanda
+(`redpandadata/redpanda:v24.2.7`, one container serving the Kafka API, with 1 GB
+of memory) as the cluster, and Confluent REST Proxy
+(`confluentinc/cp-kafka-rest:7.7.1`) in front of it on `127.0.0.1:18092`. It
+waits until the proxy answers `/v3/clusters`, runs `dart test --tags kafka` with
+`TOM_KAFKA_REST_TEST_URL` pointing at it, and removes both containers and the
+network. A run in which every test skipped is reported as a failure, because it
+means the proxy never answered. It needs Docker. The suite's result: 23 passed,
+none skipped; the nine untagged unit tests pass without a cluster.

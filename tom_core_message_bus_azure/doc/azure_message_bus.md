@@ -43,7 +43,7 @@ final bus = TomServiceBusMessageBus(
 ```
 
 | Parameter | Default | Meaning |
-| --------- | ------- | ------- |
+| --- | --- | --- |
 | `host` | — | The namespace's host name |
 | `credential` | — | A `TomServiceBusSasKey` or a `TomServiceBusTokenCredential` — see [Authentication](#authentication) |
 | `amqpPort` | `5671` | The AMQP port |
@@ -78,7 +78,7 @@ SQL Edge database it keeps its state in.
 ## Authentication
 
 | Credential | The AMQP connection | The management API |
-| ---------- | ------------------- | ------------------ |
+| --- | --- | --- |
 | `TomServiceBusSasKey(keyName, key)` | SASL `PLAIN` with the key name and the key | A shared access signature for the request's resource |
 | `TomServiceBusSasKey(keyName, key, claimsBased: true)` | SASL `ANONYMOUS`, then a shared access signature per entity on `$cbs` (`servicebus.windows.net:sastoken`) | A shared access signature |
 | `TomServiceBusTokenCredential(token, lifetime:)` | SASL `ANONYMOUS`, then the Microsoft Entra ID token per entity on `$cbs` (`jwt`) | `Authorization: Bearer <token>` |
@@ -110,7 +110,7 @@ attach as `message_bus.azure.consumer_failed` or the send as
 `AmqpConnection` is the part of AMQP 1.0 (OASIS) a message bus needs:
 
 | Part | What there is |
-| ---- | ------------- |
+| --- | --- |
 | Types | Every primitive type, lists, maps, arrays and described types (`AmqpWriter`, `AmqpReader`, `amqpEncode`, `amqpDecode`); unsigned integers and symbols as `AmqpUbyte`, `AmqpUshort`, `AmqpUint`, `AmqpUlong`, `AmqpSymbol` |
 | Security | SASL `PLAIN` and `ANONYMOUS` (`AmqpSasl`), over TLS when `secure`; the claims-based security exchange (`putToken`) |
 | Connection | `open` and `close`, frames split to the peer's maximum frame size, an empty frame every half of the peer's idle timeout |
@@ -144,7 +144,7 @@ Entra ID credential (see [Authentication](#authentication)).
 ## The Mapping onto Service Bus
 
 | Contract | Service Bus |
-| -------- | ----------- |
+| --- | --- |
 | A topic | A topic, `<namePrefix>-<topic>-<hash>` |
 | A consumer group | A subscription of the topic, `<group>-<hash>` |
 | An ephemeral group | A subscription of the bus's own, under a fresh name, deleted when its last consumer cancels |
@@ -244,7 +244,7 @@ A closed bus refuses to publish and to subscribe (`message_bus.closed`).
 ## Error Keys
 
 | Key | Raised when |
-| --- | ----------- |
+| --- | --- |
 | `message_bus.azure.connection_string_invalid` | A connection string lacks `Endpoint`, `SharedAccessKeyName` or `SharedAccessKey` |
 | `message_bus.azure.management_failed` | The management API answered a status of 300 or above other than an accepted one |
 | `message_bus.azure.publish_failed` | A message could not be sent to its topic |
@@ -266,17 +266,18 @@ encoding).
 ## Verification
 
 | Suite | What it covers |
-| ----- | -------------- |
+| --- | --- |
 | `test/amqp_codec_test.dart` | ZB-U1 to ZB-U10 and ZB-U14 to ZB-U18, offline: every primitive type, the compact encodings, nested and large lists and maps, arrays, malformed bytes; the message sections and the outcomes; the shared access signature; subscription and topic names; connection strings, and the one refused without a key; ZB-U14, ZB-U15: the management API's shared access signature and Entra ID bearer token, and its refusals; ZB-U16 to ZB-U18: a closed bus's publish, a send to a port nothing listens on and a management API that cannot be reached, each with its error key |
 | `test/amqp_connection_test.dart` | ZB-U11 to ZB-U13, against a scripted AMQP peer in the same process: SASL `PLAIN`, `open` and `begin`, a send accepted by the peer; a link attached after another was detached, receiving its credit and its deliveries under the peer's handle; ZB-U13, a token put on `$cbs`, accepted and refused |
 | `test/azure_conformance_test.dart` | Tagged `azure`: the bus's conformance suite MB-C1 to MB-C20 twice — authenticated with SASL `PLAIN`, and authorized through claims-based security — and ZB-I1, the bus relay publishing through Service Bus |
 | `test/example_test.dart` | Tagged `azure`: the example runs green |
 
-`tool/run_azure_tests.sh` starts the emulator and its database in Docker,
-waits until the emulator reports itself up, runs the `azure` tests and fails
-when every one of them skipped. 40 tests pass and 2 are skipped, MB-C18 in
-each authentication mode.
+The `azure` test profile of `buildkit.yaml` starts the emulator and its database
+in Docker (`tool/emulator/docker-compose.yaml`), waits until the emulator's
+management API answers its health check, runs the `azure` tests and fails when
+every one of them skipped. 40 tests pass and 2 are skipped, MB-C18 in each
+authentication mode.
 
 ```bash
-tool/run_azure_tests.sh
+testkit :test --profile azure
 ```

@@ -128,12 +128,11 @@ implementations Tom UAM measured on the same machine
 (`tom_uam/tom_specs/phase2_solution_blueprint/spikes/crypto_bench/results.md`):
 
 ```bash
-dart build cli -t tool/bench.dart -o build/bench
-build/bench/bundle/bin/bench
+buildkit :bench                          # AOT-compiled, every figure as a [PERF] line
+testkit :test --profile benchmark        # fails when a figure misses its target
 ```
 
-or `dart test --run-skipped --tags benchmark`, which fails when a figure misses
-its target. On mbp (Apple Silicon), AOT:
+On mbp (Apple Silicon), AOT:
 
 | Operation | Native | Target | Pure Dart |
 | --- | --- | --- | --- |

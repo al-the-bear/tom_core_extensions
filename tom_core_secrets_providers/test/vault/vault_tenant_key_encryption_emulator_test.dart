@@ -1,5 +1,5 @@
 /// A tenant's own key in Vault Transit (a dev server, started by
-/// `tool/run_vault_emulator_tests.sh`): its keys sign while the key exists,
+/// `testkit :test --profile vault`): its keys sign while the key exists,
 /// stop once it is deleted, and re-wrap under the new version after the
 /// tenant rotates it. Skips itself when no Vault answers at `VAULT_TEST_ADDR`.
 @Tags(['emulator'])
@@ -88,6 +88,6 @@ void main() async {
     ),
     skip: reachable
         ? null
-        : 'No Vault at $_address — run tool/run_vault_emulator_tests.sh',
+        : 'No Vault at $_address — run testkit :test --profile vault',
   );
 }

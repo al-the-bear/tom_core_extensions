@@ -1,7 +1,7 @@
 /// The package example runs to the end against a NATS server: its checks
 /// throw on a violated expectation, so exit code 0 is the verification.
 ///
-/// `@Tags(['nats'])`: run by `tool/run_nats_tests.sh`.
+/// `@Tags(['nats'])`: run by `testkit :test --profile nats`.
 @Tags(['nats'])
 library;
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The `gcp` suite runs with `testkit :test --profile gcp`, declared in the
+  `test-profiles:` section of `buildkit.yaml`; `tool/run_gcp_tests.sh` is gone.
+
 ## 0.3.0
 
 - **Breaking:** `TomPubSubMessageBus.metadataServer` is

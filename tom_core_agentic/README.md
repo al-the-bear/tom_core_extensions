@@ -518,8 +518,10 @@ unreachable transport **fails**.
   Code login.
 - `AGENT_SDK_RECORD=1` beside either re-records
   `test/fixtures/sdk_messages/<transport>_agent_run.json` through
-  `test/agent_sdk/event_stream_live_test.dart`. `tool/write_trail_replay.dart` turns a
-  recording into the run events a UI test's stand-in transport replays.
+  `test/agent_sdk/event_stream_live_test.dart`.
+  `buildkit :tool write-trail-replay <recording.json> <out.json>`
+  (`tool/write_trail_replay.dart`) turns a recording into the run events a UI
+  test's stand-in transport replays.
 - `AGENT_SDK_LIVE_MEASURE=1` runs the stall-gap measurement (~170k input
   tokens per transport).
 

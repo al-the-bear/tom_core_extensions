@@ -3,3 +3,20 @@
 
 project_id: MBRABBIT
 natures: [tom-framework]
+
+# The adapter's `rabbitmq` suite (the bus's conformance suite, the bus relay
+# publishing through RabbitMQ, the refusals and the example) against a
+# RabbitMQ broker in a container: `testkit :test --profile rabbitmq`. The
+# broker is ready when its management API reports the AMQP listener up. A run
+# in which every test skipped (the broker never answered) fails.
+test-profiles:
+  rabbitmq:
+    services:
+      - image: rabbitmq:3.13-management-alpine
+        ports: {"5672": 15673, "15672": 15675}
+        ready:
+          http: "http://guest:guest@127.0.0.1:15675/api/health/checks/port-listener/5672"
+          timeout: 180s
+    env: {TOM_RABBITMQ_TEST_URL: "amqp://guest:guest@127.0.0.1:15673/"}
+    tags: [rabbitmq]
+    all-skipped: fail

@@ -1,5 +1,5 @@
 /// A tenant's own key in AWS KMS (LocalStack, started by
-/// `tool/run_aws_emulator_tests.sh`): its keys sign while the key is
+/// `testkit :test --profile aws`): its keys sign while the key is
 /// enabled, stop once it is disabled, and re-wrap when the tenant moves to a
 /// new key. Skips itself when nothing answers at `AWS_TEST_ENDPOINT`.
 @Tags(['emulator'])
@@ -73,6 +73,6 @@ void main() async {
     skip: reachable
         ? null
         : 'No LocalStack KMS at $_endpoint — run '
-              'tool/run_aws_emulator_tests.sh',
+              'testkit :test --profile aws',
   );
 }

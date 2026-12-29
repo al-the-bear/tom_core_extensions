@@ -1,7 +1,7 @@
 /// The package example runs to the end against the Pub/Sub emulator: its checks
 /// throw on a violated expectation, so exit code 0 is the verification.
 ///
-/// `@Tags(['gcp'])`: run by `tool/run_gcp_tests.sh`.
+/// `@Tags(['gcp'])`: run by `testkit :test --profile gcp`.
 @Tags(['gcp'])
 library;
 

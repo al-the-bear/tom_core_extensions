@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The `kafka` suite runs with `testkit :test --profile kafka`, declared in the
+  `test-profiles:` section of `buildkit.yaml`; Redpanda and Confluent REST
+  Proxy are the services of `tool/emulator/docker-compose.yaml`.
+  `tool/run_kafka_tests.sh` is gone.
+
 ## 0.1.0
 
 The first release: the Kafka adapter of the Tom message bus, in

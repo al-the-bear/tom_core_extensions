@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The `nats` suite runs with `testkit :test --profile nats`, declared in the
+  `test-profiles:` section of `buildkit.yaml`; `tool/run_nats_tests.sh` is gone.
+
 ## 0.1.0
 
 The first release: the NATS JetStream adapter of the Tom message bus, in

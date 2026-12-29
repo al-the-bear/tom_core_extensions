@@ -313,12 +313,12 @@ The framework adds its own around them — `secrets.field.required`,
 
 ```bash
 dart test                         # unit suite + example; emulator tests skip
-./tool/run_vault_emulator_tests.sh      # the emulator suite against a Vault container
+testkit :test --profile vault     # the emulator suite against a Vault container
 ```
 
-`tool/run_vault_emulator_tests.sh` starts `hashicorp/vault:1.17` as a dev server on
-`127.0.0.1:18200` (`VAULT_TEST_PORT` overrides the port) with the root token
-`root`, waits for `/v1/sys/health`, runs
+The `vault` test profile of `buildkit.yaml` starts `hashicorp/vault:1.17` as a
+dev server on `127.0.0.1:18200` with the root token `root`, waits for
+`/v1/sys/health`, runs
 `dart test --tags emulator test/vault` with `VAULT_TEST_ADDR` pointing at it,
 and removes the container. A run in which every emulator test skipped is
 reported as a failure, because it means Vault never answered. It needs Docker.

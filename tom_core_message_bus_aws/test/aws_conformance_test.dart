@@ -1,7 +1,7 @@
 /// The bus's conformance suite against LocalStack's SNS and SQS, and the
 /// server's bus relay publishing through the adapter.
 ///
-/// `@Tags(['aws'])`, self-skipping unless `tool/run_aws_tests.sh` started
+/// `@Tags(['aws'])`, self-skipping unless `testkit :test --profile aws` started
 /// LocalStack and named it in `TOM_AWS_TEST_ENDPOINT`.
 @Tags(['aws'])
 library;
@@ -27,7 +27,7 @@ TomAwsMessageBus localStackBus() => TomAwsMessageBus.withKeys(
 
 void main() {
   final skip = _endpoint == null
-      ? 'TOM_AWS_TEST_ENDPOINT is not set — run tool/run_aws_tests.sh'
+      ? 'TOM_AWS_TEST_ENDPOINT is not set — run testkit :test --profile aws'
       : null;
 
   group('TomAwsMessageBus conformance', () {

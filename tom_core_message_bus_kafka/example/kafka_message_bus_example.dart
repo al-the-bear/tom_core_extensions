@@ -3,8 +3,8 @@
 /// order, and a message no consumer can handle dead-lettered.
 ///
 /// Needs a Kafka REST proxy at `TOM_KAFKA_REST_TEST_URL` (default
-/// `http://127.0.0.1:8082`) in front of a cluster — `tool/run_kafka_tests.sh`
-/// shows the two containers.
+/// `http://127.0.0.1:8082`) in front of a cluster — the `kafka` test
+/// profile of `buildkit.yaml` shows the two containers.
 /// Run with `dart run example/kafka_message_bus_example.dart`; every step
 /// checks its own result.
 library;

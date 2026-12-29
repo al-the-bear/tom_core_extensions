@@ -1,7 +1,7 @@
 /// The package example runs to the end against a Kafka REST proxy: its checks
 /// throw on a violated expectation, so exit code 0 is the verification.
 ///
-/// `@Tags(['kafka'])`: run by `tool/run_kafka_tests.sh`.
+/// `@Tags(['kafka'])`: run by `testkit :test --profile kafka`.
 @Tags(['kafka'])
 library;
 

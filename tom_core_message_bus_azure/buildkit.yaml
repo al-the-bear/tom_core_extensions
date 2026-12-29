@@ -3,3 +3,21 @@
 
 project_id: MBAZURE
 natures: [tom-framework]
+
+# The adapter's `azure` suite (the bus's conformance suite, the bus relay
+# publishing through Service Bus, and the example) against the Azure Service
+# Bus emulator (tool/emulator/docker-compose.yaml: the emulator and the SQL
+# Edge database it keeps its state in): `testkit :test --profile azure`. The
+# emulator is ready when its management API answers its health check. A run in
+# which every test skipped (the emulator never came up) fails.
+test-profiles:
+  azure:
+    services:
+      - compose: tool/emulator/docker-compose.yaml
+        ready: {http: "http://127.0.0.1:15300/health", timeout: 240s}
+    env:
+      TOM_AZURE_SB_CONNECTION: "Endpoint=sb://localhost;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;"
+      TOM_AZURE_SB_AMQP_PORT: "15672"
+      TOM_AZURE_SB_HTTP_PORT: "15300"
+    tags: [azure]
+    all-skipped: fail

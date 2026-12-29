@@ -54,7 +54,7 @@ over pages, a delete says whether there was a secret, a refusal for want of
 permission is `secrets.write.denied` (`test/aws/aws_write_test.dart`,
 `test/azure/azure_write_test.dart`, `test/gcp/gcp_secret_manager_test.dart`,
 `test/kubernetes/kubernetes_secrets_provider_test.dart`). Against LocalStack
-(`tool/run_aws_emulator_tests.sh`), Secrets Manager and Parameter Store are
+(`testkit :test --profile aws`), Secrets Manager and Parameter Store are
 written, read, listed and deleted for real (`test/aws/aws_write_emulator_test.dart`);
 LocalStack enforces no IAM, so the refusal is the fakes'. Two of its answers
 shaped the code: a `DescribeParameters` `tag:` filter it ignores (tags are

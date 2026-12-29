@@ -1,8 +1,8 @@
 /// The bus's conformance suite against a NATS server with JetStream, and the
 /// server's bus relay publishing through the adapter.
 ///
-/// `@Tags(['nats'])`, self-skipping unless `tool/run_nats_tests.sh` started a
-/// server and named it in `TOM_NATS_TEST_URL`.
+/// `@Tags(['nats'])`, self-skipping unless `testkit :test --profile nats`
+/// started a server and named it in `TOM_NATS_TEST_URL`.
 @Tags(['nats'])
 library;
 
@@ -19,7 +19,7 @@ final String? _url = Platform.environment['TOM_NATS_TEST_URL'];
 
 void main() {
   final skip = _url == null
-      ? 'TOM_NATS_TEST_URL is not set — run tool/run_nats_tests.sh'
+      ? 'TOM_NATS_TEST_URL is not set — run testkit :test --profile nats'
       : null;
 
   Future<TomNatsMessageBus> connect() =>

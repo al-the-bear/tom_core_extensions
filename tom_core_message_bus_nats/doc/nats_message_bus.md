@@ -53,7 +53,7 @@ final bus = TomNatsMessageBus(client, ownsClient: true);
 ```
 
 | Parameter | Default | Meaning |
-| --------- | ------- | ------- |
+| --- | --- | --- |
 | `subjectPrefix` | `tombus` | The first token of every subject the bus publishes to. |
 | `retention` | 7 days | How long a stream keeps a message: the stream's maximum age. |
 | `fetchWait` | 500 ms | How long one pull waits for a message before the consumer asks again; also the longest a `cancel` waits. |
@@ -65,7 +65,7 @@ The server must run with JetStream enabled (`nats-server -js`).
 ## The Mapping onto JetStream
 
 | Contract | JetStream |
-| -------- | --------- |
+| --- | --- |
 | A topic | A stream of its own, `TOMBUS_<topic>_<hash>`, holding the subject `<subjectPrefix>.<topic>` |
 | A consumer group | A durable pull consumer of that stream, deliver policy `new`, explicit acknowledgement |
 | An ephemeral group | An unnamed pull consumer of that stream, deliver policy `new`, explicit acknowledgement, `inactive_threshold` `ephemeralInactivity` (30 s); one per group in a bus, deleted when the group's last subscription there cancels |
@@ -102,7 +102,7 @@ The payload is the message's JSON, encoded by the subscription's
 headers it was published with:
 
 | Header | Constant | Carries |
-| ------ | -------- | ------- |
+| --- | --- | --- |
 | `Tom-Bus-Id` | `idHeader` | The message id |
 | `Tom-Bus-Key` | `keyHeader` | The ordering key, when the message has one |
 | `Tom-Bus-Published-At` | `publishedAtHeader` | The publication time, ISO 8601 in UTC |
@@ -159,7 +159,7 @@ payload is decoded, the handler runs inside `TomBusTrace.delivering`, and the
 delivery is settled by the outcome it answers:
 
 | Outcome | Sent to the server |
-| ------- | ------------------ |
+| --- | --- |
 | Acknowledged (the handler returned or called `ack`) | `+ACK` |
 | Requeued (the handler threw or called `reject()`) below `maxDeliveries` | `-NAK`: delivered again at once, with the next attempt |
 | Requeued at attempt `maxDeliveries` | A dead letter with the reason `max-deliveries`, then `+TERM` |
@@ -220,7 +220,7 @@ same close.
 Every refusal is a `TomBusException`, with its key and parameters.
 
 | Key | Raised when | Parameters |
-| --- | ----------- | ---------- |
+| --- | --- | --- |
 | `message_bus.nats.unreachable` | `connect` could not reach the server | `uri` |
 | `message_bus.nats.invalid_topic` | A topic that is not a NATS subject, on `publish` or `subscribe` | `topic` |
 | `message_bus.nats.stream_failed` | The topic's stream could not be created | `topic`, `stream` |
@@ -249,7 +249,7 @@ The bus's own keys — `message_bus.closed`, `message_bus.subscribe.invalid`,
 ## Verification
 
 | Suite | Settles |
-| ----- | ------- |
+| --- | --- |
 | `test/nats_bus_test.dart` | Offline. NB-U1 streams and consumers named after their topic and group, kept apart by the hash and cut when long; NB-U2 the attempt read from both reply-subject forms; NB-U3 a topic that is no NATS subject refused with `message_bus.nats.invalid_topic`; NB-U4 an unreachable server refused at `connect` with `message_bus.nats.unreachable`. |
 | `test/nats_conformance_test.dart` | Tagged `nats`. The bus's conformance suite, MB-C1 to MB-C20, against a NATS server (MB-C18 skipped: no ordering per key is declared); NB-I1 a message queued on `TomBusRelay` reaching a NATS consumer once, under its id and key; NB-I2 a repeated publish of one id dropped by the server. Skips itself unless `TOM_NATS_TEST_URL` names a server. |
 | `test/nats_refusals_test.dart` | Tagged `nats`. NB-E1 a closed bus refusing to publish (`message_bus.closed`); NB-E2 a topic whose subject another stream holds (`message_bus.nats.stream_failed`); NB-E3 a group whose durable consumer exists with another configuration (`message_bus.nats.consumer_failed`); NB-E4 a publish over a lost connection (`message_bus.nats.publish_failed`). |
@@ -257,13 +257,13 @@ The bus's own keys — `message_bus.closed`, `message_bus.subscribe.invalid`,
 | `test/example_test.dart` | Tagged `nats`. The example runs to the end against the server. |
 
 ```bash
-dart test                    # the unit suite; the nats tests skip
-./tool/run_nats_tests.sh     # the nats suite against a NATS container
+dart test                      # the unit suite; the nats tests skip
+testkit :test --profile nats   # the nats suite against a NATS container
 ```
 
-`tool/run_nats_tests.sh` starts `nats:2.10-alpine` with JetStream on
-`127.0.0.1:14222` (`NATS_TEST_PORT` overrides the port, `NATS_IMAGE` the
-image), waits for its health endpoint, runs `dart test --tags nats` with
-`TOM_NATS_TEST_URL` pointing at it, and removes the container. A run in which
-every test skipped is reported as a failure, because it means the server never
-answered. It needs Docker. The suite's result: 27 passed, 1 skipped.
+The `nats` test profile of `buildkit.yaml` starts `nats:2.10-alpine` with
+JetStream on `127.0.0.1:14222`, waits for its health endpoint, runs
+`dart test --tags nats` with `TOM_NATS_TEST_URL` pointing at it, and removes the
+container. A run in which every test skipped is reported as a failure, because
+it means the server never answered. It needs Docker. The suite's result: 27
+passed, 1 skipped.

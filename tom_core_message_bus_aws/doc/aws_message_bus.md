@@ -58,7 +58,7 @@ final bus = TomAwsMessageBus.withKeys(
 ```
 
 | Parameter | Default | Meaning |
-| --------- | ------- | ------- |
+| --- | --- | --- |
 | `region` | — | The region the topics and queues live in, and the signature's region. |
 | `credentials` | — | The `TomAwsCredentialsSource` every request is signed with (constructor only; `withKeys` builds one from `accessKeyId`, `secretAccessKey` and `sessionToken`). |
 | `sqsEndpoint`, `snsEndpoint` | `https://sqs.<region>.amazonaws.com/`, `https://sns.<region>.amazonaws.com/` | The two endpoints — a VPC endpoint or an emulator (constructor only; `withKeys` takes one `endpoint` for both). |
@@ -86,14 +86,14 @@ from the URL.
 ### The two APIs
 
 | Service | Protocol | Request | Answer |
-| ------- | -------- | ------- | ------ |
+| --- | --- | --- | --- |
 | SQS | JSON (`content-type: application/x-amz-json-1.0`, `x-amz-target: AmazonSQS.<action>`) | A JSON body | JSON; an error's `__type` and `message` |
 | SNS | Query (`Action`, `Version=2010-03-31`, form-encoded) | Form parameters | XML; an error's `Code` and `Message` |
 
 The calls the bus makes:
 
 | Call | For |
-| ---- | --- |
+| --- | --- |
 | SNS `CreateTopic` | A topic's ARN; it answers the ARN of a topic that exists, so every node may call it |
 | SNS `Publish` | Publishing a message and a dead letter |
 | SNS `Subscribe` (`Protocol` `sqs`, `RawMessageDelivery`) | Subscribing a group's queue to its topic |
@@ -121,7 +121,7 @@ another policy.
 ## The Mapping onto SNS and SQS
 
 | Contract | AWS |
-| -------- | --- |
+| --- | --- |
 | A topic | A standard SNS topic, `<namePrefix>-<topic>-<hash>` |
 | A consumer group | A standard SQS queue, `<namePrefix>-<topic>-<group>-<hash>`, subscribed to the topic with raw message delivery |
 | An ephemeral group | A queue of the bus's own, created on subscription and unsubscribed and deleted when its last consumer cancels |
@@ -219,7 +219,7 @@ payload is decoded, the handler runs inside `TomBusTrace.delivering`, and the
 outcome is mapped onto SQS:
 
 | Outcome | What the consumer does |
-| ------- | ---------------------- |
+| --- | --- |
 | Acknowledged (the handler returned or called `ack`) | `DeleteMessage` |
 | Requeued (the handler threw or called `reject()`) below `maxDeliveries` | `ChangeMessageVisibility` to 0: the queue delivers it again, to any consumer of the group, as the next attempt |
 | Requeued at attempt `maxDeliveries` | A dead letter with the reason `max-deliveries`, then `DeleteMessage` |
@@ -289,7 +289,7 @@ closes the HTTP client when the bus made it. A second call is the same close.
 Every refusal is a `TomBusException`, with its key and parameters.
 
 | Key | Raised when | Parameters |
-| --- | ----------- | ---------- |
+| --- | --- | --- |
 | `message_bus.aws.topic_failed` | SNS did not create the topic or answered no `TopicArn`, on `publish` or `subscribe` | `topic` |
 | `message_bus.aws.publish_failed` | SNS did not take the `Publish` — a refused request, a call the resilient client refused | `topic`, `message` |
 | `message_bus.aws.consumer_failed` | The group's queue could not be created, given its policy or subscribed to the topic | `topic`, `group` |
@@ -316,24 +316,23 @@ The bus's own keys — `message_bus.closed`, `message_bus.subscribe.invalid`,
 ## Verification
 
 | Suite | Settles |
-| ----- | ------- |
+| --- | --- |
 | `test/aws_bus_test.dart` | Offline, against a mock client playing SNS and SQS. AB-U1 topics and queues named after their topic and group, kept apart by a hash, queues within 80 characters; AB-U2 a message surviving its envelope, a foreign body none; AB-U3 the queue policy letting the one topic, and nothing else, send to the queue; AB-U4 an XML value read and unescaped; AB-U5 a topic SNS does not create (`message_bus.aws.topic_failed`); AB-U6 a publish SNS refuses (`message_bus.aws.publish_failed`); AB-U7 a queue SQS does not create (`message_bus.aws.consumer_failed`); AB-U8 a closed bus refusing to publish (`message_bus.closed`); AB-U9 every request signed for its service, `sns` and `sqs`. |
 | `test/aws_conformance_test.dart` | Tagged `aws`. The bus's conformance suite, MB-C1 to MB-C20, against SNS and SQS — MB-C18 skipped, since the bus does not declare ordering per key; AB-I1 a message queued on `TomBusRelay` reaching an SQS consumer once, under its id and key. Skips itself unless `TOM_AWS_TEST_ENDPOINT` names an endpoint. |
 | `test/example_test.dart` | Tagged `aws`. The example runs to the end against the endpoint. |
 
 ```bash
-dart test                   # the unit suite; the aws tests skip
-./tool/run_aws_tests.sh     # the aws suite against a LocalStack container
+dart test                     # the unit suite; the aws tests skip
+testkit :test --profile aws   # the aws suite against a LocalStack container
 ```
 
-`tool/run_aws_tests.sh` starts LocalStack (`localstack/localstack:3.8`, with
-`SERVICES=sns,sqs`) on `127.0.0.1:14567` (`AWS_TEST_PORT` overrides the port,
-`LOCALSTACK_IMAGE` the image). It waits until LocalStack's health check reports
-both services, runs `dart test --tags aws` with `TOM_AWS_TEST_ENDPOINT` pointing
-at it, and removes the container. A run in which every test skipped is reported
-as a failure, because it means LocalStack never answered. It needs Docker. The
-suite's result: 21 passed, 1 skipped (MB-C18); the nine untagged unit tests
-pass without an endpoint.
+The `aws` test profile of `buildkit.yaml` starts LocalStack
+(`localstack/localstack:3.8`, with `SERVICES=sns,sqs`) on `127.0.0.1:14567`. It
+waits until LocalStack's health check answers, runs `dart test --tags aws` with
+`TOM_AWS_TEST_ENDPOINT` pointing at it, and removes the container. A run in
+which every test skipped is reported as a failure, because it means LocalStack
+never answered. It needs Docker. The suite's result: 21 passed, 1 skipped
+(MB-C18); the nine untagged unit tests pass without an endpoint.
 
 LocalStack checks less than AWS. It accepts any key, so the signature is
 checked offline instead — AB-U9 for the scope of each request, and

@@ -43,7 +43,7 @@ The URI is `amqp://user:password@host:port/vhost`; `settingsOf(uri)` turns it
 into `tom_dart_amqp` `ConnectionSettings`:
 
 | Part | Default | Meaning |
-| ---- | ------- | ------- |
+| --- | --- | --- |
 | user, password | `guest` / `guest` | The login, percent-decoded (`s%3Acret` is `s:cret`). |
 | host | `127.0.0.1` | The broker's host. |
 | port | `5672` | The broker's AMQP port. |
@@ -64,7 +64,7 @@ final bus = TomRabbitMqMessageBus(client, ownsClient: true);
 ```
 
 | Parameter | Default | Meaning |
-| --------- | ------- | ------- |
+| --- | --- | --- |
 | `namePrefix` | `tombus` | The first part of every exchange and queue name the bus declares. |
 | `confirmTimeout` | 10 s | How long a publish waits for the broker's confirmation. |
 | `ownsClient` | `false` | Whether `close` closes the client (constructor only; `connect` sets it). |
@@ -73,7 +73,7 @@ final bus = TomRabbitMqMessageBus(client, ownsClient: true);
 ## The Mapping onto RabbitMQ
 
 | Contract | RabbitMQ |
-| -------- | -------- |
+| --- | --- |
 | A topic | A durable fanout exchange of its own, `<namePrefix>.<topic>_<hash>` |
 | A consumer group | A durable queue bound to the topic's exchange, `<namePrefix>.<topic>.<group>_<hash>` |
 | An ephemeral group | An exclusive, auto-deleted queue of the bus's connection, `<group queue>.<bus id>`, deleted by the broker when its last consumer cancels |
@@ -107,7 +107,7 @@ with the content type `application/json`. The message's own fields travel as
 AMQP properties and headers beside the headers it was published with:
 
 | Where | Constant | Carries |
-| ----- | -------- | ------- |
+| --- | --- | --- |
 | `message-id` property | — | The message id |
 | `Tom-Bus-Key` header | `keyHeader` | The ordering key, when the message has one |
 | `Tom-Bus-Published-At` header | `publishedAtHeader` | The publication time, ISO 8601 in UTC |
@@ -177,7 +177,7 @@ payload is decoded, the handler runs inside `TomBusTrace.delivering`, and the
 outcome is mapped onto RabbitMQ:
 
 | Outcome | Sent to the broker |
-| ------- | ------------------ |
+| --- | --- |
 | Acknowledged (the handler returned or called `ack`) | `basic.ack` |
 | Requeued (the handler threw or called `reject()`) below `maxDeliveries` | A copy published to the group's queue through the default exchange with `Tom-Bus-Attempt` one higher, confirmed, then `basic.ack` |
 | Requeued at attempt `maxDeliveries` | A dead letter with the reason `max-deliveries`, confirmed, then `basic.ack` |
@@ -255,7 +255,7 @@ owns it. A second call is the same close.
 Every refusal is a `TomBusException`, with its key and parameters.
 
 | Key | Raised when | Parameters |
-| --- | ----------- | ---------- |
+| --- | --- | --- |
 | `message_bus.rabbitmq.unreachable` | `connect` could not reach the broker, or the broker refused the login | `uri` (user info redacted) |
 | `message_bus.rabbitmq.publish_failed` | The topic's exchange could not be declared, or the broker did not confirm a publish within `confirmTimeout` | `topic`, `message` |
 | `message_bus.rabbitmq.consumer_failed` | The group's queue, its binding or its consumer could not be created | `topic`, `group` |
@@ -279,20 +279,20 @@ The bus's own keys — `message_bus.closed`, `message_bus.subscribe.invalid`,
 ## Verification
 
 | Suite | Settles |
-| ----- | ------- |
+| --- | --- |
 | `test/rabbitmq_bus_test.dart` | Offline. RB-U1 exchanges and queues named after their topic and group, kept apart by the hash and cut when long; RB-U2 the connection settings a URI names, with the defaults and `/%2F`; RB-U3 an unreachable broker refused at `connect` with `message_bus.rabbitmq.unreachable`. |
 | `test/rabbitmq_conformance_test.dart` | Tagged `rabbitmq`. The bus's conformance suite, MB-C1 to MB-C20, against a RabbitMQ broker (MB-C18 skipped: no ordering per key is declared); RB-I1 a message queued on `TomBusRelay` reaching a RabbitMQ consumer once, under its id and key; RB-I2 a burst of 500 concurrent publishes confirmed in full and every message delivered. Skips itself unless `TOM_RABBITMQ_TEST_URL` names a broker. |
 | `test/rabbitmq_refusals_test.dart` | Tagged `rabbitmq`. RB-E1 a closed bus refusing to publish (`message_bus.closed`); RB-E2 a topic whose exchange exists as another type (`message_bus.rabbitmq.publish_failed`); RB-E3 a group whose queue exists with other properties (`message_bus.rabbitmq.consumer_failed`); RB-E4 a broker refusing the login (`message_bus.rabbitmq.unreachable`). |
 | `test/example_test.dart` | Tagged `rabbitmq`. The example runs to the end against the broker. |
 
 ```bash
-dart test                        # the unit suite; the rabbitmq tests skip
-./tool/run_rabbitmq_tests.sh     # the rabbitmq suite against a RabbitMQ container
+dart test                          # the unit suite; the rabbitmq tests skip
+testkit :test --profile rabbitmq   # the rabbitmq suite against a RabbitMQ container
 ```
 
-`tool/run_rabbitmq_tests.sh` starts `rabbitmq:3.13-management-alpine` on
-`127.0.0.1:15673` (`RABBITMQ_TEST_PORT` overrides the port, `RABBITMQ_IMAGE`
-the image), waits for the broker's `Server startup complete` log line, runs
+The `rabbitmq` test profile of `buildkit.yaml` starts
+`rabbitmq:3.13-management-alpine` on `127.0.0.1:15673`, waits until its
+management API reports the AMQP listener up, runs
 `dart test --tags rabbitmq` with `TOM_RABBITMQ_TEST_URL` pointing at it, and
 removes the container. A run in which every test skipped is reported as a
 failure, because it means the broker never answered. It needs Docker. The

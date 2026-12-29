@@ -11,7 +11,7 @@ redelivery and dead letters as confirmed publishes followed by the ack of the
 delivery. It passes the bus's conformance suite against a real broker.
 
 | Library | Holds |
-| ------- | ----- |
+| --- | --- |
 | `package:tom_core_message_bus_rabbitmq/tom_core_message_bus_rabbitmq.dart` | `TomRabbitMqMessageBus` |
 
 ## Overview
@@ -64,7 +64,7 @@ Dart SDK `^3.10.0`. The AMQP client comes with it, as
 ## Features
 
 | Feature | What it does |
-| ------- | ------------ |
+| --- | --- |
 | `TomRabbitMqMessageBus.connect` | Connects to the broker an `amqp://user:password@host:port/vhost` URI names and answers a bus that owns the connection; an unreachable broker or a refused login is `message_bus.rabbitmq.unreachable`. |
 | `TomRabbitMqMessageBus(client, ...)` | A bus over a `dart_amqp` `Client` made by the caller — with whatever settings that client carries. |
 | An exchange per topic | A durable fanout exchange, `<namePrefix>.<topic>_<hash>`, declared on first use. |
@@ -130,7 +130,7 @@ dart run example/rabbitmq_message_bus_example.dart
 ## Documentation
 
 | Document | Covers |
-| -------- | ------ |
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of this package's documentation |
 | [doc/rabbitmq_message_bus.md](doc/rabbitmq_message_bus.md) | Connecting, the mapping onto RabbitMQ, groups, publisher confirms, settling and dead letters, the client fork, the error keys and running the suite |
 | [doc/api/api_summary_rabbitmq_message_bus.md](doc/api/api_summary_rabbitmq_message_bus.md) | Every public member, with signatures |
@@ -139,7 +139,7 @@ dart run example/rabbitmq_message_bus_example.dart
 ## Dependencies
 
 | Dependency | Kind | For |
-| ---------- | ---- | --- |
+| --- | --- | --- |
 | `tom_dart_amqp` | runtime | The AMQP 0-9-1 client, the fork of `dart_amqp` published as `tom_dart_amqp`: the connection, channels, exchanges, queues, consumers, publisher confirms |
 | `tom_core_message_bus` | runtime | `TomMessageBus`, `TomBusMessage`, `TomBusCodec`, `TomBusTrace`, `tomDispatch`, `tomDeadLetter`, `tomCheckSubscription`, `TomBusException` |
 | `tom_core_kernel` | runtime | The exception base and `tomLog` |
@@ -151,7 +151,7 @@ dart run example/rabbitmq_message_bus_example.dart
 Version **0.1.0**. `dart test` runs the offline unit suite
 (`test/rabbitmq_bus_test.dart`); the tests tagged `rabbitmq` — the bus's
 conformance suite, the relay and burst tests, the refusals and the example —
-skip themselves without a broker. `tool/run_rabbitmq_tests.sh` starts
+skip themselves without a broker. `testkit :test --profile rabbitmq` starts
 `rabbitmq:3.13-management-alpine` in Docker, runs them and fails when every one
 of them skipped: 26 pass and MB-C18, the ordering test, is skipped because the
 bus declares no ordering per key.

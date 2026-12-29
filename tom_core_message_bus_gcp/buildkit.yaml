@@ -3,3 +3,19 @@
 
 project_id: MBGCP
 natures: [tom-framework]
+
+# The adapter's `gcp` suite (the bus's conformance suite, the bus relay
+# publishing through Pub/Sub, and the example) against the Pub/Sub emulator in
+# a container: `testkit :test --profile gcp`. A run in which every test
+# skipped (the emulator never answered) fails.
+test-profiles:
+  gcp:
+    services:
+      - image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+        name: pubsub
+        args: [gcloud, beta, emulators, pubsub, start, "--host-port=0.0.0.0:8085", "--project=tom-test"]
+        ports: {"8085": 18086}
+        ready: {http: "http://127.0.0.1:18086/", timeout: 90s}
+    env: {TOM_PUBSUB_TEST_ENDPOINT: "http://127.0.0.1:18086/"}
+    tags: [gcp]
+    all-skipped: fail

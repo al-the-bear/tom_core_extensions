@@ -623,8 +623,8 @@ Version **1.8.1**. `dart test` runs the unit suites, which drive each cloud
 provider against `MockClient` stand-ins — fakes of each API for the writes —
 and the three examples. The tests tagged
 `emulator` run against each provider's emulator and skip themselves when it does
-not answer; `tool/run_aws_emulator_tests.sh`, `tool/run_azure_emulator_tests.sh`
-and `tool/run_vault_emulator_tests.sh` start one in Docker, run that provider's
+not answer; the `aws`, `azure` and `vault` test profiles of `buildkit.yaml`
+(`testkit :test --profile <name>`) start one in Docker, run that provider's
 emulator tests, and fail when every one of them skipped; the AWS one runs
 Secrets Manager, Parameter Store and KMS, the writes and the key import
 included, the Vault one the Transit key import too.

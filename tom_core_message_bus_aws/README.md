@@ -12,7 +12,7 @@ conformance suite against LocalStack; the ordering test is skipped, because
 standard queues do not order.
 
 | Library | Holds |
-| ------- | ----- |
+| --- | --- |
 | `package:tom_core_message_bus_aws/tom_core_message_bus_aws.dart` | `TomAwsMessageBus` |
 
 ## Overview
@@ -57,7 +57,7 @@ endpoint, or an emulator such as LocalStack.
 ## Features
 
 | Feature | What it does |
-| ------- | ------------ |
+| --- | --- |
 | `TomAwsMessageBus(region:, credentials:, ...)` | A bus in a region, signing with a credentials source; the endpoints default to the region's public ones. |
 | `TomAwsMessageBus.withKeys` | A bus with static keys (and an optional session token); one `endpoint` serves both SNS and SQS. |
 | An SNS topic per topic | A standard topic, `<namePrefix>-<topic>-<hash>`, created on first use; `CreateTopic` answers an existing topic's ARN. |
@@ -111,7 +111,8 @@ runs two checked steps against SNS and SQS: two consumer groups each receiving
 an order, and a message rejected without requeue arriving on the dead-letter
 topic with its reason. It reads the endpoint from `TOM_AWS_TEST_ENDPOINT`
 (`http://127.0.0.1:4566` by default) and signs with the keys `test`/`test`,
-which LocalStack accepts; `tool/run_aws_tests.sh` shows the container it needs.
+which LocalStack accepts; the `aws` test profile of `buildkit.yaml` shows the
+container it needs.
 
 ```bash
 dart run example/aws_message_bus_example.dart
@@ -135,7 +136,7 @@ dart run example/aws_message_bus_example.dart
 ## Documentation
 
 | Document | Covers |
-| -------- | ------ |
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of this package's documentation |
 | [doc/aws_message_bus.md](doc/aws_message_bus.md) | Constructing the bus, the two HTTP APIs and signing, the mapping onto SNS and SQS, groups, settling and dead letters, why there is no ordering per key, the error keys and running the suite |
 | [doc/api/api_summary_aws_message_bus.md](doc/api/api_summary_aws_message_bus.md) | Every public member, with signatures |
@@ -144,7 +145,7 @@ dart run example/aws_message_bus_example.dart
 ## Dependencies
 
 | Dependency | Kind | For |
-| ---------- | ---- | --- |
+| --- | --- | --- |
 | `http` | runtime | The requests to SNS and SQS |
 | `crypto` | runtime | The SHA-256 of a request body, for its signature |
 | `tom_core_message_bus` | runtime | `TomMessageBus`, `TomBusMessage`, `TomBusCodec`, `TomBusTrace`, `tomDispatch`, `tomDeadLetter`, `tomCheckSubscription`, `TomBusException` |
@@ -158,6 +159,6 @@ dart run example/aws_message_bus_example.dart
 Version **0.1.1**. `dart test` runs the offline unit suite
 (`test/aws_bus_test.dart`, against a mock client); the tests tagged `aws` — the
 bus's conformance suite, the relay test and the example — skip themselves
-without an endpoint. `tool/run_aws_tests.sh` starts LocalStack in Docker, runs
-them and fails when every one of them skipped: 21 pass and 1 is skipped,
+without an endpoint. `testkit :test --profile aws` starts LocalStack in Docker,
+runs them and fails when every one of them skipped: 21 pass and 1 is skipped,
 MB-C18, the ordering test.

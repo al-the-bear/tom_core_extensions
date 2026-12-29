@@ -1,5 +1,5 @@
 /// The provider against LocalStack's Secrets Manager, started by
-/// `tool/run_aws_emulator_tests.sh`. Skips itself when nothing answers at
+/// `testkit :test --profile aws`. Skips itself when nothing answers at
 /// `AWS_TEST_ENDPOINT` (default `http://127.0.0.1:14566/`).
 @Tags(['emulator'])
 library;
@@ -46,7 +46,7 @@ void main() async {
   final reachable = await _reachable();
   final skip = reachable
       ? null
-      : 'No LocalStack at $_endpoint — run tool/run_aws_emulator_tests.sh';
+      : 'No LocalStack at $_endpoint — run testkit :test --profile aws';
   final admin = _provider();
 
   setUpAll(() async {

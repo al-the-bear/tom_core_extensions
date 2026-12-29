@@ -371,17 +371,17 @@ The framework adds its own around them — `secrets.field.required`,
 
 ```bash
 dart test                         # unit suite + example; emulator tests skip
-./tool/run_azure_emulator_tests.sh      # the emulator suite against Lowkey Vault
+testkit :test --profile azure     # the emulator suite against Lowkey Vault
 ```
 
-`tool/run_azure_emulator_tests.sh` starts `nagyesta/lowkey-vault:7.3.127` with the
-vault on `https://localhost:18443/` (`AZURE_TEST_PORT`) and its managed-identity
-token endpoint on `http://localhost:18080/` (`AZURE_TEST_TOKEN_PORT`), waits
-until the vault answers an unauthenticated request with `401`, runs
+The `azure` test profile of `buildkit.yaml` starts
+`nagyesta/lowkey-vault:7.3.127` with the vault on `https://localhost:18443/` and
+its managed-identity token endpoint on `http://localhost:18080/`, waits until
+the vault answers its `/ping` endpoint, runs
 `dart test --tags emulator test/azure` with `AZURE_TEST_VAULT` and `AZURE_TEST_IDENTITY`
 pointing at it, and removes the container. Lowkey Vault serves its vault under
 the host and port a request names, so the container listens on the same port
-the host maps (`LOWKEY_ARGS=--server.port=<port>`); a mapped port that differs
+the host maps (`LOWKEY_ARGS=--server.port=18443`); a mapped port that differs
 is answered "Unable to find active vault". The emulator serves a self-signed
 certificate, which the emulator suite's own HTTP client accepts — a provider
 built with the default client verifies certificates. Lowkey accepts any bearer

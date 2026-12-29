@@ -3,3 +3,24 @@
 
 project_id: TCNATCR
 natures: [tom-framework]
+
+# `buildkit :bench`: the native figures against their targets (twice the
+# reference implementations), each a `[PERF]` line (`ms` the whole loop,
+# `mean_ms` one operation, `target_ms` and `met` the target), then the
+# pure-Dart figures for comparison. The program is AOT-compiled with
+# `dart build cli`, which bundles the native libraries, into build/bench/. Run
+# it on an idle machine: every figure is a mean over a loop and moves with the
+# load. The same figures as a gate: `testkit :test --profile benchmark`
+# (test/benchmark_test.dart fails when a figure misses its target).
+bench:
+  native-crypto:
+    description: Argon2id, RS256 and ES256 through libsodium and BoringSSL, against their targets.
+    command: [sh, -c, "dart build cli -t tool/bench.dart -o build/bench && build/bench/bundle/bin/bench"]
+
+# The benchmark test (tag `benchmark`): skipped in a plain run, run when
+# TOM_BENCHMARK is set.
+test-profiles:
+  benchmark:
+    tags: [benchmark]
+    env: {TOM_BENCHMARK: "1"}
+    all-skipped: fail

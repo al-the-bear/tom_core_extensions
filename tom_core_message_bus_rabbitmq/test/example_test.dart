@@ -1,7 +1,7 @@
 /// The package example runs to the end against a RabbitMQ broker: its checks
 /// throw on a violated expectation, so exit code 0 is the verification.
 ///
-/// `@Tags(['rabbitmq'])`: run by `tool/run_rabbitmq_tests.sh`.
+/// `@Tags(['rabbitmq'])`: run by `testkit :test --profile rabbitmq`.
 @Tags(['rabbitmq'])
 library;
 

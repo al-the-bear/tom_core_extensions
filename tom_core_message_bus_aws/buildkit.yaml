@@ -3,3 +3,18 @@
 
 project_id: MBAWS
 natures: [tom-framework]
+
+# The adapter's `aws` suite (the bus's conformance suite, the bus relay
+# publishing through SNS, and the example) against LocalStack's SNS and SQS in
+# a container: `testkit :test --profile aws`. A run in which every test
+# skipped (LocalStack never answered) fails.
+test-profiles:
+  aws:
+    services:
+      - image: localstack/localstack:3.8
+        env: {SERVICES: "sns,sqs"}
+        ports: {"4566": 14567}
+        ready: {http: "http://127.0.0.1:14567/_localstack/health", timeout: 90s}
+    env: {TOM_AWS_TEST_ENDPOINT: "http://127.0.0.1:14567/"}
+    tags: [aws]
+    all-skipped: fail

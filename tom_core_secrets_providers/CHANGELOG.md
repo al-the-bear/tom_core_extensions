@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The emulator suites run with `testkit :test --profile aws`, `--profile azure`
+  and `--profile vault`, declared in the `test-profiles:` section of
+  `buildkit.yaml`; `tool/run_aws_emulator_tests.sh`,
+  `tool/run_azure_emulator_tests.sh` and `tool/run_vault_emulator_tests.sh` are
+  gone.
+
 ## 1.8.1
 
 - Takes tom_crypto 1.18.0. The test doubles of the key services hand out

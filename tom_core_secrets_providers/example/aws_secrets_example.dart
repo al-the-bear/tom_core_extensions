@@ -6,7 +6,7 @@
 /// credentials source that returns the role's temporary credentials. So that
 /// this example runs anywhere, a stand-in answers `GetSecretValue`
 /// in-process; against AWS drop the `httpClient` argument.
-/// `tool/run_aws_emulator_tests.sh` runs the same flow against LocalStack.
+/// `testkit :test --profile aws` runs the same flow against LocalStack.
 ///
 /// Run with `dart run example/aws_secrets_example.dart`.
 library;

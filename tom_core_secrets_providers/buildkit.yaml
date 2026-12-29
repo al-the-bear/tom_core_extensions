@@ -3,3 +3,48 @@
 
 project_id: TCSECPRV
 natures: [tom-framework]
+
+# The providers' emulator suites (the `emulator` tests of one provider's
+# folder), each against its emulator in a container:
+# `testkit :test --profile <aws|azure|vault>`. A run in which every test
+# skipped (the emulator never answered) fails.
+#
+# Lowkey Vault (`azure`) serves its vault under the host and port the request
+# names, so the container listens on the port the host maps: a mapped port
+# that differs answers "Unable to find active vault". Its image is built for
+# x86-64 and starts in about a minute under emulation on Apple silicon.
+test-profiles:
+  aws:
+    services:
+      - image: localstack/localstack:3.8
+        env: {SERVICES: "secretsmanager,ssm,kms"}
+        ports: {"4566": 14566}
+        ready: {http: "http://127.0.0.1:14566/_localstack/health", timeout: 90s}
+    env: {AWS_TEST_ENDPOINT: "http://127.0.0.1:14566/"}
+    tags: [emulator]
+    files: ["test/aws/**_test.dart"]
+    all-skipped: fail
+  azure:
+    services:
+      - image: nagyesta/lowkey-vault:7.3.127
+        env: {LOWKEY_ARGS: "--server.port=18443"}
+        ports: {"18443": 18443, "8080": 18080}
+        ready:
+          eval: "succeeds('curl', ['-sfk', '--max-time', '0.8', 'https://localhost:18443/ping'])"
+          timeout: 180s
+    env:
+      AZURE_TEST_VAULT: "https://localhost:18443/"
+      AZURE_TEST_IDENTITY: "http://localhost:18080/metadata/identity/oauth2/token"
+    tags: [emulator]
+    files: ["test/azure/**_test.dart"]
+    all-skipped: fail
+  vault:
+    services:
+      - image: hashicorp/vault:1.17
+        env: {VAULT_DEV_ROOT_TOKEN_ID: root}
+        ports: {"8200": 18200}
+        ready: {http: "http://127.0.0.1:18200/v1/sys/health", timeout: 60s}
+    env: {VAULT_TEST_ADDR: "http://127.0.0.1:18200"}
+    tags: [emulator]
+    files: ["test/vault/**_test.dart"]
+    all-skipped: fail

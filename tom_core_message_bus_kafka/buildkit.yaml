@@ -3,3 +3,18 @@
 
 project_id: MBKAFKA
 natures: [tom-framework]
+
+# The adapter's `kafka` suite (the bus's conformance suite, the bus relay
+# publishing through Kafka, the refusals and the example) against a Kafka
+# cluster behind a REST proxy (tool/emulator/docker-compose.yaml: Redpanda as
+# the cluster, Confluent REST Proxy in front of it):
+# `testkit :test --profile kafka`. A run in which every test skipped (the
+# proxy never answered) fails.
+test-profiles:
+  kafka:
+    services:
+      - compose: tool/emulator/docker-compose.yaml
+        ready: {http: "http://127.0.0.1:18092/v3/clusters", timeout: 120s}
+    env: {TOM_KAFKA_REST_TEST_URL: "http://127.0.0.1:18092"}
+    tags: [kafka]
+    all-skipped: fail

@@ -1,10 +1,11 @@
 // Measures the native figures against their targets: twice the
 // reference implementations Tom UAM measured on mbp (crypto_bench/results.md).
 //
-//   dart build cli -t tool/bench.dart && build/cli/<os>_<arch>/bundle/bin/bench
+//   buildkit :bench                         # the figures, as [PERF] lines
+//   testkit :test --profile benchmark       # fails when a figure misses
 //
-// or `dart test --run-skipped --tags benchmark`. Run it on an idle machine:
-// every figure is a mean over a loop and moves with the load.
+// Run it on an idle machine: every figure is a mean over a loop and moves with
+// the load.
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -17,11 +18,25 @@ import '../test/support/keys.dart';
 
 /// One measured figure and its target.
 class Benchmark {
-  /// Names the figure.
-  Benchmark(this.name, this.milliseconds, this.targetMilliseconds, this.note);
+  /// Measures [run] as the mean over [iterations] calls (after one warm-up
+  /// call).
+  Benchmark.timed(
+    this.name,
+    this.op,
+    this.iterations,
+    void Function() run,
+    this.targetMilliseconds,
+    this.note,
+  ) : milliseconds = _mean(iterations, run);
 
   /// What was measured.
   final String name;
+
+  /// The figure's operation name in its `[PERF]` line.
+  final String op;
+
+  /// How many operations the mean is taken over.
+  final int iterations;
 
   /// The mean time per operation.
   final double milliseconds;
@@ -34,6 +49,13 @@ class Benchmark {
 
   /// Whether [milliseconds] is within [targetMilliseconds].
   bool get met => milliseconds <= targetMilliseconds;
+
+  /// The line `buildkit :bench` reads: `ms` the whole loop (whole
+  /// milliseconds), `mean_ms` one operation, `target_ms` and `met` the target.
+  String get perfLine =>
+      '[PERF] op=$op ms=${(milliseconds * iterations).round()} '
+      'iterations=$iterations mean_ms=${milliseconds.toStringAsFixed(4)} '
+      'target_ms=${targetMilliseconds.toStringAsFixed(4)} met=$met';
 
   @override
   String toString() =>
@@ -80,49 +102,60 @@ Future<List<Benchmark>> measure() async {
   final rs2048Signature = signer.sign('RS256', rsa2048, body)!;
 
   return [
-    Benchmark(
+    Benchmark.timed(
       'Argon2id OWASP minimum (19 MiB, t=2, p=1)',
-      _mean(20, () => engine.derive(argon2(19 * 1024, 2))),
+      'argon2id-owasp-min',
+      20,
+      () => engine.derive(argon2(19 * 1024, 2)),
       60,
       'reference argon2 30 ms',
     ),
-    Benchmark(
+    Benchmark.timed(
       'Argon2id tom_crypto default (64 MiB, t=2, p=1)',
-      _mean(10, () => engine.derive(argon2(65536, 2))),
+      'argon2id-default',
+      10,
+      () => engine.derive(argon2(65536, 2)),
       100,
       'the 50-100 ms band',
     ),
-    Benchmark(
+    Benchmark.timed(
       'RS256 sign, RSA 3072',
-      _mean(200, () => signer.sign('RS256', rsa3072, body)),
+      'rs256-sign-3072',
+      200,
+      () => signer.sign('RS256', rsa3072, body),
       3.4,
       'OpenSSL 1.7 ms',
     ),
-    Benchmark(
+    Benchmark.timed(
       'RS256 sign, RSA 2048',
-      _mean(500, () => signer.sign('RS256', rsa2048, body)),
+      'rs256-sign-2048',
+      500,
+      () => signer.sign('RS256', rsa2048, body),
       1.2,
       'OpenSSL 0.6 ms',
     ),
-    Benchmark(
+    Benchmark.timed(
       'RS256 verify, RSA 2048',
-      _mean(
-        2000,
-        () => signer.verify('RS256', rsa2048Public, body, rs2048Signature),
-      ),
+      'rs256-verify-2048',
+      2000,
+      () => signer.verify('RS256', rsa2048Public, body, rs2048Signature),
       0.03,
       'OpenSSL 0.015 ms',
     ),
-    Benchmark(
+    Benchmark.timed(
       'ES256 sign',
-      _mean(5000, () => signer.sign('ES256', ec, body)),
+      'es256-sign',
+      5000,
+      () => signer.sign('ES256', ec, body),
       0.086,
       'BoringSSL itself 0.043 ms from C on mbp; OpenSSL 0.019 ms '
           '(decision: BoringSSL accepted)',
     ),
-    Benchmark(
+    Benchmark.timed(
       'ES256 verify',
-      _mean(5000, () => signer.verify('ES256', ecPublic, body, ecSignature)),
+      'es256-verify',
+      5000,
+      () => signer.verify('ES256', ecPublic, body, ecSignature),
       0.112,
       'OpenSSL 0.056 ms',
     ),
@@ -161,6 +194,7 @@ List<String> measureDart() {
 Future<void> main() async {
   for (final benchmark in await measure()) {
     print(benchmark);
+    print(benchmark.perfLine);
   }
   measureDart().forEach(print);
 }

@@ -8,7 +8,7 @@
 /// trail would have shown, not a paraphrase of it.
 ///
 /// ```
-/// dart run tool/write_trail_replay.dart \
+/// buildkit :tool write-trail-replay \
 ///  test/agent_sdk/fixtures/sdk_messages/hosted_agent_run.json out.json [tool-server]
 /// ```
 ///

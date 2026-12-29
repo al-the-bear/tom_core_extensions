@@ -171,13 +171,13 @@ passphrase (`crypto.key_file.passphrase_required`).
   (raw, hex, base64 or base64url at any alignment); the tenant-key generation
   and the recovery from three saved shares (two, a mistyped share and a wrong
   fingerprint refused).
-- `test/vault/vault_key_import_emulator_test.dart` (`tool/run_vault_emulator_tests.sh`):
-  a generated key imported into a Vault dev server and exported back
-  identical; a generated key recovered from three of its saved shares into
-  another Transit key, which exports identical to it; the RSA keys of an
-  encrypted PKCS #8 and a PKCS #12 file imported,
-  Vault's public key equal to the file's; an EC key imported as `ecdsa-p256`.
-- `test/aws/aws_key_import_emulator_test.dart` (`tool/run_aws_emulator_tests.sh`):
+- `test/vault/vault_key_import_emulator_test.dart`
+  (`testkit :test --profile vault`): a generated key imported into a Vault dev
+  server and exported back identical; a generated key recovered from three of
+  its saved shares into another Transit key, which exports identical to it; the
+  RSA keys of an encrypted PKCS #8 and a PKCS #12 file imported, Vault's public
+  key equal to the file's; an EC key imported as `ecdsa-p256`.
+- `test/aws/aws_key_import_emulator_test.dart` (`testkit :test --profile aws`):
   a generated key and an EC key imported into LocalStack's KMS in the direct
   form, the AES key encrypting and decrypting under its alias.
 - Google Cloud KMS has no emulator, and Lowkey Vault (the Azure emulator)

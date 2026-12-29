@@ -1,5 +1,5 @@
 /// Key import into LocalStack's KMS, started by
-/// `tool/run_aws_emulator_tests.sh`: a generated AES-256 key is imported and
+/// `testkit :test --profile aws`: a generated AES-256 key is imported and
 /// encrypts and decrypts under its alias, and the EC key of a PKCS #12 file
 /// is imported as `ECC_NIST_P256`. LocalStack (3.8 and 4.4 alike) refuses
 /// `RSA_AES_KEY_WRAP_SHA_256` ("Unsupported padding"), so these imports use
@@ -52,7 +52,7 @@ void main() async {
   final reachable = await _reachable();
   final skip = reachable
       ? null
-      : 'No LocalStack KMS at $_endpoint — run tool/run_aws_emulator_tests.sh';
+      : 'No LocalStack KMS at $_endpoint — run testkit :test --profile aws';
   final run = DateTime.now().millisecondsSinceEpoch;
 
   test(

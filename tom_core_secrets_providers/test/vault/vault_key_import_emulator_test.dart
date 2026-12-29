@@ -1,5 +1,5 @@
 /// Key import into a Vault dev server's Transit engine, started by
-/// `tool/run_vault_emulator_tests.sh`: a generated AES-256 key, imported
+/// `testkit :test --profile vault`: a generated AES-256 key, imported
 /// exportable, is exported back and compared; the RSA key of an encrypted
 /// PKCS #8 file and of a PKCS #12 file is imported and its public key
 /// compared with the file's; an EC key is imported as `ecdsa-p256`. Skips
@@ -64,7 +64,7 @@ void main() async {
   final reachable = await _reachable();
   final skip = reachable
       ? null
-      : 'No Vault at $_address — run tool/run_vault_emulator_tests.sh';
+      : 'No Vault at $_address — run testkit :test --profile vault';
   final run = DateTime.now().millisecondsSinceEpoch;
 
   setUpAll(() async {

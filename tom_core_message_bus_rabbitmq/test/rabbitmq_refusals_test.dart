@@ -1,7 +1,8 @@
 /// The adapter's refusals against a RabbitMQ broker, keyed.
 ///
-/// `@Tags(['rabbitmq'])`, self-skipping unless `tool/run_rabbitmq_tests.sh`
-/// started a broker and named it in `TOM_RABBITMQ_TEST_URL`.
+/// `@Tags(['rabbitmq'])`, self-skipping unless
+/// `testkit :test --profile rabbitmq` started a broker and named it in
+/// `TOM_RABBITMQ_TEST_URL`.
 @Tags(['rabbitmq'])
 library;
 
@@ -92,7 +93,8 @@ void main() {
       });
     },
     skip: _url == null
-        ? 'TOM_RABBITMQ_TEST_URL is not set — run tool/run_rabbitmq_tests.sh'
+        ? 'TOM_RABBITMQ_TEST_URL is not set — run '
+              'testkit :test --profile rabbitmq'
         : null,
   );
 }

@@ -1,0 +1,33 @@
+# A Kafka cluster behind a REST proxy, for the adapter's `kafka` test profile
+# (buildkit.yaml): Redpanda as the cluster (one container serving the Kafka
+# API) and Confluent REST Proxy in front of it, published on 127.0.0.1:18092.
+#
+# Redpanda's own HTTP proxy is not used: it serves no consumer assignments,
+# refuses `auto.offset.reset` `latest` and creates no topics, all three of
+# which the adapter needs.
+services:
+  broker:
+    image: redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda
+      - start
+      - --mode
+      - dev-container
+      - --smp
+      - "1"
+      - --memory
+      - 1G
+      - --overprovisioned
+      - --kafka-addr
+      - 0.0.0.0:9092
+      - --advertise-kafka-addr
+      - broker:9092
+  proxy:
+    image: confluentinc/cp-kafka-rest:7.7.1
+    depends_on: [broker]
+    environment:
+      KAFKA_REST_BOOTSTRAP_SERVERS: broker:9092
+      KAFKA_REST_LISTENERS: http://0.0.0.0:8082
+      KAFKA_REST_HOST_NAME: localhost
+    ports:
+      - "127.0.0.1:18092:8082"

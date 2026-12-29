@@ -332,13 +332,13 @@ The framework adds its own around them — `secrets.field.required`,
 
 ```bash
 dart test                         # unit suite + example; emulator tests skip
-./tool/run_aws_emulator_tests.sh      # the emulator suite against LocalStack
+testkit :test --profile aws       # the emulator suite against LocalStack
 ```
 
-`tool/run_aws_emulator_tests.sh` starts `localstack/localstack:3.8` with only
-Secrets Manager and KMS enabled (`SERVICES=secretsmanager,kms`) on
-`127.0.0.1:14566` (`AWS_TEST_PORT` overrides the port), waits until
-`/_localstack/health` reports both services available, runs
+The `aws` test profile of `buildkit.yaml` starts `localstack/localstack:3.8`
+with only Secrets Manager, Parameter Store and KMS enabled
+(`SERVICES=secretsmanager,ssm,kms`) on `127.0.0.1:14566`, waits until
+`/_localstack/health` answers, runs
 `dart test --tags emulator test/aws` with `AWS_TEST_ENDPOINT` pointing at it,
 and removes the container. A run in which every emulator test skipped is reported
 as a failure, because it means LocalStack never answered. It needs Docker.

@@ -1,7 +1,7 @@
 /// The bus's conformance suite against the Azure Service Bus emulator, and the
 /// server's bus relay publishing through it.
 ///
-/// Tagged `azure`: `tool/run_azure_tests.sh` starts the emulator and sets
+/// Tagged `azure`: `testkit :test --profile azure` starts the emulator and sets
 /// `TOM_AZURE_SB_CONNECTION` (with `TOM_AZURE_SB_AMQP_PORT` and
 /// `TOM_AZURE_SB_HTTP_PORT`); without it the tests skip themselves.
 @Tags(['azure'])
@@ -32,7 +32,8 @@ TomServiceBusMessageBus emulatorBus({bool claimsBased = false}) =>
 
 void main() {
   final skip = _connection == null
-      ? 'TOM_AZURE_SB_CONNECTION is not set — run tool/run_azure_tests.sh'
+      ? 'TOM_AZURE_SB_CONNECTION is not set — run '
+            'testkit :test --profile azure'
       : null;
 
   group('TomServiceBusMessageBus conformance', () {

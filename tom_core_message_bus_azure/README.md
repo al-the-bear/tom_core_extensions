@@ -13,7 +13,7 @@ are created through the management API. It passes the bus's conformance suite
 against the Service Bus emulator; the ordering test is skipped.
 
 | Library | Holds |
-| ------- | ----- |
+| --- | --- |
 | `package:tom_core_message_bus_azure/tom_core_message_bus_azure.dart` | `TomServiceBusMessageBus`, `TomServiceBusSasKey`, and the AMQP client: `AmqpConnection`, `AmqpSender`, `AmqpReceiver`, `AmqpDelivery`, `AmqpMessage`, the outcomes and the type codec |
 
 ## Overview
@@ -58,7 +58,7 @@ or above (Basic has no topics), or the Service Bus emulator.
 ## Features
 
 | Feature | What it does |
-| ------- | ------------ |
+| --- | --- |
 | `TomServiceBusMessageBus(host:, credential:, ...)` | A bus on a namespace; AMQP over TLS on 5671 and the management API at `https://<host>/` by default. |
 | `TomServiceBusSasKey` | A shared access key: SASL `PLAIN`, or with `claimsBased` a signature put per entity on `$cbs`; shared access signatures on the management API. |
 | `TomServiceBusTokenCredential` | A Microsoft Entra ID credential: the application's function answering an access token, put per entity on `$cbs` and renewed before it expires; a bearer token on the management API. |
@@ -106,7 +106,7 @@ an order, and a message rejected without requeue arriving on the dead-letter
 topic with its reason. It reads the connection string from
 `TOM_AZURE_SB_CONNECTION` (the emulator's by default) and the ports from
 `TOM_AZURE_SB_AMQP_PORT` and `TOM_AZURE_SB_HTTP_PORT`;
-`tool/run_azure_tests.sh` starts the emulator it needs.
+`testkit :test --profile azure` starts the emulator it needs.
 
 ```bash
 dart run example/azure_message_bus_example.dart
@@ -138,7 +138,7 @@ dart run example/azure_message_bus_example.dart
 ## Documentation
 
 | Document | Covers |
-| -------- | ------ |
+| --- | --- |
 | [doc/index.md](doc/index.md) | The catalogue of this package's documentation |
 | [doc/azure_message_bus.md](doc/azure_message_bus.md) | Constructing the bus, the AMQP client, the management API, the mapping onto Service Bus, groups, settling and dead letters, the limits, the error keys and running the suite |
 | [doc/api/api_summary_azure_message_bus.md](doc/api/api_summary_azure_message_bus.md) | Every public member, with signatures |
@@ -147,7 +147,7 @@ dart run example/azure_message_bus_example.dart
 ## Dependencies
 
 | Dependency | Kind | For |
-| ---------- | ---- | --- |
+| --- | --- | --- |
 | `http` | runtime | The management API's requests |
 | `crypto` | runtime | The HMAC-SHA256 of a shared access signature |
 | `tom_core_message_bus` | runtime | `TomMessageBus`, `TomBusMessage`, `TomBusCodec`, `TomBusTrace`, `tomDispatch`, `tomDeadLetter`, `tomCheckSubscription`, `TomBusException` |
@@ -160,11 +160,11 @@ dart run example/azure_message_bus_example.dart
 Version **0.1.0**. `dart test` runs the offline suites — the codec, the message
 format, the shared access signature, the names, the management API and the
 failures a bus reports without a broker (`test/amqp_codec_test.dart`, ZB-U1 to
-ZB-U10, ZB-U14 to ZB-U18), and the
-connection and the claims-based exchange against a scripted AMQP peer in the
-same process (`test/amqp_connection_test.dart`, ZB-U11 to ZB-U13); the tests
-tagged `azure` — the bus's conformance suite, authenticated with SASL `PLAIN`
-and authorized through claims-based security, the relay test and the example —
-skip themselves without a connection string. `tool/run_azure_tests.sh` starts
-the emulator in Docker, runs them and fails when every one of them skipped: 40
-pass and 2 are skipped, MB-C18, the ordering test, in each mode.
+ZB-U10, ZB-U14 to ZB-U18), and the connection and the claims-based exchange
+against a scripted AMQP peer in the same process
+(`test/amqp_connection_test.dart`, ZB-U11 to ZB-U13); the tests tagged `azure` —
+the bus's conformance suite, authenticated with SASL `PLAIN` and authorized
+through claims-based security, the relay test and the example — skip themselves
+without a connection string. `testkit :test --profile azure` starts the emulator
+in Docker, runs them and fails when every one of them skipped: 40 pass and 2 are
+skipped, MB-C18, the ordering test, in each mode.

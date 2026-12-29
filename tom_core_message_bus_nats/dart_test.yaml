@@ -1,5 +1,5 @@
 tags:
   nats:
-    # Needs a NATS server with JetStream. tool/run_nats_tests.sh starts one in
-    # Docker and runs these tests; without it they skip themselves.
+    # Needs a NATS server with JetStream. testkit :test --profile nats starts
+    # one in Docker and runs these tests; without it they skip themselves.
     timeout: 4x

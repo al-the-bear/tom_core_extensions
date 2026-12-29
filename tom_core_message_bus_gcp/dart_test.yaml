@@ -1,5 +1,5 @@
 tags:
   gcp:
-    # Needs Pub/Sub. tool/run_gcp_tests.sh starts the Pub/Sub emulator in Docker
-    # and runs these tests; without it they skip themselves.
+    # Needs Pub/Sub. testkit :test --profile gcp starts the Pub/Sub emulator in
+    # Docker and runs these tests; without it they skip themselves.
     timeout: 4x

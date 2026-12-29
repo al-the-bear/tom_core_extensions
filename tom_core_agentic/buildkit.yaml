@@ -6,3 +6,14 @@ natures: [tom-framework]
 description: >-
   Generic agentic building blocks (cancellation, close-guard, dedup-by-id,
   text preview, HTTP-date, YAML config reading)
+
+# `buildkit :tool write-trail-replay <recording.json> <out.json> [tool-server]`:
+# a recorded Agent SDK run (test/agent_sdk/fixtures/sdk_messages/) written as
+# the run events the transports make of it, the replay an application's UI
+# test feeds a stand-in transport. Its outputs live in the consuming
+# application's repository, so it is a tool, not a regenerate: entry.
+tools:
+  write-trail-replay:
+    entry: tool/write_trail_replay.dart
+    description: A recorded Agent SDK run as the LlmEvent maps its transports make of it (`<recording.json> <out.json> [tool-server]`).
+    inputs: [tool/write_trail_replay.dart, "lib/**"]

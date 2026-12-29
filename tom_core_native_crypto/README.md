@@ -109,12 +109,13 @@ The detail: [doc/native_crypto.md](doc/native_crypto.md); every member:
 ## Measuring
 
 ```bash
-dart build cli -t tool/bench.dart -o build/bench
-build/bench/bundle/bin/bench
+buildkit :bench                          # every figure, as [PERF] lines
+testkit :test --profile benchmark        # fails when a figure misses its target
 ```
 
-or `dart test --run-skipped --tags benchmark`, which fails when a figure misses
-its target. Run either on an idle machine.
+`buildkit :bench` compiles `tool/bench.dart` AOT (`dart build cli`, into
+`build/bench/`) and runs it; the benchmark test is skipped in a plain test run.
+Run either on an idle machine.
 
 ## Status
 

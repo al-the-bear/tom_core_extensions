@@ -1,5 +1,5 @@
 /// The Azure Key Vault key-encryption key against Lowkey Vault, an Azure Key
-/// Vault emulator, started by `tool/run_azure_emulator_tests.sh`. Skips itself
+/// Vault emulator, started by `testkit :test --profile azure`. Skips itself
 /// when nothing answers at `AZURE_TEST_VAULT` (default
 /// `https://localhost:18443/`).
 ///
@@ -55,7 +55,7 @@ void main() async {
   final reachable = await _reachable();
   final skip = reachable
       ? null
-      : 'No Lowkey Vault at $_vault — run tool/run_azure_emulator_tests.sh';
+      : 'No Lowkey Vault at $_vault — run testkit :test --profile azure';
   final admin = _provider();
 
   setUpAll(() async {

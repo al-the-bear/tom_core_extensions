@@ -1,5 +1,5 @@
 /// The provider against a real Vault: a dev server in a container, started by
-/// `tool/run_vault_emulator_tests.sh`. Skips itself when no Vault answers at
+/// `testkit :test --profile vault`. Skips itself when no Vault answers at
 /// `VAULT_TEST_ADDR` (default `http://127.0.0.1:18200`, root token `root`).
 @Tags(['emulator'])
 library;
@@ -52,7 +52,7 @@ void main() async {
   final reachable = await _reachable();
   final skip = reachable
       ? null
-      : 'No Vault at $_address — run tool/run_vault_emulator_tests.sh';
+      : 'No Vault at $_address — run testkit :test --profile vault';
 
   setUpAll(() async {
     if (!reachable) return;

@@ -1,5 +1,5 @@
 /// A tenant's own key in Azure Key Vault (Lowkey Vault, started by
-/// `tool/run_azure_emulator_tests.sh`), reached with the installation's
+/// `testkit :test --profile azure`), reached with the installation's
 /// managed identity: its keys sign while the key exists, stop once it is
 /// deleted, and re-wrap under the new version after the tenant rotates it.
 @Tags(['emulator'])
@@ -91,6 +91,6 @@ void main() async {
     ),
     skip: reachable
         ? null
-        : 'No Lowkey Vault at $_vault — run tool/run_azure_emulator_tests.sh',
+        : 'No Lowkey Vault at $_vault — run testkit :test --profile azure',
   );
 }

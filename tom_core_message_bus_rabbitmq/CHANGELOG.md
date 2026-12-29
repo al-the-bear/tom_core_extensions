@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The `rabbitmq` suite runs with `testkit :test --profile rabbitmq`, declared
+  in the `test-profiles:` section of `buildkit.yaml`;
+  `tool/run_rabbitmq_tests.sh` is gone.
+
 ## 0.1.0
 
 The first release: the RabbitMQ adapter of the Tom message bus, in

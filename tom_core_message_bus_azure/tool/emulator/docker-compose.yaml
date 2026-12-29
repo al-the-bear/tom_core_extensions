@@ -1,7 +1,8 @@
 # The Azure Service Bus emulator and the SQL Edge database it keeps its state
-# in, for tool/run_azure_tests.sh. Messaging is AMQP on 5672; the management
-# API is HTTP on 5300. Config.json declares the namespace and no entities: the
-# bus creates its topics and subscriptions through the management API.
+# in, for the adapter's `azure` test profile (buildkit.yaml). Messaging is AMQP
+# on 5672; the management API is HTTP on 5300. Config.json declares the
+# namespace and no entities: the bus creates its topics and subscriptions
+# through the management API.
 name: tom-core-message-bus-azure-test
 services:
   sql:

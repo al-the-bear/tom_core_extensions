@@ -373,15 +373,14 @@ used for nothing else: the test reads it to build a key file and never signs
 with it.
 
 ```bash
-dart test                   # the unit suite; the gcp tests skip
-./tool/run_gcp_tests.sh     # the gcp suite against a Pub/Sub emulator container
+dart test                     # the unit suite; the gcp tests skip
+testkit :test --profile gcp   # the gcp suite against a Pub/Sub emulator container
 ```
 
-`tool/run_gcp_tests.sh` starts the Pub/Sub emulator
+The `gcp` test profile of `buildkit.yaml` starts the Pub/Sub emulator
 (`gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators`, running
 `gcloud beta emulators pubsub start` for the project `tom-test`) on
-`127.0.0.1:18086` (`PUBSUB_TEST_PORT` overrides the port,
-`PUBSUB_EMULATOR_IMAGE` the image). It waits until the emulator answers, runs
+`127.0.0.1:18086`. It waits until the emulator answers, runs
 `dart test --tags gcp` with `TOM_PUBSUB_TEST_ENDPOINT` pointing at it, and
 removes the container. A run in which every test skipped is reported as a
 failure, because it means the emulator never answered. It needs Docker. The

@@ -4,8 +4,8 @@
 /// one in every respect that matters here, and the only thing the two share
 /// is the NATS server.
 ///
-/// `@Tags(['nats'])`, self-skipping unless `tool/run_nats_tests.sh` started a
-/// server and named it in `TOM_NATS_TEST_URL`.
+/// `@Tags(['nats'])`, self-skipping unless `testkit :test --profile nats`
+/// started a server and named it in `TOM_NATS_TEST_URL`.
 @Tags(['nats'])
 library;
 
@@ -126,7 +126,7 @@ void main() {
       );
     },
     skip: _url == null
-        ? 'TOM_NATS_TEST_URL is not set — run tool/run_nats_tests.sh'
+        ? 'TOM_NATS_TEST_URL is not set — run testkit :test --profile nats'
         : null,
   );
 }

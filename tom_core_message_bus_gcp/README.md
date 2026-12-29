@@ -111,8 +111,8 @@ final bus = TomPubSubMessageBus(
 runs two checked steps against Pub/Sub: two consumer groups each receiving an
 order, and a message rejected without requeue arriving on the dead-letter topic
 with its reason. It reads the endpoint from `TOM_PUBSUB_TEST_ENDPOINT`
-(`http://127.0.0.1:8085` by default) and sends no token, which only the
-emulator accepts; `tool/run_gcp_tests.sh` shows the container it needs.
+(`http://127.0.0.1:8085` by default) and sends no token, which only the emulator
+accepts; the `gcp` test profile of `buildkit.yaml` shows the container it needs.
 
 ```bash
 dart run example/gcp_message_bus_example.dart
@@ -158,6 +158,6 @@ dart run example/gcp_message_bus_example.dart
 Version **0.3.0**. `dart test` runs the offline unit suite
 (`test/gcp_bus_test.dart`, against a mock client); the tests tagged `gcp` — the
 bus's conformance suite, the relay test and the example — skip themselves
-without an endpoint. `tool/run_gcp_tests.sh` starts the Pub/Sub emulator in
-Docker, runs them and fails when every one of them skipped: all 22 pass, MB-C18,
-the ordering test, among them.
+without an endpoint. `testkit :test --profile gcp` starts the Pub/Sub emulator
+in Docker, runs them and fails when every one of them skipped: all 22 pass,
+MB-C18, the ordering test, among them.

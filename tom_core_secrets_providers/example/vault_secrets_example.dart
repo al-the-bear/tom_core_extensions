@@ -1,11 +1,11 @@
 /// Wiring HashiCorp Vault into a Tom server's configuration.
 ///
 /// A real server builds the provider with
-/// [TomVaultSecretsProvider.fromConfiguration], which reads `secrets.vault`
-/// or `VAULT_ADDR` / `VAULT_TOKEN`. So that this example runs anywhere, a
-/// stand-in answers Vault's KV version 2 API in-process; against a real Vault
-/// drop the `httpClient` argument. `tool/run_vault_emulator_tests.sh` runs the same
-/// flow against a Vault dev server.
+/// [TomVaultSecretsProvider.fromConfiguration], which reads `secrets.vault` or
+/// `VAULT_ADDR` / `VAULT_TOKEN`. So that this example runs anywhere, a stand-in
+/// answers Vault's KV version 2 API in-process; against a real Vault drop the
+/// `httpClient` argument. `testkit :test --profile vault` runs the same flow
+/// against a Vault dev server.
 ///
 /// Run with `dart run example/vault_secrets_example.dart`.
 library;

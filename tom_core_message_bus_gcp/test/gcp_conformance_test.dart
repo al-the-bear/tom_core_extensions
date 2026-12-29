@@ -1,7 +1,7 @@
 /// The bus's conformance suite against the Pub/Sub emulator, and the
 /// server's bus relay publishing through the adapter.
 ///
-/// `@Tags(['gcp'])`, self-skipping unless `tool/run_gcp_tests.sh` started
+/// `@Tags(['gcp'])`, self-skipping unless `testkit :test --profile gcp` started
 /// the emulator and named it in `TOM_PUBSUB_TEST_ENDPOINT`.
 @Tags(['gcp'])
 library;
@@ -23,7 +23,8 @@ TomPubSubMessageBus emulatorBus() =>
 
 void main() {
   final skip = _endpoint == null
-      ? 'TOM_PUBSUB_TEST_ENDPOINT is not set — run tool/run_gcp_tests.sh'
+      ? 'TOM_PUBSUB_TEST_ENDPOINT is not set — run '
+            'testkit :test --profile gcp'
       : null;
 
   group('TomPubSubMessageBus conformance', () {
