@@ -37,10 +37,10 @@ packages:
     dependency: transitive
     description:
       name: asn1lib
-      sha256: ee77cac69a65f809e24c902f68c0e7c733312d301b367cc698cc3aed8b6c884a
+      sha256: dd7b9aaf939deb353ca545f8439627a11f0cd6954844c35e705e29e36a36f666
       url: "https://pub.dev"
     source: hosted
-    version: "1.6.9"
+    version: "1.6.11"
   async:
     dependency: transitive
     description:
@@ -229,10 +229,10 @@ packages:
     dependency: transitive
     description:
       name: dcli_core
-      sha256: "7cf059d6697549292051f87ab4a7eadc92319eb18a96ded45e33d75af90487e8"
+      sha256: "71e1cfb6468acacbcb18c6bfa461d3f77f22e6f922f7262f88ae8ff88c62bf63"
       url: "https://pub.dev"
     source: hosted
-    version: "10.4.1"
+    version: "10.4.2"
   dcli_terminal:
     dependency: transitive
     description:
@@ -317,10 +317,10 @@ packages:
     dependency: transitive
     description:
       name: http2
-      sha256: "382d3aefc5bd6dc68c6b892d7664f29b5beb3251611ae946a98d35158a82bbfa"
+      sha256: b53a9c7593fa2303ee84b9bf56a333994878b12f21853a211664163606cbc823
       url: "https://pub.dev"
     source: hosted
-    version: "2.3.1"
+    version: "3.2.1"
   http_methods:
     dependency: transitive
     description:
@@ -805,7 +805,7 @@ packages:
       path: "../../core/tom_core_kernel_base"
       relative: true
     source: path
-    version: "1.5.1"
+    version: "1.5.2"
   tom_core_message_bus:
     dependency: transitive
     description:
@@ -826,7 +826,7 @@ packages:
       path: "../../core/tom_core_server"
       relative: true
     source: path
-    version: "1.47.3"
+    version: "1.48.1"
   tom_crypto:
     dependency: transitive
     description:
