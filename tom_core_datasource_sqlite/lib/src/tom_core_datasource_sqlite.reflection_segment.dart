@@ -71,40 +71,41 @@ import 'package:tom_core_server/src/tomserver/datasources/sql_dialects.dart' as 
 import 'package:tom_core_server/src/tomserver/db_migration/mariadb_migration_adapter.dart' as prefix61;
 import 'package:tom_core_server/src/tomserver/db_migration/postgres_migration_adapter.dart' as prefix62;
 import 'package:tom_core_server/src/tomserver/db_migration/schema_convergence.dart' as prefix63;
-import 'package:tom_core_server/src/tomserver/db_migration/sql_migration_adaptor.dart' as prefix64;
-import 'package:tom_core_server/src/tomserver/db_migration/sqlite_migration_adapter.dart' as prefix65;
-import 'package:tom_core_server/src/tomserver/endpoints/file_endpoint.dart' as prefix66;
-import 'package:tom_core_server/src/tomserver/endpoints/idempotency.dart' as prefix67;
-import 'package:tom_core_server/src/tomserver/endpoints/openapi_document_endpoint.dart' as prefix68;
-import 'package:tom_core_server/src/tomserver/export/export_register_sql.dart' as prefix69;
-import 'package:tom_core_server/src/tomserver/file_storage/blob_ledger_sql.dart' as prefix70;
-import 'package:tom_core_server/src/tomserver/file_storage/blob_store_backends.dart' as prefix71;
-import 'package:tom_core_server/src/tomserver/file_storage/database_blob_store.dart' as prefix72;
-import 'package:tom_core_server/src/tomserver/healthcheck/health_check.dart' as prefix73;
-import 'package:tom_core_server/src/tomserver/little_things/server_exception.dart' as prefix74;
-import 'package:tom_core_server/src/tomserver/messaging/delivery_report_endpoint.dart' as prefix75;
-import 'package:tom_core_server/src/tomserver/messaging/inbox.dart' as prefix76;
-import 'package:tom_core_server/src/tomserver/messaging/sql_delivery_report_store.dart' as prefix77;
-import 'package:tom_core_server/src/tomserver/messaging/sql_suppression_list.dart' as prefix78;
-import 'package:tom_core_server/src/tomserver/notifications/notification_preferences_endpoint.dart' as prefix79;
-import 'package:tom_core_server/src/tomserver/object_persistence/crud_repository.dart' as prefix80;
-import 'package:tom_core_server/src/tomserver/object_persistence/entity_lifecycle.dart' as prefix81;
-import 'package:tom_core_server/src/tomserver/object_persistence/field_encryption.dart' as prefix82;
-import 'package:tom_core_server/src/tomserver/object_persistence/mariadb_repository.dart' as prefix83;
-import 'package:tom_core_server/src/tomserver/preferences/preference_default.dart' as prefix84;
-import 'package:tom_core_server/src/tomserver/preferences/user_preference.dart' as prefix85;
-import 'package:tom_core_server/src/tomserver/preferences/user_preferences_endpoints.dart' as prefix86;
-import 'package:tom_core_server/src/tomserver/privacy/subject_keys.dart' as prefix87;
-import 'package:tom_core_server/src/tomserver/ratelimit/sql_address_block_store.dart' as prefix88;
-import 'package:tom_core_server/src/tomserver/ratelimit/sql_rate_limiter.dart' as prefix89;
-import 'package:tom_core_server/src/tomserver/scheduling/sql_job_store.dart' as prefix90;
-import 'package:tom_core_server/src/tomserver/scheduling/sql_lease_lock.dart' as prefix91;
-import 'package:tom_core_server/src/tomserver/scheduling/sql_scheduler_nodes.dart' as prefix92;
-import 'package:tom_core_server/src/tomserver/sync/sync.dart' as prefix93;
-import 'package:tom_core_server/src/tomserver/sync/sync_endpoint.dart' as prefix94;
-import 'package:tom_core_server/src/tomserver/tenancy/tenant_registry.dart' as prefix95;
-import 'package:tom_core_server/src/tomserver/transactions/saga.dart' as prefix96;
-import 'package:tom_core_server/src/tomserver/transactions/transaction_recovery.dart' as prefix97;
+import 'package:tom_core_server/src/tomserver/db_migration/schema_snapshot.dart' as prefix64;
+import 'package:tom_core_server/src/tomserver/db_migration/sql_migration_adaptor.dart' as prefix65;
+import 'package:tom_core_server/src/tomserver/db_migration/sqlite_migration_adapter.dart' as prefix66;
+import 'package:tom_core_server/src/tomserver/endpoints/file_endpoint.dart' as prefix67;
+import 'package:tom_core_server/src/tomserver/endpoints/idempotency.dart' as prefix68;
+import 'package:tom_core_server/src/tomserver/endpoints/openapi_document_endpoint.dart' as prefix69;
+import 'package:tom_core_server/src/tomserver/export/export_register_sql.dart' as prefix70;
+import 'package:tom_core_server/src/tomserver/file_storage/blob_ledger_sql.dart' as prefix71;
+import 'package:tom_core_server/src/tomserver/file_storage/blob_store_backends.dart' as prefix72;
+import 'package:tom_core_server/src/tomserver/file_storage/database_blob_store.dart' as prefix73;
+import 'package:tom_core_server/src/tomserver/healthcheck/health_check.dart' as prefix74;
+import 'package:tom_core_server/src/tomserver/little_things/server_exception.dart' as prefix75;
+import 'package:tom_core_server/src/tomserver/messaging/delivery_report_endpoint.dart' as prefix76;
+import 'package:tom_core_server/src/tomserver/messaging/inbox.dart' as prefix77;
+import 'package:tom_core_server/src/tomserver/messaging/sql_delivery_report_store.dart' as prefix78;
+import 'package:tom_core_server/src/tomserver/messaging/sql_suppression_list.dart' as prefix79;
+import 'package:tom_core_server/src/tomserver/notifications/notification_preferences_endpoint.dart' as prefix80;
+import 'package:tom_core_server/src/tomserver/object_persistence/crud_repository.dart' as prefix81;
+import 'package:tom_core_server/src/tomserver/object_persistence/entity_lifecycle.dart' as prefix82;
+import 'package:tom_core_server/src/tomserver/object_persistence/field_encryption.dart' as prefix83;
+import 'package:tom_core_server/src/tomserver/object_persistence/mariadb_repository.dart' as prefix84;
+import 'package:tom_core_server/src/tomserver/preferences/preference_default.dart' as prefix85;
+import 'package:tom_core_server/src/tomserver/preferences/user_preference.dart' as prefix86;
+import 'package:tom_core_server/src/tomserver/preferences/user_preferences_endpoints.dart' as prefix87;
+import 'package:tom_core_server/src/tomserver/privacy/subject_keys.dart' as prefix88;
+import 'package:tom_core_server/src/tomserver/ratelimit/sql_address_block_store.dart' as prefix89;
+import 'package:tom_core_server/src/tomserver/ratelimit/sql_rate_limiter.dart' as prefix90;
+import 'package:tom_core_server/src/tomserver/scheduling/sql_job_store.dart' as prefix91;
+import 'package:tom_core_server/src/tomserver/scheduling/sql_lease_lock.dart' as prefix92;
+import 'package:tom_core_server/src/tomserver/scheduling/sql_scheduler_nodes.dart' as prefix93;
+import 'package:tom_core_server/src/tomserver/sync/sync.dart' as prefix94;
+import 'package:tom_core_server/src/tomserver/sync/sync_endpoint.dart' as prefix95;
+import 'package:tom_core_server/src/tomserver/tenancy/tenant_registry.dart' as prefix96;
+import 'package:tom_core_server/src/tomserver/transactions/saga.dart' as prefix97;
+import 'package:tom_core_server/src/tomserver/transactions/transaction_recovery.dart' as prefix98;
 
 // ignore_for_file: camel_case_types
 // ignore_for_file: implementation_imports
@@ -1783,7 +1784,7 @@ final reflectionSegment = <r.Reflection, r.ReflectorData>{
     [],
     externalTypes: <Type>[
       prefix59.TomSqlDatasource, String, int, bool, DateTime, Map, StackTrace,
-      Object, prefix74.TomServerException, prefix0.Future,
+      Object, prefix75.TomServerException, prefix0.Future,
       prefix60.TomStandardSqlDialect, Duration, Type, prefix59.TomSqlLink, List,
       Invocation
     ]

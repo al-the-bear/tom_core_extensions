@@ -326,7 +326,9 @@ CREATE TABLE $table (
       final dir = Directory('${root.path}/system/$sqliteTestDatasource/$schema')
         ..createSync(recursive: true);
       void file(String name, String sql) =>
-          File('${dir.path}/$name').writeAsStringSync(sql);
+          File('${dir.path}/$name').writeAsStringSync(
+            name.contains('.down.') ? sql : '-- tom:expand\n$sql',
+          );
       file('[0]-create_one.sql', 'CREATE TABLE lite_rb_one (id INTEGER);');
       file('[0]-create_one.down.sql', 'DROP TABLE lite_rb_one;');
       file('[1]-create_two.sql', 'CREATE TABLE lite_rb_two (id INTEGER);');
