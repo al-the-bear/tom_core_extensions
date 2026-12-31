@@ -798,7 +798,7 @@ packages:
       path: "../../core/tom_core_kernel"
       relative: true
     source: path
-    version: "1.26.1"
+    version: "1.27.0"
   tom_core_kernel_base:
     dependency: transitive
     description:
@@ -819,14 +819,14 @@ packages:
       path: "../../core/tom_core_secrets"
       relative: true
     source: path
-    version: "1.3.0"
+    version: "1.4.0"
   tom_core_server:
     dependency: "direct main"
     description:
       path: "../../core/tom_core_server"
       relative: true
     source: path
-    version: "1.48.1"
+    version: "1.49.0"
   tom_crypto:
     dependency: transitive
     description:
