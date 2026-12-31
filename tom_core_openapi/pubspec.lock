@@ -798,14 +798,14 @@ packages:
       path: "../../core/tom_core_kernel"
       relative: true
     source: path
-    version: "1.29.0"
+    version: "1.29.1"
   tom_core_kernel_base:
     dependency: transitive
     description:
       path: "../../core/tom_core_kernel_base"
       relative: true
     source: path
-    version: "1.5.2"
+    version: "1.6.0"
   tom_core_message_bus:
     dependency: transitive
     description:
