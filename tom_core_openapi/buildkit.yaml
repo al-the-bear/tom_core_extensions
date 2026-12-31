@@ -10,3 +10,12 @@ natures: [tom-framework]
 tom_reflection_generator:
   generate_for:
     - test/fixtures/openapi_fixture.dart
+
+checks:
+  settings:
+    # The README's command table names exactly the commands `openapi`
+    # declares and each row exactly its options (buildkit's docs.cli-options,
+    # against `openapi --dump-definitions` run from source).
+    docs.cli-options:
+      heading: The `openapi` command
+      command: [dart, run, bin/openapi.dart]
