@@ -168,7 +168,8 @@ class TomAwsParameterStoreProvider implements TomWritableSecretsProvider {
 
   /// Puts [value] as a `SecureString` (overwriting), then sets the
   /// parameter's tags to [labels] with the writer tag. Answers the new
-  /// version number.
+  /// version number. A parameter holds text: a value that is bytes is
+  /// refused.
   @override
   Future<TomSecretWritten> putSecret(
     String path,

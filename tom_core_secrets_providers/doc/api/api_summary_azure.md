@@ -125,6 +125,7 @@ factory TomAzureKeyVaultSecretsProvider.fromConfiguration({
 | Property | Type | Description |
 | --- | --- | --- |
 | `configurationKey` | `String` | The configuration key the settings are read from, `secrets.azure` (a `const`). |
+| `binaryContentType` | `String` | `application/octet-stream;base64`: the content type of a secret `putSecret` wrote from bytes, whose value is their base64 (a `const`). |
 | `secretName` | `RegExp` | A secret name Key Vault takes: `[0-9a-zA-Z-]`, 1 to 127 characters. |
 
 #### Properties
@@ -142,7 +143,7 @@ factory TomAzureKeyVaultSecretsProvider.fromConfiguration({
 | --- | --- | --- |
 | `fetch` | `Future<TomSecretPayload> fetch(TomSecretReference reference)` | The whole secret at the reference's path (`path` below); Reads `secrets/<path>` — a name, or `name/version` — and answers its `value`, with the last segment of its `id` as the payload version. Throws `secrets.fetch.failed` for an answer without a value. |
 | `call` | `Future<Map<String, Object?>> call(String method, String resource, {Map<String, Object?>? body, String? path, bool write = false})` | Calls the vault at `resource` (relative to `vaultUri`, or an absolute `nextLink`, with `api-version`) with the bearer token and answers the decoded body; with `write`, failures are `secrets.write.*` (`.denied` for 401/403). After a `401` it invalidates the token and retries once. Throws `secrets.fetch.not_found` on `404`, `secrets.fetch.failed` for an unreachable vault or any other status `>= 300`; `path` names the secret in a failure. Public so a test or a tool sets secrets through the same client. |
-| `putSecret` | `Future<TomSecretWritten> putSecret(String path, Object value, {Map<String, String> labels = const {}})` | The new current version (`PUT secrets/<name>` with tags; names `[0-9a-zA-Z-]`); labels with the writer's. See [writing_secrets.md](../writing_secrets.md). |
+| `putSecret` | `Future<TomSecretWritten> putSecret(String path, Object value, {Map<String, String> labels = const {}})` | The new current version (`PUT secrets/<name>` with tags; names `[0-9a-zA-Z-]`); labels with the writer's. A `List<int>` is stored as its base64 with the content type `binaryContentType`; byte fields are refused. See [writing_secrets.md](../writing_secrets.md). |
 | `deleteSecret` | `Future<bool> deleteSecret(String path)` | Deletes it; whether there was one. |
 | `listSecrets` | `Future<List<TomSecretListing>> listSecrets({Map<String, String> labels = const {}, String prefix = ''})` | By labels and prefix, every page. |
 | `close` | `Future<void> close()` | Closes the HTTP client. |

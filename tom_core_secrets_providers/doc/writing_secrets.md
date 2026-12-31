@@ -27,6 +27,24 @@ JSON text, which a reference's `#<field>` reads back — except in Kubernetes,
 where the fields are the Secret's keys (and a `String` goes under the key
 `value`, which a reference reads as the secret itself).
 
+**Values that are bytes** — a PKCS #12 file, a Java keystore, a DER
+certificate — are a `List<int>` or a `Map<String, List<int>>` of fields (each
+byte 0 to 255; the port's `TomSecretValueForm`). Where a store cannot hold one,
+the put is refused with `secrets.write.invalid` before any request, its
+parameter `form` naming what was given:
+
+| Provider | `List<int>` | `Map<String, List<int>>` |
+| --- | --- | --- |
+| `TomKubernetesSecretsProvider` | the bytes under the key `value` | the bytes under each key |
+| `TomAwsSecretsProvider` | `SecretBinary` | refused: a secret holds one binary value |
+| `TomGcpSecretManagerProvider` | the version's payload, as it is | refused: a version holds one payload |
+| `TomAzureKeyVaultSecretsProvider` | its base64 as the value, content type `application/octet-stream;base64` (`binaryContentType`) | refused |
+| `TomAwsParameterStoreProvider` | refused: a parameter holds text | refused |
+
+Reads are unchanged: a configuration value is text, so a byte value that is
+UTF-8 reads as that text, and one that is not is refused
+(`secrets.<store>.binary_not_text`); Key Vault answers the stored base64.
+
 **What is checked before sending.** Google Cloud and Kubernetes have narrow
 label alphabets, Key Vault, Secret Manager and Kubernetes narrow names: a label
 or name outside them — the writer's included — is refused with

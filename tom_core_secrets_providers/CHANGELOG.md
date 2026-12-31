@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased
+## 1.9.0
+
+### Added
+
+- **Values that are bytes through `putSecret`** — a `List<int>` or a
+  `Map<String, List<int>>` (tom_core_secrets 1.4.0): the Kubernetes provider
+  writes them as the Secret's bytes (a PKCS #12 file or a keystore needs no
+  encoding of its own), AWS Secrets Manager a `List<int>` as `SecretBinary`,
+  Google Cloud Secret Manager as the version's payload, Azure Key Vault as
+  base64 with the content type
+  `TomAzureKeyVaultSecretsProvider.binaryContentType`. What a store cannot hold
+  — byte fields in the cloud stores, any bytes in Parameter Store — is refused
+  with `secrets.write.invalid` before any request. Reads are unchanged.
+
+### Changed
 
 - The emulator suites run with `testkit :test --profile aws`, `--profile azure`
   and `--profile vault`, declared in the `test-profiles:` section of

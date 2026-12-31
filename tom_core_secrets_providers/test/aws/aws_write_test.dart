@@ -28,10 +28,25 @@ Matcher _key(String key) =>
 /// Secrets Manager in memory: name → (value, versions, tags).
 class _FakeSecretsManager {
   final Map<String, String> values = {};
+
+  /// The `SecretBinary` (base64) of a secret written as bytes.
+  final Map<String, String> binaries = {};
   final Map<String, Map<String, String>> tags = {};
   final Map<String, int> versions = {};
   final Set<String> denied = {};
   final List<String> actions = [];
+
+  /// Stores a put's value: its `SecretString`, or its `SecretBinary`.
+  void _store(String id, Map<String, dynamic> body) {
+    final binary = body['SecretBinary'] as String?;
+    if (binary == null) {
+      binaries.remove(id);
+      values[id] = body['SecretString'] as String;
+    } else {
+      binaries[id] = binary;
+      values[id] = '';
+    }
+  }
 
   MockClient get client => MockClient((request) async {
     final action = request.headers['x-amz-target']!.split('.').last;
@@ -43,16 +58,19 @@ class _FakeSecretsManager {
       case 'GetSecretValue':
         if (!values.containsKey(id)) return _error('ResourceNotFoundException');
         return _ok({
-          'SecretString': values[id],
+          if (binaries.containsKey(id))
+            'SecretBinary': binaries[id]
+          else
+            'SecretString': values[id],
           'VersionId': 'v${versions[id]}',
         });
       case 'PutSecretValue':
         if (!values.containsKey(id)) return _error('ResourceNotFoundException');
-        values[id!] = body['SecretString'] as String;
+        _store(id!, body);
         versions[id] = versions[id]! + 1;
         return _ok({'VersionId': 'v${versions[id]}'});
       case 'CreateSecret':
-        values[id!] = body['SecretString'] as String;
+        _store(id!, body);
         versions[id] = 1;
         tags[id] = {
           for (final t in body['Tags'] as List)
@@ -238,6 +256,31 @@ void main() {
       );
     });
 
+    test('AWSW-01b: a value that is bytes is the SecretBinary; byte fields '
+        'are refused', () async {
+      final der = [0x30, 0x82, 0xff, 0x00];
+      await provider.putSecret('prod/cert', der, labels: {'app': 'billing'});
+      expect(base64.decode(fake.binaries['prod/cert']!), der);
+      expect(fake.tags['prod/cert']!['tom-writer'], 'tsm-host1');
+      await provider.putSecret('prod/cert', utf8.encode('pem'));
+      expect(fake.versions['prod/cert'], 2);
+      final read = await provider.fetch(
+        const TomSecretReference('aws', 'prod/cert'),
+      );
+      expect(read.data, 'pem', reason: 'reads are unchanged: text');
+      await provider.putSecret('prod/cert', der);
+      await expectLater(
+        provider.fetch(const TomSecretReference('aws', 'prod/cert')),
+        _key('secrets.aws.binary_not_text'),
+      );
+      await expectLater(
+        provider.putSecret('prod/pair', {
+          'cert': [1],
+        }),
+        _key('secrets.write.invalid'),
+      );
+    });
+
     test('AWSW-02: listing by labels and prefix over pages; delete', () async {
       await provider.putSecret('prod/a', 'A', labels: {'app': 'one'});
       await provider.putSecret('prod/b', 'B', labels: {'app': 'two'});
@@ -329,6 +372,19 @@ void main() {
         const TomSecretReference('ssm', '/prod/db'),
       );
       expect(read.data, 'q');
+    });
+
+    test('SSM-02b: a parameter holds text: bytes are refused before '
+        'sending', () async {
+      await expectLater(
+        provider.putSecret('/prod/cert', [0x30, 0x82]),
+        throwsA(
+          isA<TomSecretsException>()
+              .having((e) => e.key, 'key', 'secrets.write.invalid')
+              .having((e) => e.parameters!['form'], 'form', 'bytes'),
+        ),
+      );
+      expect(fake.values, isEmpty);
     });
 
     test('SSM-03: listing by tag filters and prefix; delete', () async {

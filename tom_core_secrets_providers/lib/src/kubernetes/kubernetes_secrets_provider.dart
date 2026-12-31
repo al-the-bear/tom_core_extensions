@@ -247,6 +247,10 @@ class TomKubernetesSecretsProvider implements TomWritableSecretsProvider {
   /// labels, keeping its other metadata; a concurrent change is retried
   /// once. Answers the new `resourceVersion`.
   ///
+  /// The data is bytes: a `String` or a map of text fields is written as its
+  /// UTF-8, a `List<int>` or a `Map<String, List<int>>` as the bytes it holds
+  /// (a PKCS #12 file, a keystore); a single value goes under [valueKey].
+  ///
   /// [annotations] are written beside the labels: they replace the
   /// annotations an earlier put of this provider wrote (recorded in
   /// [annotationsRecord]) and keep every other one. Unlike a label, an
@@ -271,15 +275,18 @@ class TomKubernetesSecretsProvider implements TomWritableSecretsProvider {
         parameters: {'provider': name, 'path': path},
       );
     }
-    final Map<String, String> data = value is String
-        ? {valueKey: value}
-        : value is Map<String, String>
-        ? value
-        : throw TomSecretsException(
-            'secrets.write.invalid',
-            'A secret value is a String or a Map<String, String>.',
-            parameters: {'provider': name, 'path': path},
-          );
+    // A Secret's data is bytes: text is written as its UTF-8, bytes as they
+    // are; a single value goes under [valueKey].
+    final Map<String, List<int>> data = switch (tomSecretValueForm(value)) {
+      TomSecretValueForm.text => {valueKey: utf8.encode(value as String)},
+      TomSecretValueForm.fields => {
+        for (final e in (value as Map<String, String>).entries)
+          e.key: utf8.encode(e.value),
+      },
+      TomSecretValueForm.bytes => {valueKey: value as List<int>},
+      TomSecretValueForm.byteFields => value as Map<String, List<int>>,
+      null => throw tomSecretValueRefused(name, path, value),
+    };
     final all = tomWriterLabels(labels, writer);
     for (final e in all.entries) {
       if (!labelKey.hasMatch(e.key) || !labelValue.hasMatch(e.value)) {
@@ -306,7 +313,7 @@ class TomKubernetesSecretsProvider implements TomWritableSecretsProvider {
       }
     }
     final encoded = {
-      for (final e in data.entries) e.key: base64.encode(utf8.encode(e.value)),
+      for (final e in data.entries) e.key: base64.encode(e.value),
     };
     for (var attempt = 0; ; attempt++) {
       Map<String, Object?>? existing;

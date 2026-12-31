@@ -17,6 +17,9 @@ Matcher _key(String key) =>
 
 class _FakeVault {
   final Map<String, List<String>> versions = {};
+
+  /// The content type of each secret's last version, when one was sent.
+  final Map<String, String?> contentTypes = {};
   final Map<String, Map<String, String>> tags = {};
   bool readOnly = false;
 
@@ -55,6 +58,7 @@ class _FakeVault {
       case 'PUT':
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         versions.putIfAbsent(name, () => []).add(body['value'] as String);
+        contentTypes[name] = body['contentType'] as String?;
         tags[name] = (body['tags'] as Map).cast<String, String>();
         return _json(200, {
           'id':
@@ -119,6 +123,36 @@ void main() {
     await expectLater(
       provider.putSecret('bad_name', 'v'),
       _key('secrets.write.invalid'),
+    );
+  });
+
+  test('AZW-01b: a value that is bytes is stored as base64 with a content '
+      'type; byte fields are refused', () async {
+    final der = [0x30, 0x82, 0xff, 0x00];
+    await provider.putSecret('tls-cert', der, labels: {'app': 'billing'});
+    expect(base64.decode(fake.versions['tls-cert']!.single), der);
+    expect(
+      fake.contentTypes['tls-cert'],
+      TomAzureKeyVaultSecretsProvider.binaryContentType,
+    );
+    expect(fake.tags['tls-cert']!['tom-writer'], 'tsm-host1');
+    final read = await provider.fetch(
+      const TomSecretReference('azure', 'tls-cert'),
+    );
+    expect(read.data, base64.encode(der), reason: 'a read is the stored text');
+    await provider.putSecret('tls-cert', 'pem');
+    expect(fake.contentTypes['tls-cert'], isNull);
+    await expectLater(
+      provider.putSecret('pair', {
+        'cert': [1],
+      }),
+      throwsA(
+        isA<TomSecretsException>().having(
+          (e) => e.key,
+          'key',
+          'secrets.write.invalid',
+        ),
+      ),
     );
   });
 

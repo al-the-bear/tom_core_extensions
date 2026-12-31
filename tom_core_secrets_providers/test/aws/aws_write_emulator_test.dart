@@ -7,6 +7,7 @@
 @Tags(['emulator'])
 library;
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -79,6 +80,28 @@ void main() async {
       throwsA(isA<TomSecretsException>()),
     );
     expect(await provider.listSecrets(labels: {'run': run}), isEmpty);
+  }, skip: skip);
+
+  test('AWSW-E1b: Secrets Manager — a value that is bytes is its '
+      'SecretBinary', () async {
+    final provider = TomAwsSecretsProvider(
+      region: 'us-east-1',
+      credentials: _keys,
+      endpoint: _endpoint,
+      writer: 'tsm-e2e',
+    );
+    final path = 'sync-$run/cert';
+    await provider.putSecret(path, utf8.encode('first'), labels: {'run': run});
+    expect(
+      (await provider.fetch(TomSecretReference('aws', path))).data,
+      'first',
+      reason: 'created as binary, read back as its text',
+    );
+    // Only the creation is checked here: LocalStack 3.8 stores a later
+    // PutSecretValue's SecretBinary wrongly and answers GetSecretValue with
+    // a 500, though the request is the same base64 blob CreateSecret takes.
+    // A new version of bytes is AWSW-01b's, on the fake.
+    expect(await provider.deleteSecret(path), isTrue);
   }, skip: skip);
 
   test('AWSW-E2: Parameter Store — put, version, tags, list, delete', () async {

@@ -118,6 +118,25 @@ void main() async {
     );
   }, skip: skip);
 
+  test('a value that is bytes is written as base64 with the binary content '
+      'type', () async {
+    final writer = TomAzureKeyVaultSecretsProvider(
+      vaultUri: _vault,
+      credential: TomAzureManagedIdentityCredential(endpoint: _identity),
+      writer: 'tsm-e2e',
+      httpClient: _client(),
+    );
+    final der = [0x30, 0x82, 0xff, 0x00];
+    await writer.putSecret('tls-cert', der, labels: {'app': 'billing'});
+    final stored = await admin.call('GET', 'secrets/tls-cert');
+    expect(base64.decode(stored['value'] as String), der);
+    expect(
+      stored['contentType'],
+      TomAzureKeyVaultSecretsProvider.binaryContentType,
+    );
+    expect((stored['tags'] as Map)['tom-writer'], 'tsm-e2e');
+  }, skip: skip);
+
   test('a secret the vault does not hold is not_found', () {
     expect(
       _provider().fetch(const TomSecretReference('azure', 'does-not-exist')),

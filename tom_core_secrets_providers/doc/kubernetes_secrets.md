@@ -74,6 +74,25 @@ a reader sees the version without reading the Secret.
 `putSecret`'s `annotations` belongs to this provider; the
 `TomWritableSecretsProvider` interface has none.
 
+### Values that are bytes
+
+A Secret's data is bytes. `putSecret` writes a `String` or a map of text
+fields as their UTF-8, and a `List<int>` or a `Map<String, List<int>>` as the
+bytes they hold — a keystore that is no text needs no encoding of its own:
+
+```dart
+await provider.putSecret(
+  'tls',
+  {'keystore.p12': await File('server.p12').readAsBytes(),
+   'password': utf8.encode(keystorePassword)},
+  labels: {'app': 'billing'},
+);
+```
+
+A single `List<int>` goes under the key `value`. Reading a key that is not
+UTF-8 as a configuration value is refused (`secrets.kubernetes.binary_not_text`);
+a pod reads such a key from the mounted file.
+
 ## From mounted files
 
 ```dart

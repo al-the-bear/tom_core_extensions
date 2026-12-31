@@ -191,20 +191,37 @@ class TomAwsSecretsProvider implements TomWritableSecretsProvider {
   /// or ARN), creating it with [labels] as tags when there is none; an
   /// existing secret's tags are set to [labels] (keys not named removed).
   /// The writer tag is always set. Answers the new `VersionId`.
+  ///
+  /// Text and a map of fields (as JSON) are its `SecretString`; a
+  /// `List<int>` is its `SecretBinary`. A map of byte fields is refused: a
+  /// secret holds one binary value.
   @override
   Future<TomSecretWritten> putSecret(
     String path,
     Object value, {
     Map<String, String> labels = const {},
   }) async {
-    final text = TomAwsJsonApi.textOf(value, name, path);
+    final secret = tomSecretValueForm(value) == TomSecretValueForm.bytes
+        ? {'SecretBinary': base64.encode(value as List<int>)}
+        : {
+            'SecretString': TomAwsJsonApi.textOf(
+              value,
+              name,
+              path,
+              accepted: const {
+                TomSecretValueForm.text,
+                TomSecretValueForm.fields,
+                TomSecretValueForm.bytes,
+              },
+            ),
+          };
     final tags = tomWriterLabels(labels, writer);
     try {
       final put = await call(
         'PutSecretValue',
         {
           'SecretId': path,
-          'SecretString': text,
+          ...secret,
           'ClientRequestToken': TomAwsJsonApi.requestToken(),
         },
         path: path,
@@ -219,7 +236,7 @@ class TomAwsSecretsProvider implements TomWritableSecretsProvider {
       'CreateSecret',
       {
         'Name': path,
-        'SecretString': text,
+        ...secret,
         'ClientRequestToken': TomAwsJsonApi.requestToken(),
         'Tags': [
           for (final e in tags.entries) {'Key': e.key, 'Value': e.value},

@@ -148,12 +148,19 @@ class TomAzureKeyVaultSecretsProvider implements TomWritableSecretsProvider {
   @override
   final String writer;
 
+  /// The content type of a secret [putSecret] wrote from bytes: its value is
+  /// their base64.
+  static const String binaryContentType = 'application/octet-stream;base64';
+
   /// A secret name Key Vault takes.
   static final RegExp secretName = RegExp(r'^[0-9a-zA-Z-]{1,127}$');
 
   /// Sets [value] as the new current version of the secret [path], creating
   /// it when there is none, its tags [labels] with the writer tag. A map of
-  /// fields is stored as JSON. Answers the new version.
+  /// fields is stored as JSON. A `List<int>` — Key Vault holds text — is
+  /// stored as its base64 with the content type [binaryContentType], which a
+  /// read returns as that text; a map of byte fields is refused. Answers the
+  /// new version.
   @override
   Future<TomSecretWritten> putSecret(
     String path,
@@ -168,19 +175,30 @@ class TomAzureKeyVaultSecretsProvider implements TomWritableSecretsProvider {
         parameters: {'provider': name, 'path': path},
       );
     }
-    final text = value is String
-        ? value
-        : value is Map<String, String>
-        ? jsonEncode(value)
-        : throw TomSecretsException(
-            'secrets.write.invalid',
-            'A secret value is a String or a Map<String, String>.',
-            parameters: {'provider': name, 'path': path},
-          );
+    final form = tomSecretValueForm(value);
+    final text = switch (form) {
+      TomSecretValueForm.text => value as String,
+      TomSecretValueForm.fields => jsonEncode(value),
+      TomSecretValueForm.bytes => base64.encode(value as List<int>),
+      _ => throw tomSecretValueRefused(
+        name,
+        path,
+        value,
+        accepted: const {
+          TomSecretValueForm.text,
+          TomSecretValueForm.fields,
+          TomSecretValueForm.bytes,
+        },
+      ),
+    };
     final body = await call(
       'PUT',
       'secrets/$path',
-      body: {'value': text, 'tags': tomWriterLabels(labels, writer)},
+      body: {
+        'value': text,
+        if (form == TomSecretValueForm.bytes) 'contentType': binaryContentType,
+        'tags': tomWriterLabels(labels, writer),
+      },
       path: path,
       write: true,
     );

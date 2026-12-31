@@ -181,6 +181,10 @@ class TomGcpSecretManagerProvider implements TomWritableSecretsProvider {
   /// secret (automatic replication) with [labels] when there is none; an
   /// existing secret's labels are set to [labels]. The writer label is
   /// always set. Answers the new version's number.
+  ///
+  /// The payload is bytes: text and a map of fields (as JSON) are written as
+  /// UTF-8, a `List<int>` as the bytes it holds. A map of byte fields is
+  /// refused: a version holds one payload.
   @override
   Future<TomSecretWritten> putSecret(
     String path,
@@ -195,15 +199,21 @@ class TomGcpSecretManagerProvider implements TomWritableSecretsProvider {
         parameters: {'provider': name, 'path': path},
       );
     }
-    final text = value is String
-        ? value
-        : value is Map<String, String>
-        ? jsonEncode(value)
-        : throw TomSecretsException(
-            'secrets.write.invalid',
-            'A secret value is a String or a Map<String, String>.',
-            parameters: {'provider': name, 'path': path},
-          );
+    final List<int> payload = switch (tomSecretValueForm(value)) {
+      TomSecretValueForm.text => utf8.encode(value as String),
+      TomSecretValueForm.fields => utf8.encode(jsonEncode(value)),
+      TomSecretValueForm.bytes => value as List<int>,
+      _ => throw tomSecretValueRefused(
+        name,
+        path,
+        value,
+        accepted: const {
+          TomSecretValueForm.text,
+          TomSecretValueForm.fields,
+          TomSecretValueForm.bytes,
+        },
+      ),
+    };
     final all = tomWriterLabels(labels, writer);
     _checkLabels(all, path);
     try {
@@ -233,7 +243,7 @@ class TomGcpSecretManagerProvider implements TomWritableSecretsProvider {
       'POST',
       '$_secrets/$path:addVersion',
       body: {
-        'payload': {'data': base64.encode(utf8.encode(text))},
+        'payload': {'data': base64.encode(payload)},
       },
       path: path,
       write: true,

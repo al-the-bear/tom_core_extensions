@@ -21,6 +21,9 @@ Matcher _key(String key) =>
 class _FakeSecretManager {
   final Map<String, Map<String, String>> labels = {};
   final Map<String, List<String>> versions = {};
+
+  /// The payload of each version as sent (base64), bytes and all.
+  final Map<String, List<String>> payloads = {};
   bool readOnly = false;
   final List<String> tokens = [];
 
@@ -78,9 +81,9 @@ class _FakeSecretManager {
       return _json(200, {});
     }
     if (tail == ':addVersion') {
-      versions[id]!.add(
-        utf8.decode(base64.decode((body['payload'] as Map)['data'] as String)),
-      );
+      final data = (body['payload'] as Map)['data'] as String;
+      payloads.putIfAbsent(id, () => []).add(data);
+      versions[id]!.add(utf8.decode(base64.decode(data), allowMalformed: true));
       return _json(200, {
         'name': 'projects/demo/secrets/$id/versions/${versions[id]!.length}',
       });
@@ -94,7 +97,11 @@ class _FakeSecretManager {
       if (which < 1 || which > all.length) return _json(404, {});
       return _json(200, {
         'name': 'projects/demo/secrets/$id/versions/$which',
-        'payload': {'data': base64.encode(utf8.encode(all[which - 1]))},
+        'payload': {
+          'data':
+              payloads[id]?[which - 1] ??
+              base64.encode(utf8.encode(all[which - 1])),
+        },
       });
     }
     return _json(404, {});
@@ -156,6 +163,37 @@ void main() {
     await expectLater(
       provider.fetch(const TomSecretReference('gcp', 'nothing')),
       _key('secrets.fetch.not_found'),
+    );
+  });
+
+  test('GSM-01b: a value that is bytes is the payload as it is; byte fields '
+      'are refused', () async {
+    final p12 = [0x30, 0x82, 0xff, 0x00];
+    await provider.putSecret('keystore', p12, labels: {'app': 'billing'});
+    expect(base64.decode(fake.payloads['keystore']!.single), p12);
+    expect(fake.labels['keystore']!['tom-writer'], 'tsm-host1');
+    await expectLater(
+      provider.fetch(const TomSecretReference('gcp', 'keystore')),
+      throwsA(
+        isA<TomSecretsException>().having(
+          (e) => e.key,
+          'key',
+          endsWith('binary_not_text'),
+        ),
+      ),
+      reason: 'reads are unchanged: text',
+    );
+    await expectLater(
+      provider.putSecret('pair', {
+        'cert': [1],
+      }),
+      throwsA(
+        isA<TomSecretsException>().having(
+          (e) => e.key,
+          'key',
+          'secrets.write.invalid',
+        ),
+      ),
     );
   });
 

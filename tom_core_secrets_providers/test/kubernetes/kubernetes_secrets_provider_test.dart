@@ -8,6 +8,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -166,6 +167,52 @@ void main() {
       expect((stored['data'] as Map).keys, ['b']);
       expect(stored['metadata']['labels'], {'tom-writer': 'tsm-host1'});
       expect(stored['metadata']['annotations'], {'note': 'kept'});
+    });
+
+    test('K8S-02b: a value that is bytes is written as the bytes, with the '
+        'labels and annotations of any put', () async {
+      // A PKCS #12 file starts with these bytes; 0xff is no UTF-8.
+      final p12 = [0x30, 0x82, 0x0a, 0xff, 0x00, 0x80];
+      await provider.putSecret(
+        'tls',
+        {'keystore.p12': p12, 'password': utf8.encode('changeit')},
+        labels: {'app': 'billing'},
+        annotations: {'tsm.example/source': 'a/b/c'},
+      );
+      final stored = api.secrets['tsm/tls']!;
+      expect(base64.decode(stored['data']['keystore.p12'] as String), p12);
+      expect(
+        utf8.decode(base64.decode(stored['data']['password'] as String)),
+        'changeit',
+      );
+      expect(stored['metadata']['labels'], {
+        'app': 'billing',
+        'tom-writer': 'tsm-host1',
+      });
+      expect(
+        (stored['metadata']['annotations'] as Map)['tsm.example/source'],
+        'a/b/c',
+      );
+
+      await provider.putSecret('cert', Uint8List.fromList([0x30, 0x82]));
+      final cert = api.secrets['tsm/cert']!;
+      expect(
+        base64.decode(
+          cert['data'][TomKubernetesSecretsProvider.valueKey] as String,
+        ),
+        [0x30, 0x82],
+        reason: 'a single byte value goes under the value key',
+      );
+
+      // Reads are unchanged: text, and a key that is no UTF-8 is refused.
+      await expectLater(
+        provider.fetch(const TomSecretReference('kubernetes', 'tls')),
+        _key('secrets.kubernetes.binary_not_text'),
+      );
+      await expectLater(
+        provider.putSecret('bad', [256]),
+        _key('secrets.write.invalid'),
+      );
     });
 
     test('K8S-03: names and labels Kubernetes refuses are refused before '

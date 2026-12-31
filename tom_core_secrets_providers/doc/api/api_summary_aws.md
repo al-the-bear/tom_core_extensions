@@ -124,7 +124,7 @@ factory TomAwsSecretsProvider.fromConfiguration({
 | --- | --- | --- |
 | `fetch` | `Future<TomSecretPayload> fetch(TomSecretReference reference)` | The whole secret at the reference's path (`path` below); `GetSecretValue` for the secret id `path`: the `SecretString`, else the `SecretBinary` decoded as UTF-8, with the `VersionId` as the payload version. Throws `secrets.aws.binary_not_text` for a binary that is not text, `secrets.fetch.failed` for an answer with neither. |
 | `call` | `Future<Map<String, Object?>> call(String action, Map<String, Object?> request, {String? path, bool write = false})` | Calls the Secrets Manager action `action` with `request`, signed with SigV4, and answers the decoded body. `path` names the secret in a failure. Throws `secrets.fetch.not_found` for a `ResourceNotFoundException`, `secrets.fetch.failed` for an unreachable endpoint or any other status `>= 300`, carrying AWS's error type and message; with `write`, `secrets.write.not_found`, `.denied` (`AccessDeniedException`, 403) and `.failed`. Public so a test or a tool administers secrets through the same signed client. |
-| `putSecret` | `Future<TomSecretWritten> putSecret(String path, Object value, {Map<String, String> labels = const {}})` | The new current version (`PutSecretValue`, or `CreateSecret` with tags; tags kept in step); labels with the writer's. See [writing_secrets.md](../writing_secrets.md). |
+| `putSecret` | `Future<TomSecretWritten> putSecret(String path, Object value, {Map<String, String> labels = const {}})` | The new current version (`PutSecretValue`, or `CreateSecret` with tags; tags kept in step); labels with the writer's. Text and fields are its `SecretString`, a `List<int>` its `SecretBinary`; byte fields are refused. See [writing_secrets.md](../writing_secrets.md). |
 | `deleteSecret` | `Future<bool> deleteSecret(String path)` | Deletes it; whether there was one. |
 | `listSecrets` | `Future<List<TomSecretListing>> listSecrets({Map<String, String> labels = const {}, String prefix = ''})` | By labels and prefix, every page. |
 
@@ -169,7 +169,7 @@ factory TomAwsParameterStoreProvider.fromConfiguration({
 | `kmsKeyId` | `String?` | The KMS key a written `SecureString` is encrypted with; `null`: `aws/ssm`. |
 | `fetch` | `Future<TomSecretPayload> fetch(TomSecretReference reference)` | `GetParameter` with decryption; the version is the parameter's version number. |
 | `call` | `Future<Map<String, Object?>> call(String action, Map<String, Object?> request, {String? path, bool write = false})` | The `AmazonSSM.<action>` call, keyed as `TomAwsSecretsProvider.call`. |
-| `putSecret` | `Future<TomSecretWritten> putSecret(String path, Object value, {Map<String, String> labels = const {}})` | The new current version (`PutParameter` as `SecureString`; tags kept in step); labels with the writer's. See [writing_secrets.md](../writing_secrets.md). |
+| `putSecret` | `Future<TomSecretWritten> putSecret(String path, Object value, {Map<String, String> labels = const {}})` | The new current version (`PutParameter` as `SecureString`; tags kept in step); labels with the writer's. Bytes are refused: a parameter holds text. See [writing_secrets.md](../writing_secrets.md). |
 | `deleteSecret` | `Future<bool> deleteSecret(String path)` | Deletes it; whether there was one. |
 | `listSecrets` | `Future<List<TomSecretListing>> listSecrets({Map<String, String> labels = const {}, String prefix = ''})` | By labels and prefix, every page. |
 | `close` | `Future<void> close()` | Closes the HTTP client. |

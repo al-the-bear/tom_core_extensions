@@ -150,16 +150,21 @@ class TomAwsJsonApi {
   }
 
   /// A secret value as the store keeps text: a string as it is, a map of
-  /// fields as JSON.
-  static String textOf(Object value, String provider, String path) {
-    if (value is String) return value;
-    if (value is Map<String, String>) return jsonEncode(value);
-    throw TomSecretsException(
-      'secrets.write.invalid',
-      'A secret value is a String or a Map<String, String>.',
-      parameters: {'provider': provider, 'path': path},
-    );
-  }
+  /// fields as JSON; bytes are refused ([tomSecretValueRefused]).
+  /// [accepted] names the forms the store takes, for the refusal.
+  static String textOf(
+    Object value,
+    String provider,
+    String path, {
+    Set<TomSecretValueForm> accepted = const {
+      TomSecretValueForm.text,
+      TomSecretValueForm.fields,
+    },
+  }) => switch (tomSecretValueForm(value)) {
+    TomSecretValueForm.text => value as String,
+    TomSecretValueForm.fields => jsonEncode(value),
+    _ => throw tomSecretValueRefused(provider, path, value, accepted: accepted),
+  };
 
   /// Seconds since the epoch as AWS writes a date, or `null`.
   static DateTime? dateOf(Object? seconds) => seconds is num

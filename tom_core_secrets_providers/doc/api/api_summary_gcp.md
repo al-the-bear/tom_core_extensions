@@ -77,7 +77,7 @@ factory TomGcpSecretManagerProvider.fromConfiguration({
 | `project` · `token` · `endpoint` · `name` · `writer` | | The settings. |
 | `fetch` | `Future<TomSecretPayload> fetch(TomSecretReference reference)` | `versions/<v>:access`, the payload as UTF-8 text, the version's number; `secrets.gcp.binary_not_text` otherwise. |
 | `call` | `Future<Map<String, Object?>> call(String method, String resource, {Map<String, String> query, Map<String, Object?>? body, String? path, bool write = false})` | A Secret Manager request; failures keyed for a read or a write (`.denied` for 401/403). |
-| `putSecret` | `Future<TomSecretWritten> putSecret(String path, Object value, {Map<String, String> labels = const {}})` | The new current version (`addVersion`, after creating the secret or setting its labels); labels with the writer's. See [writing_secrets.md](../writing_secrets.md). |
+| `putSecret` | `Future<TomSecretWritten> putSecret(String path, Object value, {Map<String, String> labels = const {}})` | The new current version (`addVersion`, after creating the secret or setting its labels); labels with the writer's. Text and fields as UTF-8, a `List<int>` as the payload's bytes; byte fields are refused. See [writing_secrets.md](../writing_secrets.md). |
 | `deleteSecret` | `Future<bool> deleteSecret(String path)` | Deletes it; whether there was one. |
 | `listSecrets` | `Future<List<TomSecretListing>> listSecrets({Map<String, String> labels = const {}, String prefix = ''})` | By labels and prefix, every page. |
 | `close` | `Future<void> close()` | Closes the HTTP client. |
