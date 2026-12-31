@@ -40,7 +40,7 @@ class TomAzureKeyVaultSecretsProvider implements TomWritableSecretsProvider {
     this.name = 'azure',
     this.writer = 'tom',
     http.Client? httpClient,
-  }) : _http = httpClient ?? TomResilientClient(http.Client());
+  }) : _http = httpClient ?? TomResilientClient();
 
   /// Builds a provider from the `secrets.azure` configuration key, falling
   /// back to the variables Azure's SDKs read:

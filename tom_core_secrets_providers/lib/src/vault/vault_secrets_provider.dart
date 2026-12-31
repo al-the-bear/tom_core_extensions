@@ -121,7 +121,7 @@ class TomVaultSecretsProvider implements TomSecretsProvider {
     this.namespace,
     this.name = 'vault',
     http.Client? httpClient,
-  }) : _http = httpClient ?? TomResilientClient(http.Client());
+  }) : _http = httpClient ?? TomResilientClient();
 
   /// Builds a provider from the `secrets.vault` configuration key, falling back
   /// to Vault's own environment variables:

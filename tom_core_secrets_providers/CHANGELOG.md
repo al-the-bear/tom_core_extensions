@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.1
+
+### Changed
+
+- The providers' default clients are `TomResilientClient`s over the kernel's
+  `TomOutboundHttp` (tom_core_kernel 1.28.0), so a server's forward proxy and
+  address guard reach Vault, AWS, Azure and Google Cloud. The Kubernetes
+  provider keeps its own client: it reaches the cluster's API server on
+  purpose.
+
 ## 1.9.0
 
 ### Added

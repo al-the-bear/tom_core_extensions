@@ -37,7 +37,7 @@ class TomGcpKmsKeyEncryptionKey implements TomKeyEncryptionKey {
     Uri? endpoint,
     http.Client? httpClient,
   }) : endpoint = endpoint ?? defaultEndpoint,
-       _http = httpClient ?? TomResilientClient(http.Client()) {
+       _http = httpClient ?? TomResilientClient() {
     if (!keyNamePattern.hasMatch(keyName)) {
       throw TomSecretsException(
         'secrets.kek.config.invalid',

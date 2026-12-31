@@ -54,7 +54,7 @@ class TomAwsKmsKeyImporter implements TomKeyImporter {
          label: 'AWS KMS',
          notFoundTypes: const ['NotFoundException'],
          provider: 'aws-kms',
-         httpClient: httpClient ?? TomResilientClient(http.Client()),
+         httpClient: httpClient ?? TomResilientClient(),
          clock: clock ?? DateTime.now,
        );
 

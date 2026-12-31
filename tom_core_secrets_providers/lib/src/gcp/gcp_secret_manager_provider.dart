@@ -44,7 +44,7 @@ class TomGcpSecretManagerProvider implements TomWritableSecretsProvider {
     this.writer = 'tom',
     http.Client? httpClient,
   }) : endpoint = endpoint ?? defaultEndpoint,
-       _http = httpClient ?? TomResilientClient(http.Client());
+       _http = httpClient ?? TomResilientClient();
 
   /// A provider from the `secrets.gcp` configuration key:
   ///

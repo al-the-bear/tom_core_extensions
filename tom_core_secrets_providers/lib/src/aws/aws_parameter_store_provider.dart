@@ -34,7 +34,7 @@ class TomAwsParameterStoreProvider implements TomWritableSecretsProvider {
     http.Client? httpClient,
     DateTime Function()? clock,
   }) : endpoint = endpoint ?? Uri.parse('https://ssm.$region.amazonaws.com/'),
-       _http = httpClient ?? TomResilientClient(http.Client()),
+       _http = httpClient ?? TomResilientClient(),
        _clock = clock ?? DateTime.now;
 
   /// A provider from the `secrets.ssm` configuration key, falling back to

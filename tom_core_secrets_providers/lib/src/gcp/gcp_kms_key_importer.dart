@@ -35,7 +35,7 @@ class TomGcpKmsKeyImporter implements TomKeyImporter {
     this.pollInterval = const Duration(seconds: 2),
     this.activationTimeout = const Duration(minutes: 5),
   }) : endpoint = endpoint ?? TomGcpKmsKeyEncryptionKey.defaultEndpoint,
-       _http = httpClient ?? TomResilientClient(http.Client());
+       _http = httpClient ?? TomResilientClient();
 
   /// The key ring the keys are created in.
   final String keyRing;

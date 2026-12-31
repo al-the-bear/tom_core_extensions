@@ -37,7 +37,7 @@ class TomAwsKmsKeyEncryptionKey implements TomKeyEncryptionKey {
     http.Client? httpClient,
     DateTime Function()? clock,
   }) : endpoint = endpoint ?? Uri.parse('https://kms.$region.amazonaws.com/'),
-       _http = httpClient ?? TomResilientClient(http.Client()),
+       _http = httpClient ?? TomResilientClient(),
        _clock = clock ?? DateTime.now;
 
   /// The kind of a `fieldEncryption.keys` entry this key is built for.
