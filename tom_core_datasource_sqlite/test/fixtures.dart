@@ -131,8 +131,12 @@ Directory referenceMigrationRoot(String datasource, String schema) {
     ..createSync(recursive: true);
   var version = 0;
   for (final chain in chains) {
+    // In version order, as the orchestrator applies them: `[10]` after `[9]`.
+    int number(File file) => int.parse(
+      RegExp(r'\[([0-9]+)\]').firstMatch(file.uri.pathSegments.last)!.group(1)!,
+    );
     final files = Directory(chain).listSync().whereType<File>().toList()
-      ..sort((a, b) => a.path.compareTo(b.path));
+      ..sort((a, b) => number(a).compareTo(number(b)));
     for (final file in files) {
       final name = file.uri.pathSegments.last;
       final tail = name.substring(name.indexOf(']-') + 2);
