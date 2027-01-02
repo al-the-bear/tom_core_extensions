@@ -300,6 +300,50 @@ CREATE TABLE tom_tenant (
       },
     );
 
+    test('SFW-11: the SAML sign-on store on a SQLite file: a sign-on written '
+        'over, found by session and by NameID, forgotten with its session, the '
+        'table is the declared one', () async {
+      await dsi.datasource.executeCommand(
+        'DROP TABLE IF EXISTS $defaultSamlParticipantTable',
+      );
+      final store = TomSqlSamlParticipants.over(dsi.datasource);
+      const issuer = TomOidcIssuer(
+        tenant: '',
+        segment: 'lite',
+        issuer: 'https://idp.test/t/lite',
+      );
+      TomSamlParticipant signOn(String session, String sp, String index) =>
+          TomSamlParticipant(
+            sessionId: session,
+            serviceProvider: sp,
+            nameId: 'alice@$sp',
+            nameIdFormat: TomSamlNameIdFormat.emailAddress,
+            sessionIndex: index,
+            subject: 'alice',
+          );
+      await store.record(issuer, signOn('s1', 'sp-a', 'i1'));
+      await store.record(issuer, signOn('s1', 'sp-a', 'i2'));
+      await store.record(issuer, signOn('s1', 'sp-b', 'i3'));
+      await store.record(issuer, signOn('s2', 'sp-a', 'i4'));
+
+      final ofS1 = await store.ofSession(issuer, 's1');
+      expect([for (final p in ofS1) p.serviceProvider], ['sp-a', 'sp-b']);
+      expect(ofS1.first.sessionIndex, 'i2', reason: 'written over');
+      expect(ofS1.first.nameIdFormat, TomSamlNameIdFormat.emailAddress);
+      final named = await store.byNameId(issuer, 'sp-a', 'alice@sp-a');
+      expect({for (final p in named) p.sessionId}, {'s1', 's2'});
+
+      await store.forgetSession('s1');
+      expect(await store.ofSession(issuer, 's1'), isEmpty);
+      expect(await store.ofSession(issuer, 's2'), hasLength(1));
+
+      final report = await check.verifyLive(dsi.datasource, [
+        samlParticipantTable(defaultSamlParticipantTable),
+      ]);
+      expect(report.converged, isTrue, reason: report.describe());
+      await store.deleteAll();
+    });
+
     test('SFW-10: a versioning table written before the down script '
         'checksum gains the column, records the down scripts, and a rollback '
         'refuses a down script edited since', () async {
